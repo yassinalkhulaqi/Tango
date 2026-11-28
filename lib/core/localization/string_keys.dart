@@ -153,6 +153,8 @@ abstract final class StringKeys {
   static const String seniorDeveloper = 'seniorDeveloper';
   static const String architect = 'architect';
   static const String rankNumber = 'rankNumber';
+  static const String like = 'like';
+  static const String unlike = 'unlike';
 
   static const List<String> allKeys = [
     appName,
@@ -304,6 +306,8 @@ abstract final class StringKeys {
     seniorDeveloper,
     architect,
     rankNumber,
+    like,
+    unlike,
   ];
 }
 

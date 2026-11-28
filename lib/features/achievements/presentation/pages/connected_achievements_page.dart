@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/string_keys.dart';
+import '../../../a11y/presentation/widgets/accessible_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -36,17 +37,15 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.checkNewBadges,
+                  AccessibleIconButton(
+                    label: l10n.checkNewBadges,
+                    color: AppColors.primaryBlue,
                     onPressed: () async {
                       await ref.read(achievementsRepositoryProvider).evaluate();
                       ref.read(achievementsRepositoryProvider).invalidate();
                       ref.invalidate(badgesProvider);
                     },
-                    icon: const Icon(
-                      Icons.refresh_rounded,
-                      color: AppColors.primaryBlue,
-                    ),
+                    icon: Icons.refresh_rounded,
                   ),
                 ],
               ),

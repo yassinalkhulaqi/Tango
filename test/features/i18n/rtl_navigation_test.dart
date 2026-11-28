@@ -29,6 +29,34 @@ void main() {
     expect(first.dx, lessThan(second.dx));
   });
 
+  testWidgets('MirroredTabBar reverses tabs in RTL', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DefaultTabController(
+          length: 2,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Builder(
+                builder: (context) => MirroredTabBar(
+                  tabs: const [
+                    Tab(text: 'first'),
+                    Tab(text: 'second'),
+                  ],
+                  controller: DefaultTabController.of(context),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final first = tester.getTopLeft(find.text('first'));
+    final second = tester.getTopLeft(find.text('second'));
+    expect(first.dx, greaterThan(second.dx));
+  });
+
   testWidgets('MirroredBottomSheet swaps horizontal padding in RTL', (
     tester,
   ) async {

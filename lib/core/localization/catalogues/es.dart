@@ -157,4 +157,6 @@ const Map<String, String> spanishStrings = {
   StringKeys.seniorDeveloper: 'Desarrollador senior',
   StringKeys.architect: 'Arquitecto',
   StringKeys.rankNumber: 'Puesto #{0}',
+  StringKeys.like: 'Me gusta',
+  StringKeys.unlike: 'Ya no me gusta',
 };

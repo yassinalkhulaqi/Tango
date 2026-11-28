@@ -17,6 +17,7 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- Accessible semantic labels/tooltips on navigation and icon-only actions; RTL tab and nav order fixed.
 - Premium splash is now the app's first route; connected screens import one canonical UI barrel.
 - Offline-first list repositories for leaderboard, badges, social and notifications: TTL cache,
   stale-on-error fallback, real error states instead of silent empty lists, and invalidation on mutation.

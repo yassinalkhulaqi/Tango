@@ -154,4 +154,6 @@ const Map<String, String> urduStrings = {
   StringKeys.seniorDeveloper: 'سینئر ڈویلپر',
   StringKeys.architect: 'آرکیٹیکٹ',
   StringKeys.rankNumber: 'درجہ #{0}',
+  StringKeys.like: 'پسند کریں',
+  StringKeys.unlike: 'پسند واپس لیں',
 };

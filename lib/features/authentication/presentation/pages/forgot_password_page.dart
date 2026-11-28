@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../a11y/presentation/widgets/accessible_widgets.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -69,13 +70,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: IconButton(
+                    child: AccessibleIconButton(
+                      label: l10n.back,
+                      color: AppColors.textPrimary,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: AppColors.textPrimary,
-                        size: 24,
-                      ),
+                      icon: Icons.arrow_back_rounded,
                     ),
                   ),
                   const SizedBox(height: 16),

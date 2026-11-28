@@ -180,6 +180,8 @@ class AppLocalizations {
   String get seniorDeveloper => _t(StringKeys.seniorDeveloper);
   String get architect => _t(StringKeys.architect);
   String get rankNumber => _t(StringKeys.rankNumber);
+  String get like => _t(StringKeys.like);
+  String get unlike => _t(StringKeys.unlike);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {

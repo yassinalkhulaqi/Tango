@@ -131,15 +131,24 @@ class _PostTile extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              IconButton(
-                icon: Icon(
-                  post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                  color: post.likedByMe ? Colors.pink : AppColors.textMuted,
-                  size: 20,
+              Semantics(
+                button: true,
+                label: post.likedByMe
+                    ? AppLocalizations.of(context).unlike
+                    : AppLocalizations.of(context).like,
+                child: IconButton(
+                  tooltip: post.likedByMe
+                      ? AppLocalizations.of(context).unlike
+                      : AppLocalizations.of(context).like,
+                  icon: Icon(
+                    post.likedByMe ? Icons.favorite : Icons.favorite_border,
+                    color: post.likedByMe ? Colors.pink : AppColors.textMuted,
+                    size: 20,
+                  ),
+                  onPressed: () => ref
+                      .read(socialRepositoryProvider)
+                      .toggleLike(post.id, post.likedByMe),
                 ),
-                onPressed: () => ref
-                    .read(socialRepositoryProvider)
-                    .toggleLike(post.id, post.likedByMe),
               ),
               Text('${post.likes}', style: AppTextStyles.labelSmall),
               const SizedBox(width: AppSpacing.md),

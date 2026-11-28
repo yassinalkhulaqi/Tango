@@ -154,4 +154,6 @@ const Map<String, String> turkishStrings = {
   StringKeys.seniorDeveloper: 'Kıdemli Geliştirici',
   StringKeys.architect: 'Mimari',
   StringKeys.rankNumber: 'Sıra #{0}',
+  StringKeys.like: 'Beğen',
+  StringKeys.unlike: 'Beğeniyi kaldır',
 };

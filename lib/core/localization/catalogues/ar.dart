@@ -152,4 +152,6 @@ const Map<String, String> arabicStrings = {
   StringKeys.seniorDeveloper: 'مطور أول',
   StringKeys.architect: 'معماري',
   StringKeys.rankNumber: 'الترتيب #{0}',
+  StringKeys.like: 'إعجاب',
+  StringKeys.unlike: 'إلغاء الإعجاب',
 };

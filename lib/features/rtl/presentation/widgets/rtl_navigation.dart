@@ -12,11 +12,9 @@ class MirroredTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return TabBar(
-      controller: controller,
-      tabs: rtl ? tabs.reversed.toList() : tabs,
-    );
+    // TabBar already mirrors its layout from the ambient Directionality;
+    // reversing the list here would flip it twice and break RTL order.
+    return TabBar(controller: controller, tabs: tabs);
   }
 }
 

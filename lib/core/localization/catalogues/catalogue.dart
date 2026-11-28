@@ -163,6 +163,8 @@ const Map<String, String> englishStrings = {
   StringKeys.seniorDeveloper: 'Senior Developer',
   StringKeys.architect: 'Architect',
   StringKeys.rankNumber: 'Rank #{0}',
+  StringKeys.like: 'Like',
+  StringKeys.unlike: 'Unlike',
 };
 
 /// All locale catalogues keyed by locale code.
