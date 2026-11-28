@@ -155,6 +155,21 @@ abstract final class StringKeys {
   static const String rankNumber = 'rankNumber';
   static const String like = 'like';
   static const String unlike = 'unlike';
+  static const String quizTitle = 'quizTitle';
+  static const String finishQuiz = 'finishQuiz';
+  static const String next = 'next';
+  static const String backToCourses = 'backToCourses';
+  static const String running = 'running';
+  static const String run = 'run';
+  static const String fixBugPrompt = 'fixBugPrompt';
+  static const String submitSolution = 'submitSolution';
+  static const String sectionsCompleted = 'sectionsCompleted';
+  static const String xpReward = 'xpReward';
+  static const String timeSpent = 'timeSpent';
+  static const String reviewLesson = 'reviewLesson';
+  static const String completeLesson = 'completeLesson';
+  static const String codeComparison = 'codeComparison';
+  static const String closeComparison = 'closeComparison';
 
   static const List<String> allKeys = [
     appName,
@@ -308,6 +323,21 @@ abstract final class StringKeys {
     rankNumber,
     like,
     unlike,
+    quizTitle,
+    finishQuiz,
+    next,
+    backToCourses,
+    running,
+    run,
+    fixBugPrompt,
+    submitSolution,
+    sectionsCompleted,
+    xpReward,
+    timeSpent,
+    reviewLesson,
+    completeLesson,
+    codeComparison,
+    closeComparison,
   ];
 }
 

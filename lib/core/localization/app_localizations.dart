@@ -182,6 +182,21 @@ class AppLocalizations {
   String get rankNumber => _t(StringKeys.rankNumber);
   String get like => _t(StringKeys.like);
   String get unlike => _t(StringKeys.unlike);
+  String get quizTitle => _t(StringKeys.quizTitle);
+  String get finishQuiz => _t(StringKeys.finishQuiz);
+  String get next => _t(StringKeys.next);
+  String get backToCourses => _t(StringKeys.backToCourses);
+  String get running => _t(StringKeys.running);
+  String get run => _t(StringKeys.run);
+  String get fixBugPrompt => _t(StringKeys.fixBugPrompt);
+  String get submitSolution => _t(StringKeys.submitSolution);
+  String get sectionsCompleted => _t(StringKeys.sectionsCompleted);
+  String get xpReward => _t(StringKeys.xpReward);
+  String get timeSpent => _t(StringKeys.timeSpent);
+  String get reviewLesson => _t(StringKeys.reviewLesson);
+  String get completeLesson => _t(StringKeys.completeLesson);
+  String get codeComparison => _t(StringKeys.codeComparison);
+  String get closeComparison => _t(StringKeys.closeComparison);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {

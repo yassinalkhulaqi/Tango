@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../data/lesson_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -166,7 +167,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '${controller.lesson.category} • Level ${controller.lesson.level} • ${controller.lesson.estimatedMinutes} min',
+            '${controller.lesson.category} • ${AppLocalizations.of(context).level} ${controller.lesson.level} • ${controller.lesson.estimatedMinutes} min',
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -302,7 +303,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Challenge: Fix the Code',
+                      AppLocalizations.of(context).challenge,
                       style: AppTextStyles.titleLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -311,7 +312,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Find and fix the bug in the code below',
+                      AppLocalizations.of(context).fixBugPrompt,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
@@ -334,7 +335,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
             width: double.infinity,
             height: 52,
             child: PremiumLessonButton(
-              text: 'Submit Solution',
+              text: AppLocalizations.of(context).submitSolution,
               onPressed: () {
                 setState(() => _showDiff = true);
               },
@@ -368,7 +369,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
-                  'Lesson Complete',
+                  AppLocalizations.of(context).lessonComplete,
                   style: AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
@@ -380,7 +381,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
           const SizedBox(height: AppSpacing.lg),
           _buildSummaryItem(
             icon: Icons.check_circle_rounded,
-            label: 'Sections Completed',
+            label: AppLocalizations.of(context).sectionsCompleted,
             value:
                 '${controller.completedSections} / ${controller.lesson.totalSections}',
             color: AppColors.primaryGreen,
@@ -388,14 +389,14 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
           const SizedBox(height: AppSpacing.md),
           _buildSummaryItem(
             icon: Icons.bolt_rounded,
-            label: 'XP Reward',
+            label: AppLocalizations.of(context).xpReward,
             value: '+${controller.lesson.xpReward} XP',
             color: AppColors.primaryYellow,
           ),
           const SizedBox(height: AppSpacing.md),
           _buildSummaryItem(
             icon: Icons.access_time_rounded,
-            label: 'Time Spent',
+            label: AppLocalizations.of(context).timeSpent,
             value: '${controller.lesson.estimatedMinutes} min',
             color: AppColors.primaryCyan,
           ),
@@ -405,8 +406,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
             height: 52,
             child: PremiumLessonButton(
               text: controller.lesson.isCompleted
-                  ? 'Review Lesson'
-                  : 'Mark Complete & Earn XP',
+                  ? AppLocalizations.of(context).reviewLesson
+                  : '${AppLocalizations.of(context).completeLesson} · ${AppLocalizations.of(context).xpEarned}',
               onPressed: controller.markLessonComplete,
               gradient: AppGradients.primary,
               isLoading: controller.isMarkingComplete,
@@ -515,7 +516,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                 child: OutlinedButton.icon(
                   onPressed: controller.previousSection,
                   icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                  label: const Text('Previous'),
+                  label: Text(AppLocalizations.of(context).previousSection),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textSecondary,
                     side: const BorderSide(color: AppColors.cardBorder),
@@ -534,9 +535,9 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
               child: PremiumLessonButton(
                 text: controller.isLastSection
                     ? controller.lesson.isCompleted
-                          ? 'Review Lesson'
-                          : 'Complete Lesson'
-                    : 'Next Section',
+                          ? AppLocalizations.of(context).reviewLesson
+                          : AppLocalizations.of(context).completeLesson
+                    : AppLocalizations.of(context).nextSection,
                 onPressed: controller.nextSection,
                 gradient: AppGradients.primary,
               ),
@@ -559,7 +560,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Code Comparison',
+                    AppLocalizations.of(context).codeComparison,
                     style: AppTextStyles.titleLarge.copyWith(fontSize: 20),
                   ),
                   IconButton(
@@ -581,7 +582,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                 width: double.infinity,
                 height: 52,
                 child: PremiumLessonButton(
-                  text: 'Close Comparison',
+                  text: AppLocalizations.of(context).closeComparison,
                   onPressed: () => setState(() => _showDiff = false),
                   gradient: AppGradients.primary,
                 ),

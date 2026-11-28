@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -52,10 +53,11 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Code Playground'),
+        title: Text(l10n.playground),
         backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: false,
@@ -148,7 +150,11 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.play_arrow_rounded, size: 20),
-                label: Text(_isRunning ? 'Running...' : 'Run'),
+                label: Text(
+                  _isRunning
+                      ? AppLocalizations.of(context).running
+                      : AppLocalizations.of(context).run,
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.green,
                   foregroundColor: Colors.white,
@@ -270,7 +276,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  'Output',
+                  AppLocalizations.of(context).output,
                   style: AppTextStyles.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 11,

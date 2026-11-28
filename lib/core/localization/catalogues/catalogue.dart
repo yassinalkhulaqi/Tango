@@ -165,6 +165,21 @@ const Map<String, String> englishStrings = {
   StringKeys.rankNumber: 'Rank #{0}',
   StringKeys.like: 'Like',
   StringKeys.unlike: 'Unlike',
+  StringKeys.quizTitle: 'Quiz',
+  StringKeys.finishQuiz: 'Finish Quiz',
+  StringKeys.next: 'Next',
+  StringKeys.backToCourses: 'Back to Courses',
+  StringKeys.running: 'Running...',
+  StringKeys.run: 'Run',
+  StringKeys.fixBugPrompt: 'Find and fix the bug in the code below',
+  StringKeys.submitSolution: 'Submit Solution',
+  StringKeys.sectionsCompleted: 'Sections Completed',
+  StringKeys.xpReward: 'XP Reward',
+  StringKeys.timeSpent: 'Time Spent',
+  StringKeys.reviewLesson: 'Review Lesson',
+  StringKeys.completeLesson: 'Complete Lesson',
+  StringKeys.codeComparison: 'Code Comparison',
+  StringKeys.closeComparison: 'Close Comparison',
 };
 
 /// All locale catalogues keyed by locale code.

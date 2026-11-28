@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -115,7 +116,7 @@ class _QuizPageState extends State<QuizPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Quiz',
+                AppLocalizations.of(context).quizTitle,
                 style: AppTextStyles.titleMedium.copyWith(fontSize: 18),
               ),
               Text(
@@ -157,7 +158,11 @@ class _QuizPageState extends State<QuizPage> {
         height: 52,
         child: ElevatedButton(
           onPressed: answered ? _next : null,
-          child: Text(_isLast ? 'Finish Quiz' : 'Next'),
+          child: Text(
+            _isLast
+                ? AppLocalizations.of(context).finishQuiz
+                : AppLocalizations.of(context).next,
+          ),
         ),
       ),
     );
@@ -197,7 +202,7 @@ class QuizResultPage extends StatelessWidget {
                   children: [
                     const SizedBox(height: AppSpacing.lg),
                     Text(
-                      'Quiz Complete',
+                      AppLocalizations.of(context).quizComplete,
                       style: AppTextStyles.displayMedium.copyWith(fontSize: 26),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -244,7 +249,7 @@ class QuizResultPage extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxl),
                     if (!perfect) ...[
                       Text(
-                        'Review Mistakes',
+                        AppLocalizations.of(context).reviewMistakes,
                         style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -293,7 +298,7 @@ class QuizResultPage extends StatelessWidget {
                         onPressed: () => Navigator.of(
                           context,
                         ).popUntil((route) => route.isFirst),
-                        child: const Text('Back to Courses'),
+                        child: Text(AppLocalizations.of(context).backToCourses),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
