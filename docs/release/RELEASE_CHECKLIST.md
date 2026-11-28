@@ -38,7 +38,7 @@ Use this checklist for every production release.
 - [ ] Privacy policy and terms links updated.
 - [ ] Android App Bundle signed with the production keystore.
 - [ ] iOS build signed with the production provisioning profile.
-- [ ] Release notes copied from `CHANGELOG.md`.
+- [ ] Release notes written using `docs/release/RELEASE_NOTES_TEMPLATE.md` and cross-checked against `CHANGELOG.md`.
 
 ## 6. Post-release
 
