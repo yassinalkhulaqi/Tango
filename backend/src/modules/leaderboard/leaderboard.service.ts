@@ -3,7 +3,12 @@ import { paginateOffset, Paginated } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { LeaderboardQueryDto } from './dto/leaderboard.dto';
-import { LeaderboardPeriod, leaderboardKey } from './leaderboard.keys';
+import {
+  LeaderboardPeriod,
+  LEADERBOARD_TTL_SECONDS,
+  leaderboardKey,
+  periodWindowStart,
+} from './leaderboard.keys';
 
 export interface LeaderboardEntry {
   id: string;
@@ -24,6 +29,8 @@ const USER_SELECT = {
   streakCount: true,
 } as const;
 
+type PeriodKey = Exclude<LeaderboardPeriod, 'friends'>;
+
 @Injectable()
 export class LeaderboardService {
   constructor(
@@ -38,27 +45,45 @@ export class LeaderboardService {
     const limit = query.limit ?? 20;
     const period = query.period ?? 'allTime';
     const offset = this.offset(query.cursor);
+    const scope = await this.scopeIds(userId, period);
     const key = leaderboardKey(period, userId);
 
+    const seededTotal = await this.seedIfMissing(key, period, scope);
     const ids = await this.safeIds(key, offset, limit);
+
     if (ids.length > 0) {
       const users = await this.prisma.user.findMany({
         where: { id: { in: ids } },
         select: USER_SELECT,
       });
       const byId = new Map(users.map((user) => [user.id, user]));
-      const data = ids
-        .map((id, index) => {
+      const data = await Promise.all(
+        ids.map(async (id, index) => {
           const user = byId.get(id);
-          return user ? { ...user, rank: offset + index + 1 } : null;
-        })
-        .filter((entry): entry is LeaderboardEntry => entry !== null);
-      const total = await this.countUsers(userId, period);
-      return paginateOffset(data, limit, offset, total);
+          if (!user) return null;
+          const score = await this.redis.zscore(key, id).catch(() => null);
+          return {
+            ...user,
+            xp: score ?? user.xp,
+            rank: offset + index + 1,
+          };
+        }),
+      );
+      const total = await this.totalFor(
+        key,
+        seededTotal,
+        scope,
+        period,
+      );
+      return paginateOffset(
+        data.filter((entry): entry is LeaderboardEntry => entry !== null),
+        limit,
+        offset,
+        total,
+      );
     }
 
-    const scope = await this.scopeIds(userId, period);
-    const total = scope ? scope.length : await this.prisma.user.count();
+    const total = await this.totalFor(key, seededTotal, scope, period);
     const users = await this.prisma.user.findMany({
       where: scope ? { id: { in: scope } } : {},
       orderBy: [{ xp: 'desc' }, { id: 'asc' }],
@@ -70,10 +95,6 @@ export class LeaderboardService {
       ...user,
       rank: offset + index + 1,
     }));
-    await this.redis.zadd(
-      key,
-      users.map((user) => [user.xp, user.id] as [number, string]),
-    ).catch(() => undefined);
     return paginateOffset(data, limit, offset, total);
   }
 
@@ -82,33 +103,63 @@ export class LeaderboardService {
     period: LeaderboardPeriod,
   ): Promise<{ rank: number | null; xp: number; period: LeaderboardPeriod }> {
     const key = leaderboardKey(period, userId);
+    const scope = await this.scopeIds(userId, period);
+    await this.seedIfMissing(key, period, scope);
+
     const cachedRank = await this.redis.zrank(key, userId).catch(() => null);
+    const cachedScore = await this.redis.zscore(key, userId).catch(() => null);
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { xp: true },
     });
-    const xp = user?.xp ?? 0;
+    const xp = cachedScore ?? user?.xp ?? 0;
+
     if (cachedRank !== null) {
       return { rank: cachedRank + 1, xp, period };
     }
-    const scope = await this.scopeIds(userId, period);
-    const ahead = await this.prisma.user.count({
-      where: {
-        ...(scope ? { id: { in: scope } } : {}),
-        xp: { gt: xp },
-      },
-    });
-    return { rank: ahead + 1, xp, period };
+
+    const scores = await this.scoresFor(period, scope);
+    const ranked = [...scores.entries()].sort(
+      (left, right) => right[1] - left[1] || left[0].localeCompare(right[0]),
+    );
+    const rank = ranked.findIndex(([id]) => id === userId);
+    return { rank: rank >= 0 ? rank + 1 : null, xp, period };
+  }
+
+  /** Called after an XP award. Keeps hot caches current and drops friend caches,
+   * which are cheap to rebuild and would otherwise show a stale rank. */
+  async applyXp(userId: string, amount: number): Promise<void> {
+    for (const period of ['allTime', 'weekly', 'monthly'] as PeriodKey[]) {
+      const key = leaderboardKey(period);
+      const cached = await this.redis.exists(key).catch(() => false);
+      if (cached) {
+        await this.redis.zincrby(key, amount, userId).catch(() => undefined);
+        await this.redis.expire(key, LEADERBOARD_TTL_SECONDS).catch(() => undefined);
+      }
+    }
+
+    const relations = await this.prisma.friendship
+      .findMany({
+        where: { OR: [{ userId }, { friendId: userId }] },
+        select: { userId: true, friendId: true },
+      })
+      .catch(() => []);
+    const affected = new Set<string>([userId]);
+    for (const relation of relations) {
+      affected.add(relation.userId);
+      affected.add(relation.friendId);
+    }
+    for (const id of affected) {
+      const key = leaderboardKey('friends', id);
+      await this.redis.del(key).catch(() => undefined);
+      await this.redis.del(`count:${key}`).catch(() => undefined);
+    }
   }
 
   async syncFriendLeaderboards(userId: string): Promise<void> {
-    const friends = await this.prisma.friendship.findMany({
-      where: { userId },
-      select: { friendId: true },
-    });
-    const ids = [userId, ...friends.map((item) => item.friendId)];
+    const scope = await this.scopeIds(userId, 'friends');
     const users = await this.prisma.user.findMany({
-      where: { id: { in: ids } },
+      where: { id: { in: scope ?? [] } },
       select: { id: true, xp: true },
     });
     const key = leaderboardKey('friends', userId);
@@ -119,6 +170,76 @@ export class LeaderboardService {
         users.map((user) => [user.xp, user.id] as [number, string]),
       )
       .catch(() => undefined);
+    await this.redis.set(
+      `count:${key}`,
+      String(users.length),
+      LEADERBOARD_TTL_SECONDS,
+    ).catch(() => undefined);
+  }
+
+  /** Seeds a missing/expired cache and returns the number of ranked players. */
+  private async seedIfMissing(
+    key: string,
+    period: LeaderboardPeriod,
+    scope: string[] | null,
+  ): Promise<number | null> {
+    const exists = await this.redis.exists(key).catch(() => false);
+    if (exists) {
+      const stored = await this.redis.get(`count:${key}`).catch(() => null);
+      const total = stored === null ? null : Number(stored);
+      return total !== null && Number.isFinite(total) ? total : null;
+    }
+
+    const scores = await this.scoresFor(period, scope);
+    const members = [...scores.entries()].map(
+      ([id, xp]) => [xp, id] as [number, string],
+    );
+    await this.redis.zadd(key, members).catch(() => undefined);
+    await this.redis.expire(key, LEADERBOARD_TTL_SECONDS).catch(() => undefined);
+    await this.redis
+      .set(`count:${key}`, String(members.length), LEADERBOARD_TTL_SECONDS)
+      .catch(() => undefined);
+    return members.length;
+  }
+
+  /** Authoritative scores. Weekly/monthly use XP earned inside the UTC window,
+   * not the lifetime XP stored on the user row. */
+  private async scoresFor(
+    period: LeaderboardPeriod,
+    scope: string[] | null,
+  ): Promise<Map<string, number>> {
+    if (period === 'weekly' || period === 'monthly') {
+      const grouped = await this.prisma.xPTransaction.groupBy({
+        by: ['userId'],
+        where: {
+          createdAt: { gte: periodWindowStart(period) },
+          ...(scope ? { userId: { in: scope } } : {}),
+        },
+        _sum: { amount: true },
+      });
+      return new Map(
+        grouped.map((row) => [row.userId, row._sum.amount ?? 0]),
+      );
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: scope ? { id: { in: scope } } : {},
+      select: { id: true, xp: true },
+    });
+    return new Map(users.map((user) => [user.id, user.xp]));
+  }
+
+  private async totalFor(
+    key: string,
+    seededTotal: number | null,
+    scope: string[] | null,
+    period: LeaderboardPeriod,
+  ): Promise<number> {
+    if (seededTotal !== null) return seededTotal;
+    if (period === 'weekly' || period === 'monthly') {
+      return (await this.scoresFor(period, scope)).size;
+    }
+    return scope ? scope.length : this.prisma.user.count();
   }
 
   private async safeIds(
@@ -131,14 +252,6 @@ export class LeaderboardService {
     } catch {
       return [];
     }
-  }
-
-  private async countUsers(
-    userId: string,
-    period: LeaderboardPeriod,
-  ): Promise<number> {
-    const scope = await this.scopeIds(userId, period);
-    return scope ? scope.length : this.prisma.user.count();
   }
 
   private async scopeIds(

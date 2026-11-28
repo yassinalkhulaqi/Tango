@@ -30,10 +30,15 @@ jobs:
       - name: Test with coverage
         run: flutter test --coverage
       - name: Build web (${{ matrix.flavor }})
+        env:
+          API_BASE_URL: >-
+            ${{ matrix.flavor == 'prod' && 'https://api.codebro.dev/api/v1'
+            || matrix.flavor == 'staging' && 'https://api.staging.codebro.dev/api/v1'
+            || 'http://10.0.2.2:3000/api/v1' }}
         run: >
           flutter build web --release
           --dart-define=FLAVOR=${{ matrix.flavor }}
-          --dart-define=API_BASE_URL=${{ matrix.flavor == 'prod' && 'https://api.codebro.dev/api/v1' || 'http://10.0.2.2:3000/api/v1' }}
+          --dart-define=API_BASE_URL=$API_BASE_URL
 
   android:
     name: Android release

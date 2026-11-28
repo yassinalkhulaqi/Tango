@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_gradients.dart';
+import 'premium_button.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -768,7 +770,7 @@ class LessonPathWidget extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: path.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final step = path[index];
           final isCompleted = step['completed'] ?? false;
@@ -941,16 +943,20 @@ class _ShimmerEffectState extends State<ShimmerEffect>
       builder: (context, child) {
         return ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(8)),
-          child: LinearGradient(
-            colors: [
-              AppColors.surfaceLight,
-              AppColors.surface.withValues(alpha: 0.5),
-              AppColors.surfaceLight,
-            ],
-            stops: [0.1, 0.3, 0.5],
-            begin: Alignment(-1.0 + _controller.value * 2, 0),
-            end: Alignment(1.0 + _controller.value * 2, 0),
-          ).createShader(const Rect.fromLTWH(0, 0, 200, 100)),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.surfaceLight,
+                  AppColors.surface.withValues(alpha: 0.5),
+                  AppColors.surfaceLight,
+                ],
+                stops: const [0.1, 0.3, 0.5],
+                begin: Alignment(-1.0 + _controller.value * 2, 0),
+                end: Alignment(1.0 + _controller.value * 2, 0),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -1049,7 +1055,10 @@ class ErrorState extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             height: 52,
-            child: PremiumButton(text: 'Try Again', onPressed: onRetry),
+            child: PremiumButton(
+              text: AppLocalizations.of(context).retry,
+              onPressed: onRetry,
+            ),
           ),
         ],
       ),

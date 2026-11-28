@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/features/courses/data/course_dto.dart';
-import 'package:tango/features/courses/domain/course_model.dart';
 
 void main() {
   test('maps a full API course payload', () {

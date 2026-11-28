@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../features/achievements/presentation/pages/connected_achievements_page.dart';
@@ -70,25 +71,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       location: state.matchedLocation,
       from: state.uri.queryParameters['from'],
     ),
-    errorBuilder: (context, state) => Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Page not found',
-              style: TextStyle(color: AppColors.textPrimary, fontSize: 22),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => context.go('/home'),
-              child: const Text('Back home'),
-            ),
-          ],
+    errorBuilder: (context, state) {
+      final l10n = AppLocalizations.of(context);
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.pageNotFound,
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 22),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => context.go('/home'),
+                child: Text(l10n.backHome),
+              ),
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
     routes: [
       GoRoute(path: '/', builder: (context, state) => const OnboardingPage()),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),

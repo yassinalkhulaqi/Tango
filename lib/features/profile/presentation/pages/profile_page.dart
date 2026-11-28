@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_shadows.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,36 +16,51 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final _stats = [
-    _Stat(Icons.check_circle_rounded, '48', 'Lessons', AppColors.primaryGreen),
+  List<_Stat> stats(AppLocalizations l10n) => [
+    _Stat(
+      Icons.check_circle_rounded,
+      '48',
+      l10n.lessons,
+      AppColors.primaryGreen,
+    ),
     _Stat(
       Icons.local_fire_department_rounded,
       '12',
-      'Streak',
+      l10n.streak,
       AppColors.primaryOrange,
     ),
-    _Stat(Icons.bolt_rounded, '12,450', 'Total XP', AppColors.primaryYellow),
-    _Stat(Icons.emoji_events_rounded, '6', 'Badges', AppColors.primaryPurple),
+    _Stat(Icons.bolt_rounded, '12,450', l10n.totalXp, AppColors.primaryYellow),
+    _Stat(
+      Icons.emoji_events_rounded,
+      '6',
+      l10n.badges,
+      AppColors.primaryPurple,
+    ),
   ];
 
-  final _settings = [
+  List<_SettingItem> settings(AppLocalizations l10n) => [
     _SettingItem(
       Icons.notifications_rounded,
-      'Notifications',
-      'Get streak reminders',
+      l10n.notifications,
+      l10n.getStreakReminders,
       true,
     ),
     _SettingItem(
       Icons.dark_mode_rounded,
-      'Dark Mode',
-      'CodeBro is dark-only',
+      l10n.darkMode,
+      l10n.codeBroDarkOnly,
       false,
     ),
-    _SettingItem(Icons.language_rounded, 'Language', 'English', false),
+    _SettingItem(
+      Icons.language_rounded,
+      l10n.language,
+      l10n.languageNativeName,
+      false,
+    ),
     _SettingItem(
       Icons.help_outline_rounded,
-      'Help & Support',
-      'Contact the CodeBro team',
+      l10n.helpSupport,
+      l10n.contactTeam,
       false,
     ),
   ];
@@ -84,10 +100,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildStatsGrid() {
+    final items = stats(AppLocalizations.of(context));
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: _stats.length,
+      itemCount: items.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         childAspectRatio: 2.2,
@@ -95,7 +112,7 @@ class _ProfilePageState extends State<ProfilePage> {
         mainAxisSpacing: AppSpacing.md,
       ),
       itemBuilder: (context, index) {
-        final s = _stats[index];
+        final s = items[index];
         return Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -140,6 +157,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildXPSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,11 +165,11 @@ class _ProfilePageState extends State<ProfilePage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Level 7 • Senior',
+              l10n.format(StringKeys.levelXp, [7, l10n.seniorDeveloper]),
               style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
             ),
             Text(
-              '8,900 / 12,000 XP',
+              l10n.format(StringKeys.xpOf, ['8,900', '12,000']),
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -170,7 +188,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Next level: Architect — 3,100 XP to go',
+          l10n.format(StringKeys.nextLevelXp, [l10n.architect, '3,100']),
           style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
         ),
       ],
@@ -178,15 +196,16 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildSettingsSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Settings',
+          l10n.settings,
           style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
         ),
         const SizedBox(height: AppSpacing.md),
-        ..._settings.map((s) => _SettingRow(setting: s)),
+        ...settings(l10n).map((s) => _SettingRow(setting: s)),
         const SizedBox(height: AppSpacing.lg),
         SizedBox(
           width: double.infinity,
@@ -202,9 +221,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 borderRadius: AppRadius.circular(AppRadius.xl),
               ),
             ),
-            child: const Text(
-              'Sign out',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            child: Text(
+              l10n.signOut,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
         ),
@@ -285,6 +304,7 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -333,7 +353,7 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Level 7 • Senior Developer',
+            l10n.format(StringKeys.levelXp, [7, l10n.seniorDeveloper]),
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -352,9 +372,9 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
                   borderRadius: AppRadius.circular(AppRadius.xxl),
                   border: Border.all(color: AppColors.primaryBlue, width: 1),
                 ),
-                child: const Text(
-                  'Rank #42',
-                  style: TextStyle(
+                child: Text(
+                  l10n.format(StringKeys.rankNumber, [42]),
+                  style: const TextStyle(
                     color: AppColors.primaryBlue,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,

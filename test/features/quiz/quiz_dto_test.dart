@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/features/quiz/data/quiz_dto.dart';
-import 'package:tango/features/quiz/domain/quiz_model.dart';
 
 void main() {
   test('parses quiz questions from an API envelope', () {

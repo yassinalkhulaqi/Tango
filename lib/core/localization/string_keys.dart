@@ -106,6 +106,53 @@ abstract final class StringKeys {
   static const String selectLanguage = 'selectLanguage';
   static const String rtlLanguages = 'rtlLanguages';
   static const String ltrLanguages = 'ltrLanguages';
+  static const String pageNotFound = 'pageNotFound';
+  static const String backHome = 'backHome';
+  static const String continueJourney = 'continueJourney';
+  static const String fullName = 'fullName';
+  static const String createYourAccount = 'createYourAccount';
+  static const String startDeveloperJourney = 'startDeveloperJourney';
+  static const String acceptTerms = 'acceptTerms';
+  static const String accountCreated = 'accountCreated';
+  static const String resetPassword = 'resetPassword';
+  static const String resetInstructions = 'resetInstructions';
+  static const String sendResetLink = 'sendResetLink';
+  static const String recoverySent = 'recoverySent';
+  static const String yourPath = 'yourPath';
+  static const String yourStats = 'yourStats';
+  static const String dayStreakCount = 'dayStreakCount';
+  static const String goldLeague = 'goldLeague';
+  static const String challenge = 'challenge';
+  static const String preparingQuiz = 'preparingQuiz';
+  static const String noQuestions = 'noQuestions';
+  static const String quizSoon = 'quizSoon';
+  static const String loadingRanks = 'loadingRanks';
+  static const String noRanks = 'noRanks';
+  static const String completeLessonForRank = 'completeLessonForRank';
+  static const String checkNewBadges = 'checkNewBadges';
+  static const String loadingBadges = 'loadingBadges';
+  static const String noBadges = 'noBadges';
+  static const String keepLearningBadge = 'keepLearningBadge';
+  static const String ofUnlocked = 'ofUnlocked';
+  static const String community = 'community';
+  static const String activity = 'activity';
+  static const String noActivity = 'noActivity';
+  static const String shareFirstAchievement = 'shareFirstAchievement';
+  static const String noFriends = 'noFriends';
+  static const String inviteFriend = 'inviteFriend';
+  static const String levelXp = 'levelXp';
+  static const String allCaughtUp = 'allCaughtUp';
+  static const String notificationsEmptyMessage = 'notificationsEmptyMessage';
+  static const String markRead = 'markRead';
+  static const String getStreakReminders = 'getStreakReminders';
+  static const String codeBroDarkOnly = 'codeBroDarkOnly';
+  static const String helpSupport = 'helpSupport';
+  static const String contactTeam = 'contactTeam';
+  static const String xpOf = 'xpOf';
+  static const String nextLevelXp = 'nextLevelXp';
+  static const String seniorDeveloper = 'seniorDeveloper';
+  static const String architect = 'architect';
+  static const String rankNumber = 'rankNumber';
 
   static const List<String> allKeys = [
     appName,
@@ -210,6 +257,53 @@ abstract final class StringKeys {
     selectLanguage,
     rtlLanguages,
     ltrLanguages,
+    pageNotFound,
+    backHome,
+    continueJourney,
+    fullName,
+    createYourAccount,
+    startDeveloperJourney,
+    acceptTerms,
+    accountCreated,
+    resetPassword,
+    resetInstructions,
+    sendResetLink,
+    recoverySent,
+    yourPath,
+    yourStats,
+    dayStreakCount,
+    goldLeague,
+    challenge,
+    preparingQuiz,
+    noQuestions,
+    quizSoon,
+    loadingRanks,
+    noRanks,
+    completeLessonForRank,
+    checkNewBadges,
+    loadingBadges,
+    noBadges,
+    keepLearningBadge,
+    ofUnlocked,
+    community,
+    activity,
+    noActivity,
+    shareFirstAchievement,
+    noFriends,
+    inviteFriend,
+    levelXp,
+    allCaughtUp,
+    notificationsEmptyMessage,
+    markRead,
+    getStreakReminders,
+    codeBroDarkOnly,
+    helpSupport,
+    contactTeam,
+    xpOf,
+    nextLevelXp,
+    seniorDeveloper,
+    architect,
+    rankNumber,
   ];
 }
 

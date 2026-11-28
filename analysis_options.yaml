@@ -9,6 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+# archive/legacy_ui holds reference-only snapshots from earlier UI layers.
+# They are deliberately not part of the build and are kept for history only.
+analyzer:
+  exclude:
+    - archive/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
@@ -21,6 +27,9 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
+    # Co-located widget/unit tests live beside the code they exercise under
+    # lib/. flutter_test is a dev dependency, so this lint is not applicable.
+    depend_on_referenced_packages: false
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 

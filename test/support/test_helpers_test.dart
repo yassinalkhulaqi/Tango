@@ -13,8 +13,9 @@ void main() {
     expect(find.text('Sized'), findsOneWidget);
   });
 
-  test('TestMatchers helpers', () {
-    expect(TestMatchers.rendersText('x'), findsOneWidget);
-    expect(TestMatchers.rendersN(2), findsNWidgets(2));
+  testWidgets('TestMatchers helpers match finders', (tester) async {
+    await TestPump.page(tester, const Column(children: [Text('x'), Text('y')]));
+    expect(find.text('x'), TestMatchers.rendersText('x'));
+    expect(find.byType(Text), TestMatchers.rendersN(2));
   });
 }

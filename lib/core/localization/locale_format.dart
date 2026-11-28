@@ -1,7 +1,5 @@
 import 'app_locale.dart';
 
-import './app_locale.dart';
-
 /// Locale-aware number and date formatting for Flutter screens.
 ///
 /// Region-qualified tags are used so Arabic screens render Arabic-Indic digits.

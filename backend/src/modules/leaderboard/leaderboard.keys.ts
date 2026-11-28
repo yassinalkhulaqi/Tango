@@ -24,15 +24,39 @@ export function monthKey(date: Date = new Date()): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+/** Cached leaderboards are derived data: a short TTL bounds staleness even if
+ * an XP mutation is missed, and keeps memory bounded as window keys roll over. */
+export const LEADERBOARD_TTL_SECONDS = 300;
+
+/** Start (UTC) of the window whose XP counts toward a period. */
+export function periodWindowStart(
+  period: LeaderboardPeriod,
+  now: Date = new Date(),
+): Date {
+  if (period === 'weekly') {
+    const day = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+    const weekDay = day.getUTCDay() || 7;
+    day.setUTCDate(day.getUTCDate() - weekDay + 1);
+    return day;
+  }
+  if (period === 'monthly') {
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  }
+  return new Date(0);
+}
+
 export function leaderboardKey(
   period: LeaderboardPeriod,
   userId?: string,
+  now: Date = new Date(),
 ): string {
   switch (period) {
     case 'weekly':
-      return `lb:weekly:${isoWeekKey()}`;
+      return `lb:weekly:${isoWeekKey(now)}`;
     case 'monthly':
-      return `lb:monthly:${monthKey()}`;
+      return `lb:monthly:${monthKey(now)}`;
     case 'friends':
       return `lb:friends:${userId ?? 'global'}`;
     default:

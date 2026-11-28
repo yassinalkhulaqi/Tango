@@ -143,7 +143,7 @@ class AuthTextField extends StatelessWidget {
         Stack(
           alignment: Alignment.centerRight,
           children: [
-            TextField(
+            TextFormField(
               controller: controller,
               obscureText: obscureText,
               keyboardType: keyboardType,

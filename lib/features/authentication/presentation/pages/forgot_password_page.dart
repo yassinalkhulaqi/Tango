@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../widgets/auth_text_field.dart';
@@ -43,8 +44,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Recovery link sent! Check your inbox.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).recoverySent),
           backgroundColor: AppColors.green,
         ),
       );
@@ -54,6 +55,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -84,7 +86,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    'Reset Password',
+                    l10n.resetPassword,
                     style: AppTextStyles.displayMedium.copyWith(fontSize: 26),
                     textAlign: TextAlign.center,
                   ),
@@ -92,7 +94,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'Enter your email and we will help you recover your account.',
+                      l10n.resetInstructions,
                       style: AppTextStyles.bodyLarge.copyWith(
                         color: AppColors.textSecondary,
                         fontSize: 15,
@@ -103,14 +105,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                   const SizedBox(height: 36),
                   AuthTextField(
                     controller: _emailController,
-                    label: 'Email Address',
+                    label: l10n.emailAddress,
                     hint: 'dev@codebro.dev',
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
                   ),
                   const SizedBox(height: 28),
                   AuthButton(
-                    text: 'Send Reset Link',
+                    text: l10n.sendResetLink,
                     onPressed: _sendReset,
                     isLoading: _isLoading,
                   ),

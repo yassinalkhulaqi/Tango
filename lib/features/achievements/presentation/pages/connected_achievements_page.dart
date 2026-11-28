@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
-import '../data/achievements_repository.dart';
+import '../../data/achievements_repository.dart';
 import '../widgets/achievement_card.dart';
 
 class ConnectedAchievementsPage extends ConsumerWidget {
@@ -14,6 +16,7 @@ class ConnectedAchievementsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final badgesAsync = ref.watch(badgesProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -26,7 +29,7 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Achievements',
+                      l10n.achievementsTitle,
                       style: AppTextStyles.displayMedium.copyWith(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
@@ -34,7 +37,7 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Check for new badges',
+                    tooltip: l10n.checkNewBadges,
                     onPressed: () async {
                       await ref.read(achievementsRepositoryProvider).evaluate();
                       ref.invalidate(badgesProvider);
@@ -49,17 +52,16 @@ class ConnectedAchievementsPage extends ConsumerWidget {
             ),
             Expanded(
               child: badgesAsync.when(
-                loading: () =>
-                    const AppLoadingView(message: 'Loading badges...'),
-                error: (_, __) => AppErrorView(
-                  message: 'Could not load achievements.',
+                loading: () => AppLoadingView(message: l10n.loadingBadges),
+                error: (_, _) => AppErrorView(
+                  message: l10n.errorMessage,
                   onRetry: () => ref.invalidate(badgesProvider),
                 ),
                 data: (badges) {
                   if (badges.isEmpty) {
-                    return const AppEmptyView(
-                      title: 'No badges yet',
-                      message: 'Keep learning to unlock your first badge.',
+                    return AppEmptyView(
+                      title: l10n.noBadges,
+                      message: l10n.keepLearningBadge,
                     );
                   }
                   final unlocked = badges.where((b) => b.unlocked).length;
@@ -72,7 +74,10 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                         child: Row(
                           children: [
                             Text(
-                              '$unlocked of ${badges.length} unlocked',
+                              l10n.format(StringKeys.ofUnlocked, [
+                                unlocked,
+                                badges.length,
+                              ]),
                               style: AppTextStyles.labelMedium.copyWith(
                                 color: AppColors.textSecondary,
                               ),

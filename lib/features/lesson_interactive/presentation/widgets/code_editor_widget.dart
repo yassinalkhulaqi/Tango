@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_motion.dart';
-import '../../../../core/theme/app_gradients.dart';
 
 class CodeEditorWidget extends StatefulWidget {
   final String initialCode;
@@ -129,7 +126,12 @@ class _CodeEditorWidgetState extends State<CodeEditorWidget> {
                 bottomLeft: Radius.circular(14),
                 bottomRight: Radius.circular(14),
               ),
-              border: Border.all(color: AppColors.cardBorder, width: 1),
+              border: Border.all(
+                color: _isFocused
+                    ? AppColors.primaryBlue
+                    : AppColors.cardBorder,
+                width: _isFocused ? 1.5 : 1,
+              ),
             ),
             child: TextField(
               controller: _controller,

@@ -32,11 +32,10 @@ class MirroredNavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Row(
       textDirection: Directionality.of(context),
       mainAxisAlignment: mainAxisAlignment,
-      children: rtl ? children.reversed.toList() : children,
+      children: children,
     );
   }
 }

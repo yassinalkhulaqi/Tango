@@ -35,8 +35,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
         data: {'refreshToken': refreshToken},
       );
       final body = response.data;
-      if (body is! Map<dynamic, dynamic>) return null;
-      final tokens = parseAuthSession(Map<String, dynamic>.from(body));
+      if (body == null) return null;
+      final tokens = parseAuthSession(body);
       await ref
           .read(sessionProvider.notifier)
           .updateTokens(

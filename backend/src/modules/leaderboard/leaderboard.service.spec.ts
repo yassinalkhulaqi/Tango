@@ -1,0 +1,134 @@
+import { LeaderboardService } from './leaderboard.service';
+import { LeaderboardQueryDto } from './dto/leaderboard.dto';
+import {
+  LEADERBOARD_TTL_SECONDS,
+  leaderboardKey,
+  periodWindowStart,
+} from './leaderboard.keys';
+
+function buildService() {
+  const prisma = {
+    xPTransaction: { groupBy: jest.fn().mockResolvedValue([]) },
+    user: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn().mockResolvedValue({ xp: 0 }),
+      count: jest.fn().mockResolvedValue(0),
+    },
+    friendship: { findMany: jest.fn().mockResolvedValue([]) },
+  };
+  const redis = {
+    exists: jest.fn().mockResolvedValue(false),
+    zadd: jest.fn().mockResolvedValue(undefined),
+    zrevrange: jest.fn().mockResolvedValue([]),
+    zscore: jest.fn().mockResolvedValue(null),
+    zrank: jest.fn().mockResolvedValue(null),
+    zincrby: jest.fn().mockResolvedValue(undefined),
+    expire: jest.fn().mockResolvedValue(undefined),
+    set: jest.fn().mockResolvedValue(undefined),
+    get: jest.fn().mockResolvedValue(null),
+    del: jest.fn().mockResolvedValue(undefined),
+  };
+  const service = new LeaderboardService(prisma as never, redis as never);
+  return { service, prisma, redis };
+}
+
+describe('LeaderboardService', () => {
+  it('ranks weekly by XP earned inside the UTC week and caches with a TTL', async () => {
+    const { service, prisma, redis } = buildService();
+    prisma.xPTransaction.groupBy.mockResolvedValue([
+      { userId: 'u1', _sum: { amount: 120 } },
+      { userId: 'u2', _sum: { amount: 80 } },
+    ]);
+    redis.zrevrange.mockResolvedValue(['u1', 'u2']);
+    redis.zscore.mockImplementation(async (_key: string, id: string) =>
+      id === 'u1' ? 120 : 80,
+    );
+    prisma.user.findMany.mockResolvedValue([
+      {
+        id: 'u1',
+        displayName: 'Ada',
+        avatarUrl: null,
+        xp: 9000,
+        level: 9,
+        streakCount: 4,
+      },
+      {
+        id: 'u2',
+        displayName: 'Lin',
+        avatarUrl: null,
+        xp: 12000,
+        level: 12,
+        streakCount: 9,
+      },
+    ]);
+
+    const result = await service.list(
+      'u1',
+      { period: 'weekly', limit: 20 } as LeaderboardQueryDto,
+    );
+
+    expect(prisma.xPTransaction.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          createdAt: { gte: periodWindowStart('weekly') },
+        }),
+      }),
+    );
+    expect(redis.zadd).toHaveBeenCalledWith(leaderboardKey('weekly'), [
+      [120, 'u1'],
+      [80, 'u2'],
+    ]);
+    expect(redis.expire).toHaveBeenCalledWith(
+      leaderboardKey('weekly'),
+      LEADERBOARD_TTL_SECONDS,
+    );
+    expect(result.data[0]).toMatchObject({ id: 'u1', xp: 120, rank: 1 });
+    expect(result.data[1]).toMatchObject({ id: 'u2', xp: 80, rank: 2 });
+    expect(result.meta.total).toBe(2);
+  });
+
+  it('ranks monthly by the month window, not lifetime XP', async () => {
+    const { service, prisma } = buildService();
+    await service.list('u1', { period: 'monthly' } as LeaderboardQueryDto);
+    expect(prisma.xPTransaction.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          createdAt: { gte: periodWindowStart('monthly') },
+        }),
+      }),
+    );
+  });
+
+  it('increments cached global boards after an XP award', async () => {
+    const { service, redis } = buildService();
+    redis.exists.mockResolvedValue(true);
+
+    await service.applyXp('u1', 50);
+
+    expect(redis.zincrby).toHaveBeenCalledTimes(3);
+    expect(redis.zincrby).toHaveBeenCalledWith(leaderboardKey('allTime'), 50, 'u1');
+    expect(redis.zincrby).toHaveBeenCalledWith(leaderboardKey('weekly'), 50, 'u1');
+    expect(redis.expire).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not create a partial cache for a cold board', async () => {
+    const { service, redis } = buildService();
+    redis.exists.mockResolvedValue(false);
+
+    await service.applyXp('u1', 50);
+
+    expect(redis.zincrby).not.toHaveBeenCalled();
+  });
+
+  it('drops friend boards for both sides of a friendship on XP award', async () => {
+    const { service, prisma, redis } = buildService();
+    prisma.friendship.findMany.mockResolvedValue([
+      { userId: 'u1', friendId: 'u2' },
+    ]);
+
+    await service.applyXp('u1', 25);
+
+    expect(redis.del).toHaveBeenCalledWith(leaderboardKey('friends', 'u1'));
+    expect(redis.del).toHaveBeenCalledWith(leaderboardKey('friends', 'u2'));
+  });
+});

@@ -11,7 +11,7 @@ class LocalizedText extends StatelessWidget {
   final TextOverflow? overflow;
   final TextAlign? textAlign;
 
-  LocalizedText(
+  const LocalizedText(
     this.selector, {
     super.key,
     this.style,
@@ -39,7 +39,7 @@ class LocaleChip extends StatelessWidget {
   final bool selected;
   final ValueChanged<AppLocale>? onSelected;
 
-  LocaleChip({
+  const LocaleChip({
     super.key,
     required this.locale,
     this.selected = false,

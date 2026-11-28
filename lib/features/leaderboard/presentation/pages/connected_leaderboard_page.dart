@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
-import '../data/leaderboard_dto.dart';
-import '../data/leaderboard_repository.dart';
-import '../domain/leaderboard_model.dart';
+import '../../data/leaderboard_dto.dart';
+import '../../data/leaderboard_repository.dart';
 import '../widgets/leaderboard_row.dart';
 
 class ConnectedLeaderboardPage extends ConsumerStatefulWidget {
@@ -25,6 +25,7 @@ class _ConnectedLeaderboardPageState
   @override
   Widget build(BuildContext context) {
     final entriesAsync = ref.watch(leaderboardProvider(_period));
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -34,7 +35,7 @@ class _ConnectedLeaderboardPageState
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Text(
-                'Leaderboard',
+                l10n.leaderboard,
                 style: AppTextStyles.displayMedium.copyWith(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
@@ -46,7 +47,7 @@ class _ConnectedLeaderboardPageState
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.sm),
                 itemCount: LeaderboardPeriod.values.length,
                 itemBuilder: (context, index) {
@@ -63,16 +64,15 @@ class _ConnectedLeaderboardPageState
             ),
             Expanded(
               child: entriesAsync.when(
-                loading: () =>
-                    const AppLoadingView(message: 'Loading ranks...'),
-                error: (_, __) => AppErrorView(
-                  message: 'Could not load the leaderboard.',
+                loading: () => AppLoadingView(message: l10n.loadingRanks),
+                error: (_, _) => AppErrorView(
+                  message: l10n.errorMessage,
                   onRetry: () => ref.invalidate(leaderboardProvider(_period)),
                 ),
                 data: (entries) => entries.isEmpty
-                    ? const AppEmptyView(
-                        title: 'No ranks yet',
-                        message: 'Complete a lesson to enter the leaderboard.',
+                    ? AppEmptyView(
+                        title: l10n.noRanks,
+                        message: l10n.completeLessonForRank,
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(AppSpacing.lg),

@@ -3,8 +3,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../domain/leaderboard_model.dart';
 import '../widgets/leaderboard_row.dart';
 
@@ -134,7 +132,7 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = _entries.firstWhere((e) => e.isCurrentUser)!;
+    final currentUser = _entries.firstWhere((e) => e.isCurrentUser);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -196,6 +194,20 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
             ),
           );
         }),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(String initials) {
+    return CircleAvatar(
+      radius: 20,
+      backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.16),
+      child: Text(
+        initials,
+        style: AppTextStyles.labelMedium.copyWith(
+          color: AppColors.primaryBlue,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

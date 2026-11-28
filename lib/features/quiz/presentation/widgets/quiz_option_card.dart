@@ -3,9 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_shadows.dart';
-import '../../domain/quiz_model.dart';
 
 class QuizOptionCard extends StatelessWidget {
   final String text;

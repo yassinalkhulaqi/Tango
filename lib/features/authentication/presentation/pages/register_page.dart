@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../widgets/auth_header.dart';
@@ -64,8 +66,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created! Welcome to CodeBro.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).accountCreated),
           backgroundColor: AppColors.green,
         ),
       );
@@ -82,6 +84,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -93,21 +96,21 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
               child: Column(
                 children: [
                   const SizedBox(height: 32),
-                  const AuthHeader(
-                    title: 'Create Your Account',
-                    subtitle: 'Start your journey to become a better developer',
+                  AuthHeader(
+                    title: l10n.createYourAccount,
+                    subtitle: l10n.startDeveloperJourney,
                   ),
                   const SizedBox(height: 32),
                   AuthTextField(
                     controller: _nameController,
-                    label: 'Full Name',
+                    label: l10n.fullName,
                     hint: 'John Doe',
                     prefixIcon: Icons.person_outline_rounded,
                   ),
                   const SizedBox(height: 18),
                   AuthTextField(
                     controller: _emailController,
-                    label: 'Email Address',
+                    label: l10n.emailAddress,
                     hint: 'dev@codebro.dev',
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
@@ -115,7 +118,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                   const SizedBox(height: 18),
                   PasswordField(
                     controller: _passwordController,
-                    label: 'Password',
+                    label: l10n.password,
                     hint: '••••••••',
                     obscureText: _obscurePassword,
                     onToggle: () =>
@@ -124,7 +127,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                   const SizedBox(height: 18),
                   PasswordField(
                     controller: _confirmPasswordController,
-                    label: 'Confirm Password',
+                    label: l10n.confirmPassword,
                     hint: '••••••••',
                     obscureText: _obscureConfirm,
                     onToggle: () =>
@@ -160,7 +163,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'I accept the Terms and Conditions',
+                          l10n.acceptTerms,
                           style: AppTextStyles.labelMedium.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 13,
@@ -171,7 +174,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                   ),
                   const SizedBox(height: 28),
                   AuthButton(
-                    text: 'Create Account',
+                    text: l10n.createAccount,
                     onPressed: _register,
                     isLoading: _isLoading,
                   ),
@@ -184,7 +187,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'or continue with',
+                          l10n.orContinueWith,
                           style: AppTextStyles.labelMedium.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -197,8 +200,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const SocialButton(
-                    text: 'Continue with Google',
+                  SocialButton(
+                    text: l10n.continueWithGoogle,
                     icon: Icons.g_mobiledata_rounded,
                   ),
                   const SizedBox(height: 32),
@@ -211,9 +214,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                           fontSize: 14,
                         ),
                         children: [
-                          const TextSpan(text: 'Already have an account? '),
+                          TextSpan(text: '${l10n.haveAccount} '),
                           TextSpan(
-                            text: 'Login',
+                            text: l10n.login,
                             style: const TextStyle(
                               color: AppColors.primaryBlue,
                               fontWeight: FontWeight.bold,

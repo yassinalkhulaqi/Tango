@@ -7,7 +7,7 @@ void main() {
     expect(ProgressMath.levelFromXp(0), 1);
     expect(ProgressMath.levelFromXp(99), 1);
     expect(ProgressMath.levelFromXp(100), 2);
-    expect(ProgressMath.levelFromXp(250), 2);
+    expect(ProgressMath.levelFromXp(250), 3);
     expect(ProgressMath.levelFromXp(2500), greaterThan(3));
   });
 

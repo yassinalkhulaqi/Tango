@@ -18,8 +18,8 @@ void main() {
         home: SizedBox(
           width: 1000,
           child: ResponsiveLayout(
-            phoneBuilder: (_, __) => const Text('phone'),
-            desktopBuilder: (_, __) => const Text('desktop'),
+            phoneBuilder: (_, _) => const Text('phone'),
+            desktopBuilder: (_, _) => const Text('desktop'),
           ),
         ),
       ),

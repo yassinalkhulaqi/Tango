@@ -43,10 +43,11 @@ class _ShimmerBlockState extends State<ShimmerBlock>
   void didUpdateWidget(covariant ShimmerBlock oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enabled != oldWidget.enabled) {
-      if (widget.enabled)
+      if (widget.enabled) {
         _controller.repeat();
-      else
+      } else {
         _controller.stop();
+      }
     }
   }
 

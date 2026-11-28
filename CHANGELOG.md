@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to CodeBro (Tango) are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Fixed
+- Restored a compilable client baseline: repaired broken relative imports in the connected
+  pages, missing Riverpod/router/Material imports, the lesson controller/provider mismatch,
+  and the shared UI component library.
+- Weekly and monthly leaderboards now rank by XP earned inside the UTC window instead of
+  lifetime XP; cached rankings expire after five minutes and are updated on XP award.
+- CI now builds the staging flavor with the staging API URL rather than the dev URL.
+- Corrected three pre-existing failing tests (XP level boundary, RTL navigation row,
+  test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
+
+### Added
+- Localized every wired screen through `AppLocalizations`: 47 new keys across all six
+  locales (en, ar, fr, es, tr, ur) with RTL-safe layouts.
+- `analysis_options.yaml` excludes the reference-only `archive/**` tree from analysis.
+- Leaderboard window/key and service unit tests (10 new backend tests).
+
+## [1.0.0] - 2026-11-25
+
+### Added
+- Flutter client: Riverpod + go_router shell, typed routes and auth redirect, Dio client
+  with token refresh/retry, six-locale i18n with RTL support, tokenized design system.
+- NestJS REST API with Prisma/PostgreSQL/Redis, twelve feature modules, deterministic seed,
+  Swagger documentation and Docker Compose stack.
+- GitHub Actions workflow for client flavors and backend checks.

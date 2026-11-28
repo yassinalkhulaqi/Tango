@@ -4,6 +4,7 @@ import { ApiError } from '../../common/api-error';
 import { paginate, Paginated, PaginationQueryDto } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { applyXp } from '../../common/xp';
+import { LeaderboardService } from '../leaderboard/leaderboard.service';
 
 export interface XpSummary {
   total: number;
@@ -14,7 +15,10 @@ export interface XpSummary {
 
 @Injectable()
 export class XpService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly leaderboard: LeaderboardService,
+  ) {}
 
   async award(
     userId: string,
@@ -41,6 +45,7 @@ export class XpService {
         data: { userId, amount, reason, referenceId, description },
       }),
     ]);
+    await this.leaderboard.applyXp(userId, amount).catch(() => undefined);
     return result;
   }
 

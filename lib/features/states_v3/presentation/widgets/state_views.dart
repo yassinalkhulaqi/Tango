@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
@@ -96,9 +95,10 @@ class AsyncBoundaryV3<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading)
+    if (loading) {
       return StateViewV3(kind: StateKindV3.loading, title: loadingLabel);
-    if (error != null)
+    }
+    if (error != null) {
       return StateViewV3(
         kind: StateKindV3.error,
         title: errorTitle,
@@ -106,8 +106,10 @@ class AsyncBoundaryV3<T> extends StatelessWidget {
         actionLabel: retryLabel,
         onAction: onRetry,
       );
-    if (data == null)
+    }
+    if (data == null) {
       return StateViewV3(kind: StateKindV3.empty, title: errorTitle);
+    }
     return builder(data as T);
   }
 }

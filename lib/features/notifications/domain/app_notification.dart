@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum NotificationType { achievement, streak, leaderboard, social, system }
 
 class AppNotification {

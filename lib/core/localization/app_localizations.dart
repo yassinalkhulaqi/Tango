@@ -132,6 +132,64 @@ class AppLocalizations {
   String get selectLanguage => _t(StringKeys.selectLanguage);
   String get rtlLanguages => _t(StringKeys.rtlLanguages);
   String get ltrLanguages => _t(StringKeys.ltrLanguages);
+  String get pageNotFound => _t(StringKeys.pageNotFound);
+  String get backHome => _t(StringKeys.backHome);
+  String get continueJourney => _t(StringKeys.continueJourney);
+  String get fullName => _t(StringKeys.fullName);
+  String get createYourAccount => _t(StringKeys.createYourAccount);
+  String get startDeveloperJourney => _t(StringKeys.startDeveloperJourney);
+  String get acceptTerms => _t(StringKeys.acceptTerms);
+  String get accountCreated => _t(StringKeys.accountCreated);
+  String get resetPassword => _t(StringKeys.resetPassword);
+  String get resetInstructions => _t(StringKeys.resetInstructions);
+  String get sendResetLink => _t(StringKeys.sendResetLink);
+  String get recoverySent => _t(StringKeys.recoverySent);
+  String get yourPath => _t(StringKeys.yourPath);
+  String get yourStats => _t(StringKeys.yourStats);
+  String get dayStreakCount => _t(StringKeys.dayStreakCount);
+  String get goldLeague => _t(StringKeys.goldLeague);
+  String get challenge => _t(StringKeys.challenge);
+  String get preparingQuiz => _t(StringKeys.preparingQuiz);
+  String get noQuestions => _t(StringKeys.noQuestions);
+  String get quizSoon => _t(StringKeys.quizSoon);
+  String get loadingRanks => _t(StringKeys.loadingRanks);
+  String get noRanks => _t(StringKeys.noRanks);
+  String get completeLessonForRank => _t(StringKeys.completeLessonForRank);
+  String get checkNewBadges => _t(StringKeys.checkNewBadges);
+  String get loadingBadges => _t(StringKeys.loadingBadges);
+  String get noBadges => _t(StringKeys.noBadges);
+  String get keepLearningBadge => _t(StringKeys.keepLearningBadge);
+  String get ofUnlocked => _t(StringKeys.ofUnlocked);
+  String get community => _t(StringKeys.community);
+  String get activity => _t(StringKeys.activity);
+  String get noActivity => _t(StringKeys.noActivity);
+  String get shareFirstAchievement => _t(StringKeys.shareFirstAchievement);
+  String get noFriends => _t(StringKeys.noFriends);
+  String get inviteFriend => _t(StringKeys.inviteFriend);
+  String get levelXp => _t(StringKeys.levelXp);
+  String get allCaughtUp => _t(StringKeys.allCaughtUp);
+  String get notificationsEmptyMessage =>
+      _t(StringKeys.notificationsEmptyMessage);
+  String get markRead => _t(StringKeys.markRead);
+  String get getStreakReminders => _t(StringKeys.getStreakReminders);
+  String get codeBroDarkOnly => _t(StringKeys.codeBroDarkOnly);
+  String get helpSupport => _t(StringKeys.helpSupport);
+  String get contactTeam => _t(StringKeys.contactTeam);
+  String get xpOf => _t(StringKeys.xpOf);
+  String get nextLevelXp => _t(StringKeys.nextLevelXp);
+  String get seniorDeveloper => _t(StringKeys.seniorDeveloper);
+  String get architect => _t(StringKeys.architect);
+  String get rankNumber => _t(StringKeys.rankNumber);
+
+  /// The current language written in its own script, for settings summaries.
+  String get languageNativeName => switch (locale.code) {
+    'ar' => 'العربية',
+    'fr' => 'Français',
+    'es' => 'Español',
+    'tr' => 'Türkçe',
+    'ur' => 'اردو',
+    _ => 'English',
+  };
 
   /// Format a message with positional placeholders by index.
   String format(String key, List<Object?> values) {

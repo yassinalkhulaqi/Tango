@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../widgets/auth_header.dart';
@@ -75,6 +77,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -86,14 +89,14 @@ class _LoginPageState extends ConsumerState<LoginPage>
               child: Column(
                 children: [
                   const SizedBox(height: 40),
-                  const AuthHeader(
-                    title: 'Welcome Back',
-                    subtitle: 'Continue your programming journey',
+                  AuthHeader(
+                    title: l10n.welcomeBack,
+                    subtitle: l10n.continueJourney,
                   ),
                   const SizedBox(height: 40),
                   AuthTextField(
                     controller: _emailController,
-                    label: 'Email Address',
+                    label: l10n.emailAddress,
                     hint: 'dev@codebro.dev',
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
@@ -101,7 +104,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                   const SizedBox(height: 20),
                   PasswordField(
                     controller: _passwordController,
-                    label: 'Password',
+                    label: l10n.password,
                     hint: '••••••••',
                     obscureText: _obscurePassword,
                     onToggle: () =>
@@ -141,7 +144,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              'Remember me',
+                              l10n.rememberMe,
                               style: AppTextStyles.labelMedium.copyWith(
                                 color: AppColors.textMuted,
                                 fontSize: 13,
@@ -154,7 +157,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                         onTap: () =>
                             GoRouter.of(context).go('/forgot-password'),
                         child: Text(
-                          'Forgot Password?',
+                          l10n.forgotPassword,
                           style: AppTextStyles.labelMedium.copyWith(
                             color: AppColors.primaryBlue,
                             fontWeight: FontWeight.w600,
@@ -166,7 +169,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                   ),
                   const SizedBox(height: 28),
                   AuthButton(
-                    text: 'Login',
+                    text: l10n.login,
                     onPressed: _login,
                     isLoading: _isLoading,
                   ),
@@ -179,7 +182,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'or continue with',
+                          l10n.orContinueWith,
                           style: AppTextStyles.labelMedium.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -192,8 +195,8 @@ class _LoginPageState extends ConsumerState<LoginPage>
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const SocialButton(
-                    text: 'Continue with Google',
+                  SocialButton(
+                    text: l10n.continueWithGoogle,
                     icon: Icons.g_mobiledata_rounded,
                   ),
                   const SizedBox(height: 32),
@@ -206,9 +209,9 @@ class _LoginPageState extends ConsumerState<LoginPage>
                           fontSize: 14,
                         ),
                         children: [
-                          const TextSpan(text: "Don't have an account? "),
+                          TextSpan(text: '${l10n.noAccount} '),
                           TextSpan(
-                            text: 'Create Account',
+                            text: l10n.createAccount,
                             style: const TextStyle(
                               color: AppColors.primaryBlue,
                               fontWeight: FontWeight.bold,

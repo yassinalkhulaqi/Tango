@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_gradients.dart';
+import 'lesson_progress_widget.dart';
 
 class LessonNavigationWidget extends StatelessWidget {
   final int currentSection;

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
-import '../data/social_repository.dart';
-import '../data/social_dto.dart';
+import '../../data/social_repository.dart';
+import '../../data/social_dto.dart';
 
 class ConnectedSocialPage extends ConsumerWidget {
   const ConnectedSocialPage({super.key});
@@ -16,6 +18,7 @@ class ConnectedSocialPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final postsAsync = ref.watch(socialPostsProvider);
     final friendsAsync = ref.watch(socialFriendsProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -27,17 +30,17 @@ class ConnectedSocialPage extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(
-                  'Community',
+                  l10n.community,
                   style: AppTextStyles.displayMedium.copyWith(
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              const TabBar(
+              TabBar(
                 tabs: [
-                  Tab(text: 'Activity'),
-                  Tab(text: 'Friends'),
+                  Tab(text: l10n.activity),
+                  Tab(text: l10n.friends),
                 ],
               ),
               Expanded(
@@ -45,14 +48,14 @@ class ConnectedSocialPage extends ConsumerWidget {
                   children: [
                     postsAsync.when(
                       loading: () => const AppLoadingView(),
-                      error: (_, __) => AppErrorView(
-                        message: 'Could not load activity.',
+                      error: (_, _) => AppErrorView(
+                        message: l10n.errorMessage,
                         onRetry: () => ref.invalidate(socialPostsProvider),
                       ),
                       data: (posts) => posts.isEmpty
-                          ? const AppEmptyView(
-                              title: 'No activity yet',
-                              message: 'Share your first achievement!',
+                          ? AppEmptyView(
+                              title: l10n.noActivity,
+                              message: l10n.shareFirstAchievement,
                             )
                           : ListView.builder(
                               itemCount: posts.length,
@@ -62,14 +65,14 @@ class ConnectedSocialPage extends ConsumerWidget {
                     ),
                     friendsAsync.when(
                       loading: () => const AppLoadingView(),
-                      error: (_, __) => AppErrorView(
-                        message: 'Could not load friends.',
+                      error: (_, _) => AppErrorView(
+                        message: l10n.errorMessage,
                         onRetry: () => ref.invalidate(socialFriendsProvider),
                       ),
                       data: (friends) => friends.isEmpty
-                          ? const AppEmptyView(
-                              title: 'No friends yet',
-                              message: 'Invite a friend to compete together.',
+                          ? AppEmptyView(
+                              title: l10n.noFriends,
+                              message: l10n.inviteFriend,
                             )
                           : ListView.builder(
                               itemCount: friends.length,
@@ -168,7 +171,9 @@ class _FriendTile extends StatelessWidget {
       ),
       title: Text(friend.user.name, style: AppTextStyles.labelLarge),
       subtitle: Text(
-        'Level ${friend.user.level} · ${friend.user.xp} XP',
+        AppLocalizations.of(
+          context,
+        ).format(StringKeys.levelXp, [friend.user.level, friend.user.xp]),
         style: AppTextStyles.labelSmall.copyWith(
           color: AppColors.textSecondary,
         ),

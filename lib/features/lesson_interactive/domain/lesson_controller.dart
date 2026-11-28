@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import './lesson_models.dart';
 
 class LessonController extends ChangeNotifier {
-  Lesson _lesson;
+  final Lesson _lesson;
   LessonProgress _progress;
   String _currentCode = '';
   int _currentSectionIndex = 0;
@@ -15,10 +15,9 @@ class LessonController extends ChangeNotifier {
   bool _isMarkingComplete = false;
   final List<String> _hintHistory = [];
   int _attempts = 0;
+  bool _disposed = false;
 
-  LessonController({required Lesson lesson, required LessonProgress progress})
-    : _lesson = lesson,
-      _progress = progress {
+  LessonController({required this._lesson, required this._progress}) {
     _currentCode = _lesson.sections.isNotEmpty
         ? _lesson.sections.first.codeExample
         : '';
@@ -59,6 +58,9 @@ class LessonController extends ChangeNotifier {
 
   bool get isLastQuizQuestion =>
       _currentQuizQuestionIndex >= _lesson.quizQuestions.length - 1;
+
+  int get completedSections =>
+      _progress.sectionCompletion.values.where((done) => done).length;
 
   double get sectionProgress {
     if (_lesson.sections.isEmpty) return 0.0;
@@ -166,7 +168,7 @@ class LessonController extends ChangeNotifier {
     notifyListeners();
 
     Future.delayed(const Duration(seconds: 1), () {
-      if (!mounted) return;
+      if (_disposed) return;
       _codeOutput += _executeCode(_currentCode);
       _codeOutput += '\nExecution completed in 240ms.';
       _isRunningCode = false;
@@ -292,6 +294,7 @@ class LessonController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     super.dispose();
   }
 }

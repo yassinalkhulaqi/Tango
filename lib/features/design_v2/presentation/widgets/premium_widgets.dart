@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/localization/localized_widgets.dart';
 
 /// A premium button with loading and disabled states, localized labels and
 /// RTL-aware icon placement.
@@ -120,7 +118,7 @@ class PremiumCard extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
 

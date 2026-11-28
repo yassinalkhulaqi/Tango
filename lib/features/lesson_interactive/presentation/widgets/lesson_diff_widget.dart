@@ -3,8 +3,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_motion.dart';
-import '../../../../core/theme/app_gradients.dart';
 import '../../domain/lesson_models.dart';
 
 class LessonDiffWidget extends StatelessWidget {
@@ -158,7 +156,7 @@ class LessonDiffWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          SizedBox(
             width: 24,
             child: Text(
               '${change.lineNumber}',
@@ -419,7 +417,7 @@ class SideBySideDiff extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Row(
         children: [
-          Container(
+          SizedBox(
             width: 24,
             child: Text(
               '$number',

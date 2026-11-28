@@ -179,7 +179,7 @@ class PagedListState<T> {
 class PagedListController<T> extends StateNotifier<PagedListState<T>> {
   PagedListController(
     this._repository, {
-    PageRequest this._baseRequest = const PageRequest(),
+    this._baseRequest = const PageRequest(),
   }) : super(PagedListState<T>());
 
   final PagedRepository<T> _repository;

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/features/leaderboard/data/leaderboard_dto.dart';
-import 'package:tango/features/leaderboard/domain/leaderboard_model.dart';
 
 void main() {
   test('parses ranked entries from a data envelope', () {

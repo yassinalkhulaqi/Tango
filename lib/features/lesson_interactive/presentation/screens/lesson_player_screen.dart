@@ -13,7 +13,6 @@ import '../widgets/code_editor_widget.dart';
 import '../widgets/lesson_content_widget.dart';
 import '../widgets/quiz_embedded_widget.dart';
 import '../widgets/lesson_progress_widget.dart';
-import '../widgets/lesson_navigation_widget.dart';
 import '../widgets/lesson_completion_widget.dart';
 import '../widgets/lesson_diff_widget.dart';
 
@@ -46,6 +45,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
       isCompleted: false,
     );
     _controller = LessonController(lesson: lesson, progress: progress);
+    _controller.addListener(_onControllerChanged);
     _fadeController = AnimationController(
       vsync: this,
       duration: AppMotion.smooth,
@@ -64,6 +64,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
       return;
     }
     final previous = _controller;
+    previous.removeListener(_onControllerChanged);
     _controller = LessonController(
       lesson: lesson,
       progress: LessonProgress(
@@ -75,12 +76,18 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
         isCompleted: lesson.isCompleted,
       ),
     );
+    _controller.addListener(_onControllerChanged);
     previous.dispose();
     setState(() {});
   }
 
+  void _onControllerChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _fadeController.dispose();
     super.dispose();
@@ -88,34 +95,27 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: _controller,
-      child: Consumer<LessonController>(
-        builder: (context, controller, child) {
-          return Scaffold(
-            backgroundColor: AppColors.background,
-            body: Stack(
-              children: [
-                const GradientBackground(),
-                SafeArea(
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Column(
-                      children: [
-                        _buildHeader(controller),
-                        Expanded(child: _buildBody(controller)),
-                        _buildBottomBar(controller),
-                      ],
-                    ),
-                  ),
-                ),
-                if (_showDiff) _buildDiffOverlay(context, controller),
-                if (controller.isMarkingComplete)
-                  _buildCompletionOverlay(controller),
-              ],
+    final controller = _controller;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          const GradientBackground(),
+          SafeArea(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Column(
+                children: [
+                  _buildHeader(controller),
+                  Expanded(child: _buildBody(controller)),
+                  _buildBottomBar(controller),
+                ],
+              ),
             ),
-          );
-        },
+          ),
+          if (_showDiff) _buildDiffOverlay(context, controller),
+          if (controller.isMarkingComplete) _buildCompletionOverlay(controller),
+        ],
       ),
     );
   }
@@ -360,7 +360,11 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
         children: [
           Row(
             children: [
-              const Icon(Icons.description, color: AppColors.primaryBlue, size: 24),
+              const Icon(
+                Icons.description,
+                color: AppColors.primaryBlue,
+                size: 24,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(

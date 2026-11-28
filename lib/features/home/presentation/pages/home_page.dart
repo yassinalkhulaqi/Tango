@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../widgets/user_header.dart';
@@ -26,29 +28,29 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  static const _navItems = [
-    _NavItem(Icons.home_rounded, 'Home', AppColors.primaryGreen, '/home'),
+  List<_NavItem> _navItems(AppLocalizations l10n) => [
+    _NavItem(Icons.home_rounded, l10n.home, AppColors.primaryGreen, '/home'),
     _NavItem(
       Icons.menu_book_rounded,
-      'Courses',
+      l10n.courses,
       AppColors.primaryBlue,
       '/courses',
     ),
     _NavItem(
       Icons.terminal_rounded,
-      'Code',
+      l10n.code,
       AppColors.primaryOrange,
       '/playground',
     ),
     _NavItem(
       Icons.leaderboard_rounded,
-      'League',
+      l10n.league,
       AppColors.primaryPurple,
       '/leaderboard',
     ),
     _NavItem(
       Icons.person_rounded,
-      'Profile',
+      l10n.profile,
       AppColors.primaryCyan,
       '/profile',
     ),
@@ -84,6 +86,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildHome() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
       child: SafeArea(
@@ -104,9 +107,9 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Your Path 🗺️', style: AppTextStyles.titleMedium),
+                  Text(l10n.yourPath, style: AppTextStyles.titleMedium),
                   Text(
-                    'See All',
+                    l10n.seeAll,
                     style: AppTextStyles.labelMedium.copyWith(
                       color: AppColors.primaryBlue,
                       fontWeight: FontWeight.w700,
@@ -122,9 +125,9 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Continue 📖', style: AppTextStyles.titleMedium),
+                  Text(l10n.continueLabel, style: AppTextStyles.titleMedium),
                   Text(
-                    'My Courses',
+                    l10n.myCourses,
                     style: AppTextStyles.labelMedium.copyWith(
                       color: AppColors.primaryGreen,
                       fontWeight: FontWeight.w700,
@@ -137,7 +140,7 @@ class _HomePageState extends State<HomePage> {
               const ContinueLearningCard(),
               const SizedBox(height: 24),
               // Section: Daily Quests
-              const Text('Daily Quests 🎯', style: AppTextStyles.titleMedium),
+              Text(l10n.dailyQuests, style: AppTextStyles.titleMedium),
               const SizedBox(height: 12),
               const DailyQuestsCard(),
               const SizedBox(height: 24),
@@ -145,7 +148,7 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Challenge 🏆', style: AppTextStyles.titleMedium),
+                  Text(l10n.challenge, style: AppTextStyles.titleMedium),
                   Text(
                     '+50 XP',
                     style: AppTextStyles.xpAmount.copyWith(fontSize: 14),
@@ -156,7 +159,7 @@ class _HomePageState extends State<HomePage> {
               const ChallengeCard(),
               const SizedBox(height: 24),
               // Section: Stats
-              Text('Your Stats 📊', style: AppTextStyles.titleMedium),
+              Text(l10n.yourStats, style: AppTextStyles.titleMedium),
               const SizedBox(height: 12),
               _buildStatsRow(),
               const SizedBox(height: 24),
@@ -164,9 +167,9 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Explore 📚', style: AppTextStyles.titleMedium),
+                  Text(l10n.explore, style: AppTextStyles.titleMedium),
                   Text(
-                    'See All',
+                    l10n.seeAll,
                     style: AppTextStyles.labelMedium.copyWith(
                       color: AppColors.primaryBlue,
                       fontWeight: FontWeight.w700,
@@ -186,6 +189,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildStreakBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
@@ -217,7 +221,10 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(width: 12),
-          const Text('12 Day Streak', style: AppTextStyles.streakCount),
+          Text(
+            l10n.format(StringKeys.dayStreakCount, const [12]),
+            style: AppTextStyles.streakCount,
+          ),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -235,7 +242,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Gold League',
+                  l10n.goldLeague,
                   style: AppTextStyles.labelSmall.copyWith(
                     color: AppColors.primaryPurple,
                     fontWeight: FontWeight.w700,
@@ -251,13 +258,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildStatsRow() {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
           child: StatsCard(
             icon: Icons.check_circle_rounded,
             value: '48',
-            label: 'Lessons',
+            label: l10n.lessons,
             color: AppColors.primaryGreen,
           ),
         ),
@@ -266,7 +274,7 @@ class _HomePageState extends State<HomePage> {
           child: StatsCard(
             icon: Icons.local_fire_department_rounded,
             value: '12',
-            label: 'Day Streak',
+            label: l10n.dayStreak,
             color: AppColors.primaryOrange,
           ),
         ),
@@ -275,7 +283,7 @@ class _HomePageState extends State<HomePage> {
           child: StatsCard(
             icon: Icons.bolt_rounded,
             value: '2,450',
-            label: 'Total XP',
+            label: l10n.totalXp,
             color: AppColors.primaryYellow,
           ),
         ),
@@ -284,7 +292,7 @@ class _HomePageState extends State<HomePage> {
           child: StatsCard(
             icon: Icons.emoji_events_rounded,
             value: '8',
-            label: 'Badges',
+            label: l10n.badges,
             color: AppColors.primaryPurple,
           ),
         ),
@@ -339,6 +347,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildBottomNav() {
+    final items = _navItems(AppLocalizations.of(context));
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -358,9 +367,9 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_navItems.length, (index) {
+            children: List.generate(items.length, (index) {
               final isActive = index == _currentIndex;
-              final item = _navItems[index];
+              final item = items[index];
               return GestureDetector(
                 onTap: () {
                   if (index == 0) {

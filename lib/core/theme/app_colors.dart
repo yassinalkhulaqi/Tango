@@ -61,6 +61,8 @@ abstract final class AppColors {
   static const Color orange = Color(0xFFFB923C); // Orange
   static const Color cyan = Color(0xFF22D3EE); // Cyan
   static const Color pink = Color(0xFFF472B6); // Pink
+  static const Color red = Color(0xFFF87171); // Error / destructive accents
+  static const Color primaryRed = red;
 
   // Primary-prefixed aliases used across feature widgets
   static const Color primaryGreen = green;

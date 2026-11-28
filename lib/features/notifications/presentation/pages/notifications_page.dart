@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
-import '../data/notifications_repository.dart';
-import '../domain/app_notification.dart';
+import '../../data/notifications_repository.dart';
+import '../../domain/app_notification.dart';
 
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -15,23 +16,24 @@ class NotificationsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        title: Text('Notifications', style: AppTextStyles.titleLarge),
+        title: Text(l10n.notifications, style: AppTextStyles.titleLarge),
       ),
       body: notificationsAsync.when(
         loading: () => const AppLoadingView(),
-        error: (_, __) => AppErrorView(
-          message: 'Could not load notifications.',
+        error: (_, _) => AppErrorView(
+          message: l10n.errorMessage,
           onRetry: () => ref.invalidate(notificationsProvider),
         ),
         data: (notifications) => notifications.isEmpty
-            ? const AppEmptyView(
-                title: 'All caught up',
-                message: 'New achievements and friend activity appear here.',
+            ? AppEmptyView(
+                title: l10n.allCaughtUp,
+                message: l10n.notificationsEmptyMessage,
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -82,7 +84,7 @@ class _NotificationTile extends ConsumerWidget {
                       .markRead(notification.id);
                   ref.invalidate(notificationsProvider);
                 },
-                child: const Text('Mark read'),
+                child: Text(AppLocalizations.of(context).markRead),
               ),
       ),
     );

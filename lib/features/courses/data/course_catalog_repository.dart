@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/data/paged_repository.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/providers.dart';
