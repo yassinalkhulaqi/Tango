@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/ui/app_states.dart';
+import '../../../../core/ui/design_system.dart';
 import '../../data/quiz_repository.dart';
 import 'quiz_page.dart';
 

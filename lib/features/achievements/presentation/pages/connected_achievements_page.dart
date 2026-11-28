@@ -6,7 +6,7 @@ import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/ui/app_states.dart';
+import '../../../../core/ui/design_system.dart';
 import '../../data/achievements_repository.dart';
 import '../widgets/achievement_card.dart';
 

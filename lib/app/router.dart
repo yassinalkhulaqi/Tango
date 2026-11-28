@@ -20,14 +20,17 @@ import '../features/playground/presentation/pages/playground_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
+import '../features/splash/presentation/pages/premium_splash_screen.dart';
 import '../features/social/presentation/pages/connected_social_page.dart';
 
 class AuthRedirect {
   const AuthRedirect._();
 
+  static const String splashPath = '/splash';
   static const String loginPath = '/login';
   static const String homePath = '/home';
   static const Set<String> authPaths = <String>{
+    splashPath,
     loginPath,
     '/register',
     '/forgot-password',
@@ -48,6 +51,7 @@ class AuthRedirect {
     String? from,
   }) {
     if (status == AuthStatus.unknown) return null;
+    if (location == splashPath) return null;
     if (status == AuthStatus.anonymous) {
       if (isAuthPath(location) || location == '/') return null;
       return '$loginPath?from=${Uri.encodeComponent(location)}';
@@ -64,7 +68,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final status = ref.watch(sessionProvider.select((s) => s.status));
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: AuthRedirect.splashPath,
     debugLogDiagnostics: false,
     redirect: (context, state) => AuthRedirect.resolve(
       status: status,
@@ -94,6 +98,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
+      GoRoute(
+        path: AuthRedirect.splashPath,
+        builder: (context, state) => const SplashRoute(),
+      ),
       GoRoute(path: '/', builder: (context, state) => const OnboardingPage()),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
       GoRoute(
@@ -163,3 +171,27 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// First route of the app. The splash holds briefly while the session is
+/// restored, then hands off to onboarding/login or straight to the dashboard.
+class SplashRoute extends ConsumerWidget {
+  const SplashRoute({super.key});
+
+  static const Duration hold = Duration(milliseconds: 900);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PremiumSplashScreen(
+      brandName: l10n.appName,
+      tagline: l10n.appTagline,
+      hold: hold,
+      onReady: () {
+        final status = ref.read(sessionProvider).status;
+        GoRouter.of(
+          context,
+        ).go(status == AuthStatus.authenticated ? AuthRedirect.homePath : '/');
+      },
+    );
+  }
+}

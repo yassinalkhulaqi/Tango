@@ -6,7 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/ui/app_states.dart';
+import '../../../../core/ui/design_system.dart';
 import '../../data/notifications_repository.dart';
 import '../../domain/app_notification.dart';
 

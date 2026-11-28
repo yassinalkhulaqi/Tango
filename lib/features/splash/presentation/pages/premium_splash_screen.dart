@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -30,6 +32,7 @@ class _PremiumSplashScreenState extends State<PremiumSplashScreen>
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<double> _slide;
+  Timer? _holdTimer;
 
   @override
   void initState() {
@@ -45,7 +48,7 @@ class _PremiumSplashScreenState extends State<PremiumSplashScreen>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _controller.forward();
     if (widget.onReady != null) {
-      Future<void>.delayed(widget.hold, () {
+      _holdTimer = Timer(widget.hold, () {
         if (mounted) widget.onReady?.call();
       });
     }
@@ -53,6 +56,7 @@ class _PremiumSplashScreenState extends State<PremiumSplashScreen>
 
   @override
   void dispose() {
+    _holdTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
