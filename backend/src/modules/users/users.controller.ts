@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Patch, Param, Query } from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { SearchUsersDto, UpdateProfileDto, UpdateSettingsDto } from './dto/users.dto';
@@ -39,6 +41,13 @@ export class UsersController {
   @ApiOperation({ summary: 'Search users' })
   async search(@Query() query: SearchUsersDto) {
     return this.users.search(query);
+  }
+
+  @Get('admin/overview')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Admin-only platform overview' })
+  async adminOverview() {
+    return { data: await this.users.adminOverview() };
   }
 
   @Get(':id')

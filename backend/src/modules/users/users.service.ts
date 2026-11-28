@@ -10,6 +10,16 @@ import { SearchUsersDto, UpdateProfileDto, UpdateSettingsDto } from './dto/users
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async adminOverview() {
+    const [users, courses, enrollments, badges] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.course.count(),
+      this.prisma.enrollment.count(),
+      this.prisma.userBadge.count(),
+    ]);
+    return { users, courses, enrollments, badges };
+  }
+
   async me(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');

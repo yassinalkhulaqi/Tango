@@ -127,6 +127,7 @@ model User {
   updatedAt      DateTime  @updatedAt
 
   refreshTokens          RefreshToken[]
+  passwordResetTokens    PasswordResetToken[]
   enrollments            Enrollment[]
   lessonProgress         LessonProgress[]
   quizAttempts           QuizAttempt[]
@@ -157,6 +158,23 @@ model RefreshToken {
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Single-use password reset token. The lookupHash is a fast indexed lookup
+/// (SHA-256 of the raw token); tokenHash is bcrypt and is only used to verify.
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  lookupHash String    @unique
+  tokenHash  String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

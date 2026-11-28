@@ -50,6 +50,19 @@ export class ForgotPasswordDto {
   email: string;
 }
 
+export class ResetPasswordDto {
+  @ApiProperty({ description: 'Single-use token from the reset request' })
+  @IsString()
+  @MinLength(32)
+  token: string;
+
+  @ApiProperty({ minLength: 8, maxLength: 72, example: 'NewStrongPass123!' })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(72)
+  password: string;
+}
+
 export class LogoutDto {
   @ApiPropertyOptional()
   @IsOptional()

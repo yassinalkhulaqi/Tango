@@ -51,11 +51,13 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | POST | `/auth/login` | – | Log in |
 | POST | `/auth/refresh` | – | Rotate refresh token, issue new pair |
 | POST | `/auth/logout` | 🔒 | Revoke refresh token(s) |
-| POST | `/auth/forgot-password` | – | Reset stub (no email sent) |
+| POST | `/auth/forgot-password` | – | Issue a single-use reset token (generic response) |
+| POST | `/auth/reset-password` | – | Set a new password with that token, revoking sessions |
 | GET | `/auth/me` | 🔒 | Current user |
 | GET | `/users/me`, `PATCH /users/me` | 🔒 | Profile read/update |
 | GET/PATCH | `/users/settings` | 🔒 | User settings |
 | GET | `/users/search?q=&limit=&cursor=` | 🔒 | Search users |
+| GET | `/users/admin/overview` | 🔒 admin | Platform counts (role-gated) |
 | GET | `/users/:id` | 🔒 | Public profile |
 | GET | `/courses`, `/courses/categories` | 🔒 | Filtered/paginated courses and categories |
 | GET | `/courses/:slug`, `/courses/:slug/modules`, `/courses/:slug/lessons` | 🔒 | Course detail, modules, lessons |
@@ -126,6 +128,6 @@ docker compose exec backend npm run prisma:seed
 
 ## Limitations
 
-- `forgot-password` is an intentional stub and sends no email.
-- Leaderboard weekly/monthly buckets are time-scoped Redis keys; a fresh deployment rebuilds them from PostgreSQL on first read.
-- XP is a single lifetime counter (no decay); time-window rankings are driven by incremental Redis scores.
+- No email provider is bundled. `forgot-password` creates a hashed, single-use token and returns a generic response; set `PASSWORD_RESET_RETURN_TOKEN=true` in dev to return the raw token for client testing. Email delivery can be added behind the same service method.
+- Weekly/monthly leaderboards rank by XP earned in the UTC window from the `XPTransaction` ledger. Redis caches are keyed by window, expire after five minutes, and are incremented on XP award; friend boards are invalidated on mutation.
+- XP is a single lifetime counter on `User` (no decay); time-window totals always come from the ledger.

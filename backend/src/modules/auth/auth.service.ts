@@ -3,12 +3,17 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Locale, User } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { ApiError } from '../../common/api-error';
 import { toPublicUser } from '../../common/mappers';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtPayload } from '../../common/types';
-import { ForgotPasswordDto, LoginDto, RegisterDto } from './dto/auth.dto';
+import {
+  ForgotPasswordDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+} from './dto/auth.dto';
 
 export interface AuthResult {
   user: ReturnType<typeof toPublicUser>;
@@ -24,6 +29,8 @@ export class AuthService {
   private readonly refreshSecret: string;
   private readonly accessTtl: string;
   private readonly refreshTtl: string;
+  private readonly resetTtl: string;
+  private readonly returnResetToken: boolean;
   private readonly rounds: number;
 
   constructor(
@@ -35,6 +42,9 @@ export class AuthService {
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
     this.accessTtl = this.config.get<string>('JWT_ACCESS_TTL') ?? '15m';
     this.refreshTtl = this.config.get<string>('JWT_REFRESH_TTL') ?? '7d';
+    this.resetTtl = this.config.get<string>('PASSWORD_RESET_TTL') ?? '30m';
+    this.returnResetToken =
+      this.config.get<string>('PASSWORD_RESET_RETURN_TOKEN') === 'true';
     this.rounds = Number(this.config.get<string>('BCRYPT_ROUNDS') ?? 12);
   }
 
@@ -144,11 +154,66 @@ export class AuthService {
     return { revoked: true };
   }
 
-  async forgotPassword(_dto: ForgotPasswordDto): Promise<{ accepted: boolean; message: string }> {
-    return {
+  async forgotPassword(
+    dto: ForgotPasswordDto,
+  ): Promise<{ accepted: boolean; message: string; resetToken?: string }> {
+    const generic = {
       accepted: true,
       message: 'If the account exists, a password reset link has been sent.',
     };
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (!user) return generic;
+
+    const token = randomBytes(32).toString('hex');
+    await this.prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        lookupHash: createHash('sha256').update(token).digest('hex'),
+        tokenHash: await bcrypt.hash(token, this.rounds),
+        expiresAt: new Date(Date.now() + this.ttlToMs(this.resetTtl)),
+      },
+    });
+    return this.returnResetToken ? { ...generic, resetToken: token } : generic;
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<{ reset: boolean }> {
+    const lookupHash = createHash('sha256').update(dto.token).digest('hex');
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { lookupHash },
+    });
+    if (
+      !record ||
+      record.usedAt ||
+      record.expiresAt.getTime() <= Date.now() ||
+      !(await bcrypt.compare(dto.token, record.tokenHash))
+    ) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'INVALID_RESET_TOKEN',
+        'Reset token is invalid or expired',
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, this.rounds);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+    return { reset: true };
   }
 
   private async issueTokens(user: User): Promise<AuthResult> {

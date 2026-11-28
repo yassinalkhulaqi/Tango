@@ -20,6 +20,7 @@ import {
   LogoutDto,
   RefreshDto,
   RegisterDto,
+  ResetPasswordDto,
 } from './dto/auth.dto';
 
 @ApiTags('auth')
@@ -64,9 +65,17 @@ export class AuthController {
   @Public()
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Request a password reset (stub, no email sent)' })
+  @ApiOperation({ summary: 'Request a single-use password reset token' })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     return { data: await this.auth.forgotPassword(dto) };
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Set a new password with a single-use reset token' })
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    return { data: await this.auth.resetPassword(dto) };
   }
 
   @Get('me')

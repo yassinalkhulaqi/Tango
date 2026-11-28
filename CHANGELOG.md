@@ -17,6 +17,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- Real password reset: single-use SHA-256 lookup + bcrypt-verified tokens, session revocation,
+  `POST /auth/reset-password`, and role-gated `GET /users/admin/overview`.
 - Localized every wired screen through `AppLocalizations`: 47 new keys across all six
   locales (en, ar, fr, es, tr, ur) with RTL-safe layouts.
 - `analysis_options.yaml` excludes the reference-only `archive/**` tree from analysis.
