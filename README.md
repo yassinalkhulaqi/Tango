@@ -100,7 +100,7 @@ flutter build web --release
 cd backend
 cp .env.example .env
 docker compose up -d          # PostgreSQL + Redis + API
-npm run prisma:migrate
+npm run prisma:migrate         # dev only: apply/create migrations
 npm run prisma:seed
 npm run dev                   # http://localhost:3000/api/v1
 ```

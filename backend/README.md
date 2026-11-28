@@ -14,7 +14,7 @@ Production-grade NestJS 10 / TypeScript / Prisma 5 API for the CodeBro Flutter a
 cd backend
 npm install                 # postinstall runs `prisma generate`
 cp .env.example .env        # fill in real secrets; never commit .env
-npm run prisma:migrate      # create the schema / first migration
+npm run prisma:migrate      # dev: apply checked-in migrations / create new ones
 npm run prisma:seed         # deterministic demo data
 npm run dev                 # http://localhost:3000/api/v1
 ```

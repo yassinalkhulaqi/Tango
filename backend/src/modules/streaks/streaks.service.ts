@@ -1,5 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { NotificationType, StreakEventType, XPReason } from '@prisma/client';
+import {
+  NotificationType,
+  QuestKind,
+  StreakEventType,
+  XPReason,
+} from '@prisma/client';
 import { ApiError } from '../../common/api-error';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
@@ -8,6 +13,7 @@ import {
   startOfUtcDay,
 } from '../../common/streak';
 import { XpService } from '../xp/xp.service';
+import { advanceDailyQuest } from '../../common/quest';
 import { StreakQueryDto } from './dto/streaks.dto';
 
 @Injectable()
@@ -68,6 +74,15 @@ export class StreaksService {
     if (!snapshot.sameDay) {
       xpAwarded = 10;
       await this.xp.award(userId, xpAwarded, XPReason.STREAK_CHECK_IN, undefined, 'Daily check-in');
+      await advanceDailyQuest(
+        this.prisma.dailyQuest,
+        (value, reason, referenceId) =>
+          this.xp.award(userId, value, reason, referenceId, 'Daily quest complete'),
+        userId,
+        QuestKind.STREAK,
+        1,
+        now,
+      );
       if (snapshot.streakCount > 0 && snapshot.streakCount % 7 === 0) {
         await this.prisma.notification.create({
           data: {

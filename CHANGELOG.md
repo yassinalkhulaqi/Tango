@@ -17,6 +17,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- Initial checked-in Prisma migration and `prisma:migrate:deploy` script for reproducible deploys.
+- Shared daily-quest progression: streak check-ins now advance the STREAK quest, and finishing a
+  course emits `COURSE_COMPLETE` XP plus a notification.
 - Real password reset: single-use SHA-256 lookup + bcrypt-verified tokens, session revocation,
   `POST /auth/reset-password`, and role-gated `GET /users/admin/overview`.
 - Localized every wired screen through `AppLocalizations`: 47 new keys across all six

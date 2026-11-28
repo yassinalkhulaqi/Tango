@@ -22,6 +22,10 @@ function buildService(userOverrides: Record<string, unknown> = {}) {
       findMany: jest.fn().mockResolvedValue([]),
     },
     notification: { create: jest.fn().mockResolvedValue({}) },
+    dailyQuest: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      upsert: jest.fn().mockResolvedValue({}),
+    },
     $transaction: jest.fn(async (operations: Array<Promise<unknown>>) => Promise.all(operations)),
   };
   const xp = { award: jest.fn().mockResolvedValue({ xp: 10, level: 1, leveledUp: false }) };
@@ -88,6 +92,41 @@ describe('StreaksService', () => {
         data: expect.objectContaining({ type: NotificationType.STREAK_MILESTONE }),
       }),
     );
+  });
+
+  it('advances the daily STREAK quest on a new-day check-in', async () => {
+    const { service, prisma, xp } = buildService();
+    await service.checkIn('user-1', now);
+
+    expect(prisma.dailyQuest.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId_kind_date: {
+            userId: 'user-1',
+            kind: 'STREAK',
+            date: new Date('2026-05-10T00:00:00.000Z'),
+          },
+        },
+        create: expect.objectContaining({ progress: 1, target: 1 }),
+      }),
+    );
+    expect(xp.award).toHaveBeenCalledWith(
+      'user-1',
+      30,
+      XPReason.DAILY_QUEST,
+      'STREAK',
+      'Daily quest complete',
+    );
+  });
+
+  it('does not advance the STREAK quest on a same-day check-in', async () => {
+    const { service, prisma } = buildService({
+      lastActiveAt: now,
+      streakCount: 5,
+      longestStreak: 5,
+    });
+    await service.checkIn('user-1', now);
+    expect(prisma.dailyQuest.upsert).not.toHaveBeenCalled();
   });
 
   it('consumes one freeze for the day', async () => {

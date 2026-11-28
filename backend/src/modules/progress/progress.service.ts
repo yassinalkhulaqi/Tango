@@ -1,24 +1,19 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   EnrollmentStatus,
+  NotificationType,
   QuestKind,
   XPReason,
 } from '@prisma/client';
 import { ApiError } from '../../common/api-error';
 import { startOfUtcDay } from '../../common/streak';
+import { advanceDailyQuest, QUEST_TARGETS } from '../../common/quest';
 import { PrismaService } from '../../prisma/prisma.service';
 import { levelFromXp } from '../../common/xp';
 import { AchievementsService } from '../achievements/achievements.service';
 import { StreaksService } from '../streaks/streaks.service';
 import { XpService } from '../xp/xp.service';
 import { CompleteLessonDto, EnrollDto } from './dto/progress.dto';
-
-const QUEST_TARGETS: Record<QuestKind, number> = {
-  LESSONS: 3,
-  QUIZZES: 1,
-  XP: 100,
-  STREAK: 1,
-};
 
 @Injectable()
 export class ProgressService {
@@ -189,33 +184,14 @@ export class ProgressService {
   }
 
   async advanceQuest(userId: string, kind: QuestKind, amount: number): Promise<void> {
-    const today = startOfUtcDay(new Date());
-    const target = QUEST_TARGETS[kind];
-    const quest = await this.prisma.dailyQuest.findUnique({
-      where: { userId_kind_date: { userId, kind, date: today } },
-    });
-    const progress = (quest?.progress ?? 0) + amount;
-    const completed = !quest?.completedAt && progress >= target;
-
-    await this.prisma.dailyQuest.upsert({
-      where: { userId_kind_date: { userId, kind, date: today } },
-      create: {
-        userId,
-        kind,
-        date: today,
-        target,
-        progress: Math.min(progress, target),
-        ...(completed ? { completedAt: new Date() } : {}),
-      },
-      update: {
-        progress: Math.min(progress, target),
-        ...(completed ? { completedAt: new Date() } : {}),
-      },
-    });
-
-    if (completed) {
-      await this.xp.award(userId, quest?.xpReward ?? 30, XPReason.DAILY_QUEST, kind, 'Daily quest complete');
-    }
+    await advanceDailyQuest(
+      this.prisma.dailyQuest,
+      (value, reason, referenceId) =>
+        this.xp.award(userId, value, reason, referenceId, 'Daily quest complete'),
+      userId,
+      kind,
+      amount,
+    );
   }
 
   private async coursePercent(userId: string, courseId: string): Promise<number> {
@@ -229,7 +205,16 @@ export class ProgressService {
   }
 
   private async syncCourseProgress(userId: string, courseId: string): Promise<void> {
-    const percent = await this.coursePercent(userId, courseId);
+    const [percent, enrollment] = await Promise.all([
+      this.coursePercent(userId, courseId),
+      this.prisma.enrollment.findUnique({
+        where: { userId_courseId: { userId, courseId } },
+        select: { status: true },
+      }),
+    ]);
+    const justCompleted =
+      percent === 100 && enrollment?.status !== EnrollmentStatus.COMPLETED;
+
     await this.prisma.enrollment.updateMany({
       where: { userId, courseId },
       data: {
@@ -238,5 +223,23 @@ export class ProgressService {
         completedAt: percent === 100 ? new Date() : null,
       },
     });
+
+    if (justCompleted) {
+      await this.xp.award(
+        userId,
+        100,
+        XPReason.COURSE_COMPLETE,
+        courseId,
+        'Course completed',
+      );
+      await this.prisma.notification.create({
+        data: {
+          userId,
+          type: NotificationType.COURSE_COMPLETED,
+          title: 'Course completed!',
+          body: 'You finished every lesson in the course.',
+        },
+      });
+    }
   }
 }

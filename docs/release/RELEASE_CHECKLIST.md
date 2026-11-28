@@ -26,7 +26,7 @@ Use this checklist for every production release.
 ## 4. Backend deployment
 
 - [ ] `docker compose config` is valid.
-- [ ] Migrations applied: `npm run prisma:migrate deploy`.
+- [ ] Migrations applied: `npm run prisma:migrate:deploy` (from `backend/`; uses the checked-in migrations in `prisma/migrations/`).
 - [ ] Seed data verified on staging only.
 - [ ] JWT secrets are unique per environment and stored in the deployment secret manager.
 - [ ] `/api/v1/health` returns `200`.
