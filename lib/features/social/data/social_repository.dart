@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/data/offline_repository.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/providers.dart';
 import 'social_dto.dart';
@@ -8,9 +9,11 @@ class SocialRepository {
   SocialRepository(this._api);
 
   final ApiClient _api;
+  final OfflineListStore<SocialPost> _posts = OfflineListStore<SocialPost>();
+  final OfflineListStore<Friend> _friends = OfflineListStore<Friend>();
 
-  Future<List<SocialPost>> fetchPosts() async {
-    try {
+  Future<List<SocialPost>> fetchPosts() {
+    return _posts.fetch('posts', () async {
       final body = await _api.get('/social/posts');
       final raw = body['data'];
       if (raw is! List) return const <SocialPost>[];
@@ -18,13 +21,11 @@ class SocialRepository {
           .whereType<Map>()
           .map((row) => SocialPost.fromJson(Map<String, dynamic>.from(row)))
           .toList();
-    } on Object {
-      return const <SocialPost>[];
-    }
+    });
   }
 
-  Future<List<Friend>> fetchFriends() async {
-    try {
+  Future<List<Friend>> fetchFriends() {
+    return _friends.fetch('friends', () async {
       final body = await _api.get('/social/friends');
       final raw = body['data'];
       if (raw is! List) return const <Friend>[];
@@ -32,9 +33,7 @@ class SocialRepository {
           .whereType<Map>()
           .map((row) => Friend.fromJson(Map<String, dynamic>.from(row)))
           .toList();
-    } on Object {
-      return const <Friend>[];
-    }
+    });
   }
 
   Future<bool> toggleLike(String postId, bool liked) async {
@@ -44,6 +43,7 @@ class SocialRepository {
       } else {
         await _api.post('/social/posts/$postId/like');
       }
+      _posts.invalidate('posts');
       return true;
     } on Object {
       return false;
@@ -53,10 +53,16 @@ class SocialRepository {
   Future<bool> sendFriendRequest(String userId) async {
     try {
       await _api.post('/social/friends/requests', data: {'userId': userId});
+      _friends.invalidate('friends');
       return true;
     } on Object {
       return false;
     }
+  }
+
+  void invalidate() {
+    _posts.invalidate('posts');
+    _friends.invalidate('friends');
   }
 }
 

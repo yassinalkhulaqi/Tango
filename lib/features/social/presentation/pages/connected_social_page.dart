@@ -50,7 +50,10 @@ class ConnectedSocialPage extends ConsumerWidget {
                       loading: () => const AppLoadingView(),
                       error: (_, _) => AppErrorView(
                         message: l10n.errorMessage,
-                        onRetry: () => ref.invalidate(socialPostsProvider),
+                        onRetry: () {
+                          ref.read(socialRepositoryProvider).invalidate();
+                          ref.invalidate(socialPostsProvider);
+                        },
                       ),
                       data: (posts) => posts.isEmpty
                           ? AppEmptyView(
@@ -67,7 +70,10 @@ class ConnectedSocialPage extends ConsumerWidget {
                       loading: () => const AppLoadingView(),
                       error: (_, _) => AppErrorView(
                         message: l10n.errorMessage,
-                        onRetry: () => ref.invalidate(socialFriendsProvider),
+                        onRetry: () {
+                          ref.read(socialRepositoryProvider).invalidate();
+                          ref.invalidate(socialFriendsProvider);
+                        },
                       ),
                       data: (friends) => friends.isEmpty
                           ? AppEmptyView(

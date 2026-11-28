@@ -17,6 +17,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- Offline-first list repositories for leaderboard, badges, social and notifications: TTL cache,
+  stale-on-error fallback, real error states instead of silent empty lists, and invalidation on mutation.
 - Initial checked-in Prisma migration and `prisma:migrate:deploy` script for reproducible deploys.
 - Shared daily-quest progression: streak check-ins now advance the STREAK quest, and finishing a
   course emits `COURSE_COMPLETE` XP plus a notification.

@@ -67,7 +67,10 @@ class _ConnectedLeaderboardPageState
                 loading: () => AppLoadingView(message: l10n.loadingRanks),
                 error: (_, _) => AppErrorView(
                   message: l10n.errorMessage,
-                  onRetry: () => ref.invalidate(leaderboardProvider(_period)),
+                  onRetry: () {
+                    ref.read(leaderboardRepositoryProvider).invalidate();
+                    ref.invalidate(leaderboardProvider(_period));
+                  },
                 ),
                 data: (entries) => entries.isEmpty
                     ? AppEmptyView(

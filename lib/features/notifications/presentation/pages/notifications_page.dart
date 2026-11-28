@@ -28,7 +28,10 @@ class NotificationsPage extends ConsumerWidget {
         loading: () => const AppLoadingView(),
         error: (_, _) => AppErrorView(
           message: l10n.errorMessage,
-          onRetry: () => ref.invalidate(notificationsProvider),
+          onRetry: () {
+            ref.read(notificationsRepositoryProvider).invalidate();
+            ref.invalidate(notificationsProvider);
+          },
         ),
         data: (notifications) => notifications.isEmpty
             ? AppEmptyView(

@@ -53,6 +53,10 @@ class TtlCache<T> {
     return entry.value;
   }
 
+  /// The raw cached value even when expired. Used by offline fallbacks where
+  /// stale data is still preferable to an error.
+  T? peekStale(String key) => _entries[key]?.value;
+
   void set(String key, T value, {Duration ttl = CachePolicy.medium}) {
     if (maxEntries > 0 &&
         _entries.length >= maxEntries &&

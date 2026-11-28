@@ -40,6 +40,7 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                     tooltip: l10n.checkNewBadges,
                     onPressed: () async {
                       await ref.read(achievementsRepositoryProvider).evaluate();
+                      ref.read(achievementsRepositoryProvider).invalidate();
                       ref.invalidate(badgesProvider);
                     },
                     icon: const Icon(
@@ -55,7 +56,10 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                 loading: () => AppLoadingView(message: l10n.loadingBadges),
                 error: (_, _) => AppErrorView(
                   message: l10n.errorMessage,
-                  onRetry: () => ref.invalidate(badgesProvider),
+                  onRetry: () {
+                    ref.read(achievementsRepositoryProvider).invalidate();
+                    ref.invalidate(badgesProvider);
+                  },
                 ),
                 data: (badges) {
                   if (badges.isEmpty) {

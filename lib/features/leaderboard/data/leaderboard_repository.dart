@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/data/offline_repository.dart';
+import '../../../../core/data/ttl_cache.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/providers.dart';
 import '../domain/leaderboard_model.dart';
@@ -9,20 +11,21 @@ class LeaderboardRepository {
   LeaderboardRepository(this._api);
 
   final ApiClient _api;
+  final OfflineListStore<LeaderboardEntry> _offline =
+      OfflineListStore<LeaderboardEntry>(ttl: CachePolicy.short);
 
-  Future<List<LeaderboardEntry>> fetch(LeaderboardPeriod period) async {
-    try {
+  Future<List<LeaderboardEntry>> fetch(LeaderboardPeriod period) {
+    return _offline.fetch('leaderboard:${period.value}', () async {
       final body = await _api.get(
         '/leaderboard',
         queryParameters: {'period': period.value, 'limit': 50},
       );
-      final entries = LeaderboardDto.parse(body);
-      if (entries.isNotEmpty) return entries;
-    } on Object {
-      return const <LeaderboardEntry>[];
-    }
-    return const <LeaderboardEntry>[];
+      return LeaderboardDto.parse(body);
+    });
   }
+
+  void invalidate() =>
+      _offline.invalidateWhere((key) => key.startsWith('leaderboard:'));
 }
 
 final leaderboardRepositoryProvider = Provider<LeaderboardRepository>((ref) {
