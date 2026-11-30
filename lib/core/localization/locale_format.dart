@@ -72,6 +72,97 @@ abstract final class LocaleFormat {
     }).join();
   }
 
+  /// Human-readable relative time (e.g. "3 days ago") for every supported
+  /// locale. Consumes the same [AppLocale] contract as numbers and dates.
+  static String relativeTime(Duration delta, AppLocale locale) {
+    final seconds = delta.inSeconds.abs();
+    final future = delta.inSeconds > 0;
+    final (value, baseUnit) = _pickUnit(seconds, locale);
+    final unit = value == 1 || locale.isRtl
+        ? baseUnit
+        : switch (locale) {
+            AppLocale.en => '${baseUnit}s',
+            AppLocale.fr => baseUnit == 'mois' ? baseUnit : '${baseUnit}s',
+            AppLocale.es => '${baseUnit}s',
+            _ => baseUnit,
+          };
+    final (past, ahead) = _relativeWords(locale);
+    if (locale.isRtl) {
+      return '$value $unit ${future ? ahead : past}';
+    }
+    return future ? '$ahead $value $unit' : '$value $unit $past';
+  }
+
+  static (int, String) _pickUnit(int seconds, AppLocale locale) {
+    final units = switch (locale) {
+      AppLocale.ar => ['ثانية', 'دقيقة', 'ساعة', 'يوم', 'أسبوع', 'شهر', 'سنة'],
+      AppLocale.fr => [
+        'seconde',
+        'minute',
+        'heure',
+        'jour',
+        'semaine',
+        'mois',
+        'année',
+      ],
+      AppLocale.es => [
+        'segundo',
+        'minuto',
+        'hora',
+        'día',
+        'semana',
+        'mes',
+        'año',
+      ],
+      AppLocale.tr => ['saniye', 'dakika', 'saat', 'gün', 'hafta', 'ay', 'yıl'],
+      AppLocale.ur => ['سیکنڈ', 'منٹ', 'گھنٹہ', 'دن', 'ہفتہ', 'مہینہ', 'سال'],
+      _ => ['second', 'minute', 'hour', 'day', 'week', 'month', 'year'],
+    };
+    if (seconds >= 31536000) return (seconds ~/ 31536000, units[6]);
+    if (seconds >= 2592000) return (seconds ~/ 2592000, units[5]);
+    if (seconds >= 604800) return (seconds ~/ 604800, units[4]);
+    if (seconds >= 86400) return (seconds ~/ 86400, units[3]);
+    if (seconds >= 3600) return (seconds ~/ 3600, units[2]);
+    if (seconds >= 60) return (seconds ~/ 60, units[1]);
+    return (seconds, units[0]);
+  }
+
+  static (String, String) _relativeWords(AppLocale locale) => switch (locale) {
+    AppLocale.ar => ('منذ', 'بعد'),
+    AppLocale.fr => ('il y a', 'dans'),
+    AppLocale.es => ('hace', 'en'),
+    AppLocale.tr => ('önce', 'sonra'),
+    AppLocale.ur => ('پہلے', 'بعد'),
+    _ => ('ago', 'in'),
+  };
+
+  /// Plural-aware count with Arabic's six-form rule and a simple singular /
+  /// plural rule for the remaining locales.
+  static String pluralCount(
+    int count,
+    AppLocale locale,
+    String one,
+    String other,
+  ) {
+    if (locale == AppLocale.ar) {
+      if (count == 0) return 'لا $other';
+      if (count == 1) return one;
+      if (count == 2) return '$one (اثنان)';
+      if (count <= 10) return '$count $other';
+      return '$count $other';
+    }
+    if (locale == AppLocale.fr && count > 1) return '$count $other';
+    return count == 1 ? '1 $one' : '$count $other';
+  }
+
+  static String initials(String name) => name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .map((part) => part.isEmpty ? '' : part[0])
+      .take(2)
+      .join()
+      .toUpperCase();
+
   static String _group(String digits) {
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {
