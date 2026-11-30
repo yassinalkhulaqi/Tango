@@ -6,4 +6,5 @@
 // that feature.
 export '../localization/mirrored_widgets.dart';
 export '../ui/app_states.dart';
+export '../ui/responsive.dart';
 export '../../features/ui_components/widgets/ui_components.dart';
