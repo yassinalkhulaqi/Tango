@@ -131,4 +131,41 @@ describe('LeaderboardService', () => {
     expect(redis.del).toHaveBeenCalledWith(leaderboardKey('friends', 'u1'));
     expect(redis.del).toHaveBeenCalledWith(leaderboardKey('friends', 'u2'));
   });
+
+  it('rebuilds a friend board and stores its count with a TTL', async () => {
+    const { service, prisma, redis } = buildService();
+    prisma.friendship.findMany.mockResolvedValue([
+      { userId: 'u1', friendId: 'u2' },
+    ]);
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'u1', xp: 300 },
+      { id: 'u2', xp: 200 },
+    ]);
+
+    await service.syncFriendLeaderboards('u1');
+
+    expect(redis.del).toHaveBeenCalledWith(leaderboardKey('friends', 'u1'));
+    expect(redis.zadd).toHaveBeenCalledWith(leaderboardKey('friends', 'u1'), [
+      [300, 'u1'],
+      [200, 'u2'],
+    ]);
+    expect(redis.set).toHaveBeenCalledWith(
+      `count:${leaderboardKey('friends', 'u1')}`,
+      '2',
+      LEADERBOARD_TTL_SECONDS,
+    );
+  });
+
+  it('computes a rank from stored scores when the cache is cold', async () => {
+    const { service, prisma, redis } = buildService();
+    prisma.xPTransaction.groupBy.mockResolvedValue([
+      { userId: 'u1', _sum: { amount: 100 } },
+      { userId: 'u2', _sum: { amount: 250 } },
+    ]);
+    redis.zscore.mockResolvedValue(null);
+    prisma.user.findUnique.mockResolvedValue({ xp: 100 });
+
+    const result = await service.myRank('u1', 'weekly');
+    expect(result).toEqual({ rank: 2, xp: 100, period: 'weekly' });
+  });
 });
