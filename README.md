@@ -107,6 +107,8 @@ npm run dev                   # http://localhost:3000/api/v1
 
 Swagger UI: `http://localhost:3000/api/docs`. Tests: `npm test` (run without a live database).
 
+Migrations, seeding and deploy commands: [`backend/docs/DATABASE.md`](backend/docs/DATABASE.md).
+
 ### Configuration
 
 | Variable | Purpose | Default (dev) |

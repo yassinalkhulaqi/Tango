@@ -64,6 +64,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.restore_outlined),
+            tooltip: l10n.resetCode,
             onPressed: _isRunning
                 ? null
                 : () {

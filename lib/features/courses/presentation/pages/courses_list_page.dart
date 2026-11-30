@@ -111,7 +111,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
             controller: _search,
             style: AppTextStyles.bodyMedium,
             decoration: InputDecoration(
-              hintText: 'Search courses',
+              hintText: AppLocalizations.of(context).searchCourses,
               hintStyle: AppTextStyles.bodyMedium.copyWith(
                 color: AppColors.textMuted,
               ),
@@ -125,7 +125,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
                       onPressed: () => _search.clear(),
                       icon: const Icon(Icons.close_rounded),
                       color: AppColors.textSecondary,
-                      tooltip: AppLocalizations.of(context).close,
+                      tooltip: AppLocalizations.of(context).clearSearch,
                     ),
               filled: true,
               fillColor: AppColors.surface,
@@ -223,7 +223,11 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
   }
 
   Widget _buildCoursesGrid(List<Course> visible) {
-    if (_isLoading) return const AppLoadingView(message: 'Loading courses...');
+    if (_isLoading) {
+      return AppLoadingView(
+        message: AppLocalizations.of(context).loadingCourses,
+      );
+    }
     if (_error != null) {
       return AppErrorView(
         message: _error!,
@@ -231,9 +235,9 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
       );
     }
     if (visible.isEmpty) {
-      return const AppEmptyView(
-        title: 'No courses found',
-        message: 'Try a different search or filter.',
+      return AppEmptyView(
+        title: AppLocalizations.of(context).noCourses,
+        message: AppLocalizations.of(context).noCoursesMessage,
       );
     }
     return RefreshIndicator(

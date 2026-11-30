@@ -18,7 +18,7 @@ export class HealthService {
     } catch {
       database = false;
     }
-    const redis = await this.redis.ping().catch(() => false);
+    const redis = Boolean(await this.redis.ping().catch(() => false));
     return {
       status: database && redis ? 'ok' : 'degraded',
       database,

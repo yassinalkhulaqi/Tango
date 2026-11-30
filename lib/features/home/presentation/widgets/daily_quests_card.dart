@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
@@ -7,6 +9,7 @@ class DailyQuestsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -26,12 +29,12 @@ class DailyQuestsCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Daily Quests',
+                l10n.dailyQuests,
                 style: AppTextStyles.titleSmall.copyWith(fontSize: 15),
               ),
               const Spacer(),
               Text(
-                '2 of 3 done',
+                l10n.format(StringKeys.questsDone, [2, 3]),
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.primaryGreen,
                   fontSize: 11,
@@ -43,7 +46,7 @@ class DailyQuestsCard extends StatelessWidget {
           const SizedBox(height: 14),
           _QuestRow(
             icon: Icons.menu_book_rounded,
-            text: 'Complete 1 lesson',
+            text: l10n.completeLesson,
             done: true,
             xp: 30,
             color: AppColors.primaryGreen,
@@ -51,7 +54,7 @@ class DailyQuestsCard extends StatelessWidget {
           const SizedBox(height: 10),
           _QuestRow(
             icon: Icons.code_rounded,
-            text: 'Write 5 lines of code',
+            text: l10n.writeFiveLines,
             done: true,
             xp: 20,
             color: AppColors.primaryGreen,
@@ -59,7 +62,7 @@ class DailyQuestsCard extends StatelessWidget {
           const SizedBox(height: 10),
           _QuestRow(
             icon: Icons.local_fire_department_rounded,
-            text: '3-day streak maintained',
+            text: l10n.format(StringKeys.streakMaintained, [3]),
             done: false,
             xp: 50,
             color: AppColors.primaryOrange,

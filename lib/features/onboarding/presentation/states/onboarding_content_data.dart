@@ -1,3 +1,5 @@
+import '../../../../core/localization/app_localizations.dart';
+
 class OnboardingContent {
   final String title;
   final String description;
@@ -9,23 +11,20 @@ class OnboardingContent {
     required this.pageIndex,
   });
 
-  static const List<OnboardingContent> pages = [
+  static List<OnboardingContent> pages(AppLocalizations l10n) => [
     OnboardingContent(
-      title: 'Welcome to CodeBro',
-      description:
-          'Learn programming, build skills, and become a better developer through interactive learning.',
+      title: l10n.welcome,
+      description: l10n.welcomeDescription,
       pageIndex: 0,
     ),
     OnboardingContent(
-      title: 'Learn By Building',
-      description:
-          'Master programming through structured courses, practical challenges, quizzes, and real projects.',
+      title: l10n.learnByBuilding,
+      description: l10n.learnByBuildingDescription,
       pageIndex: 1,
     ),
     OnboardingContent(
-      title: 'Level Up Your Skills',
-      description:
-          'Earn XP, unlock achievements, compete on the leaderboard, and track your progress.',
+      title: l10n.levelUpSkills,
+      description: l10n.levelUpSkillsDescription,
       pageIndex: 2,
     ),
   ];
