@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tango/features/rtl/presentation/widgets/mirrored_widgets.dart';
+
+import 'package:tango/core/localization/mirrored_widgets.dart';
 
 Widget _wrap(TextDirection direction, Widget child) => MaterialApp(
   home: Directionality(textDirection: direction, child: child),
@@ -14,20 +15,17 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           TextDirection.ltr,
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: MirroredPadding(
-              start: 16,
-              child: Builder(
-                builder: (context) {
-                  final p =
-                      context.findAncestorWidgetOfExactType<Padding>()!.padding
-                          as EdgeInsets;
-                  left = p.left;
-                  right = p.right;
-                  return const SizedBox();
-                },
-              ),
+          MirroredPadding(
+            start: 16,
+            child: Builder(
+              builder: (context) {
+                final p =
+                    context.findAncestorWidgetOfExactType<Padding>()!.padding
+                        as EdgeInsets;
+                left = p.left;
+                right = p.right;
+                return const SizedBox();
+              },
             ),
           ),
         ),
@@ -87,7 +85,16 @@ void main() {
       await tester.pumpWidget(
         _wrap(TextDirection.rtl, const MirroredIcon(Icons.arrow_back)),
       );
-      expect(find.byType(Transform), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Transform &&
+              widget.transform.storage[0] == -1.0 &&
+              widget.child is Icon &&
+              (widget.child as Icon).icon == Icons.arrow_back,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('does not flip when disabled', (tester) async {
@@ -97,7 +104,16 @@ void main() {
           const MirroredIcon(Icons.arrow_back, flipInRtl: false),
         ),
       );
-      expect(find.byType(Transform), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Transform &&
+              widget.transform.storage[0] == -1.0 &&
+              widget.child is Icon &&
+              (widget.child as Icon).icon == Icons.arrow_back,
+        ),
+        findsNothing,
+      );
     });
   });
 
@@ -110,6 +126,43 @@ void main() {
         ),
       );
       expect(find.text('card'), findsOneWidget);
+    });
+  });
+
+  group('MirroredNavRow', () {
+    testWidgets('follows ambient direction', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          TextDirection.rtl,
+          const MirroredNavRow(children: [Text('first'), Text('last')]),
+        ),
+      );
+      final row = tester.widget<Row>(find.byType(Row));
+      expect(row.textDirection, TextDirection.rtl);
+    });
+  });
+
+  group('MirroredBottomSheet', () {
+    testWidgets('mirrors logical padding in RTL', (tester) async {
+      late EdgeInsets padding;
+      await tester.pumpWidget(
+        _wrap(
+          TextDirection.rtl,
+          MirroredBottomSheet(
+            padding: const EdgeInsets.only(left: 8, right: 24),
+            child: Builder(
+              builder: (context) {
+                padding =
+                    context.findAncestorWidgetOfExactType<Padding>()!.padding
+                        as EdgeInsets;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      expect(padding.left, 24);
+      expect(padding.right, 8);
     });
   });
 }

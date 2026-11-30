@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// Minimum accessible touch target, in logical pixels.
+const double kMinTouchTarget = 48;
+
 /// Helpers for building accessible, screen-reader-friendly UI.
 abstract final class A11y {
   /// A label for an icon-only button, combining action and subject.
@@ -17,13 +20,8 @@ abstract final class A11y {
   static String navLabel(String destination) => 'Go to $destination';
 }
 
-/// An icon-only button with a required semantic label.
+/// An icon-only button with a required semantic label and a 48dp target.
 class AccessibleIconButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final Color? color;
-
   const AccessibleIconButton({
     super.key,
     required this.icon,
@@ -32,15 +30,26 @@ class AccessibleIconButton extends StatelessWidget {
     this.color,
   });
 
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: label,
       button: true,
-      child: IconButton(
-        icon: Icon(icon, color: color),
-        tooltip: label,
-        onPressed: onPressed,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: kMinTouchTarget,
+          minHeight: kMinTouchTarget,
+        ),
+        child: IconButton(
+          icon: Icon(icon, color: color),
+          tooltip: label,
+          onPressed: onPressed,
+        ),
       ),
     );
   }
@@ -48,13 +57,14 @@ class AccessibleIconButton extends StatelessWidget {
 
 /// A labeled progress indicator that announces its value.
 class AccessibleProgress extends StatelessWidget {
-  final double value;
-  final String label;
   const AccessibleProgress({
     super.key,
     required this.value,
     required this.label,
   });
+
+  final double value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {

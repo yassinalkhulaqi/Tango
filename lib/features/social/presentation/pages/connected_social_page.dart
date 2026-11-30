@@ -46,45 +46,39 @@ class ConnectedSocialPage extends ConsumerWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    postsAsync.when(
-                      loading: () => const AppLoadingView(),
-                      error: (_, _) => AppErrorView(
-                        message: l10n.errorMessage,
-                        onRetry: () {
-                          ref.read(socialRepositoryProvider).invalidate();
-                          ref.invalidate(socialPostsProvider);
-                        },
+                    AsyncView<List<SocialPost>>(
+                      value: postsAsync,
+                      loadingMessage: l10n.loading,
+                      errorMessage: l10n.errorMessage,
+                      emptyTitle: l10n.noActivity,
+                      emptyMessage: l10n.shareFirstAchievement,
+                      onRetry: () {
+                        ref.read(socialRepositoryProvider).invalidate();
+                        ref.invalidate(socialPostsProvider);
+                      },
+                      isEmpty: (posts) => posts.isEmpty,
+                      builder: (posts) => ListView.builder(
+                        itemCount: posts.length,
+                        itemBuilder: (context, index) =>
+                            _PostTile(post: posts[index]),
                       ),
-                      data: (posts) => posts.isEmpty
-                          ? AppEmptyView(
-                              title: l10n.noActivity,
-                              message: l10n.shareFirstAchievement,
-                            )
-                          : ListView.builder(
-                              itemCount: posts.length,
-                              itemBuilder: (context, index) =>
-                                  _PostTile(post: posts[index]),
-                            ),
                     ),
-                    friendsAsync.when(
-                      loading: () => const AppLoadingView(),
-                      error: (_, _) => AppErrorView(
-                        message: l10n.errorMessage,
-                        onRetry: () {
-                          ref.read(socialRepositoryProvider).invalidate();
-                          ref.invalidate(socialFriendsProvider);
-                        },
+                    AsyncView<List<Friend>>(
+                      value: friendsAsync,
+                      loadingMessage: l10n.loading,
+                      errorMessage: l10n.errorMessage,
+                      emptyTitle: l10n.noFriends,
+                      emptyMessage: l10n.inviteFriend,
+                      onRetry: () {
+                        ref.read(socialRepositoryProvider).invalidate();
+                        ref.invalidate(socialFriendsProvider);
+                      },
+                      isEmpty: (friends) => friends.isEmpty,
+                      builder: (friends) => ListView.builder(
+                        itemCount: friends.length,
+                        itemBuilder: (context, index) =>
+                            _FriendTile(friend: friends[index]),
                       ),
-                      data: (friends) => friends.isEmpty
-                          ? AppEmptyView(
-                              title: l10n.noFriends,
-                              message: l10n.inviteFriend,
-                            )
-                          : ListView.builder(
-                              itemCount: friends.length,
-                              itemBuilder: (context, index) =>
-                                  _FriendTile(friend: friends[index]),
-                            ),
                     ),
                   ],
                 ),

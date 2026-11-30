@@ -30,21 +30,16 @@ class _ConnectedQuizPageState extends ConsumerState<ConnectedQuizPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: quizAsync.when(
-        loading: () => AppLoadingView(message: l10n.preparingQuiz),
-        error: (error, _) => AppErrorView(
-          message: l10n.errorMessage,
-          onRetry: () => ref.invalidate(quizFutureProvider(widget.quizId)),
-        ),
-        data: (quiz) {
-          if (quiz == null || quiz.questions.isEmpty) {
-            return AppEmptyView(
-              title: l10n.noQuestions,
-              message: l10n.quizSoon,
-            );
-          }
-          return QuizPage(questions: quiz.questions, onFinished: _submit);
-        },
+      body: AsyncView(
+        value: quizAsync,
+        loadingMessage: l10n.preparingQuiz,
+        errorMessage: l10n.errorMessage,
+        emptyTitle: l10n.noQuestions,
+        emptyMessage: l10n.quizSoon,
+        onRetry: () => ref.invalidate(quizFutureProvider(widget.quizId)),
+        isEmpty: (quiz) => quiz == null || quiz.questions.isEmpty,
+        builder: (quiz) =>
+            QuizPage(questions: quiz!.questions, onFinished: _submit),
       ),
     );
   }

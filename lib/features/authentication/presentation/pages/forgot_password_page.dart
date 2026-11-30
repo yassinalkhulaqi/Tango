@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../a11y/presentation/widgets/accessible_widgets.dart';
+import '../../../../core/a11y/accessible_widgets.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../widgets/auth_text_field.dart';
-import '../widgets/auth_button.dart';
+import '../../../ui_components/widgets/ui_components.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});

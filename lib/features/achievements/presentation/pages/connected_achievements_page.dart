@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/string_keys.dart';
-import '../../../a11y/presentation/widgets/accessible_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/ui/design_system.dart';
+import '../../../../core/ui/design_system.dart' hide AchievementCard;
 import '../../data/achievements_repository.dart';
 import '../widgets/achievement_card.dart';
 
@@ -51,22 +50,18 @@ class ConnectedAchievementsPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: badgesAsync.when(
-                loading: () => AppLoadingView(message: l10n.loadingBadges),
-                error: (_, _) => AppErrorView(
-                  message: l10n.errorMessage,
-                  onRetry: () {
-                    ref.read(achievementsRepositoryProvider).invalidate();
-                    ref.invalidate(badgesProvider);
-                  },
-                ),
-                data: (badges) {
-                  if (badges.isEmpty) {
-                    return AppEmptyView(
-                      title: l10n.noBadges,
-                      message: l10n.keepLearningBadge,
-                    );
-                  }
+              child: AsyncView(
+                value: badgesAsync,
+                loadingMessage: l10n.loadingBadges,
+                errorMessage: l10n.errorMessage,
+                emptyTitle: l10n.noBadges,
+                emptyMessage: l10n.keepLearningBadge,
+                onRetry: () {
+                  ref.read(achievementsRepositoryProvider).invalidate();
+                  ref.invalidate(badgesProvider);
+                },
+                isEmpty: (badges) => badges.isEmpty,
+                builder: (badges) {
                   final unlocked = badges.where((b) => b.unlocked).length;
                   return Column(
                     children: [
@@ -90,15 +85,11 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Expanded(
-                        child: GridView.builder(
+                        child: ResponsiveGrid.builder(
                           padding: const EdgeInsets.all(AppSpacing.lg),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 1,
-                                crossAxisSpacing: AppSpacing.md,
-                                mainAxisSpacing: AppSpacing.md,
-                              ),
+                          childAspectRatio: 1,
+                          crossAxisSpacing: AppSpacing.md,
+                          mainAxisSpacing: AppSpacing.md,
                           itemCount: badges.length,
                           itemBuilder: (context, index) =>
                               AchievementCard(achievement: badges[index]),

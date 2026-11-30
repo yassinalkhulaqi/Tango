@@ -566,6 +566,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                   IconButton(
                     onPressed: () => setState(() => _showDiff = false),
                     icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    tooltip: AppLocalizations.of(context).closeComparison,
                   ),
                 ],
               ),

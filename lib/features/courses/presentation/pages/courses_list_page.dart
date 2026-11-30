@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/data/paged_repository.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
+import '../../../../core/ui/responsive.dart';
 import '../../data/course_catalog_repository.dart';
 import '../../data/course_filters.dart';
 import '../../data/courses_repository.dart';
@@ -123,6 +125,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
                       onPressed: () => _search.clear(),
                       icon: const Icon(Icons.close_rounded),
                       color: AppColors.textSecondary,
+                      tooltip: AppLocalizations.of(context).close,
                     ),
               filled: true,
               fillColor: AppColors.surface,
@@ -235,15 +238,12 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
     }
     return RefreshIndicator(
       onRefresh: () => _loadCourses(refresh: true),
-      child: GridView.builder(
+      child: ResponsiveGrid.builder(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: visible.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.78,
-          crossAxisSpacing: AppSpacing.md,
-          mainAxisSpacing: AppSpacing.md,
-        ),
+        childAspectRatio: 0.78,
+        crossAxisSpacing: AppSpacing.md,
+        mainAxisSpacing: AppSpacing.md,
         itemBuilder: (context, index) {
           final course = visible[index];
           return CourseCard(

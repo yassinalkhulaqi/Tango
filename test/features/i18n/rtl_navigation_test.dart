@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tango/features/rtl/presentation/widgets/rtl_navigation.dart';
+import 'package:tango/core/localization/mirrored_widgets.dart';
 
 void main() {
   testWidgets('MirroredNavRow reverses children in RTL', (tester) async {
