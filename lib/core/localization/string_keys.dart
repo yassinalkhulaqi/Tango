@@ -170,6 +170,28 @@ abstract final class StringKeys {
   static const String completeLesson = 'completeLesson';
   static const String codeComparison = 'codeComparison';
   static const String closeComparison = 'closeComparison';
+  static const String searchCourses = 'searchCourses';
+  static const String loadingCourses = 'loadingCourses';
+  static const String noCourses = 'noCourses';
+  static const String noCoursesMessage = 'noCoursesMessage';
+  static const String clearSearch = 'clearSearch';
+  static const String copyCode = 'copyCode';
+  static const String original = 'original';
+  static const String modified = 'modified';
+  static const String added = 'added';
+  static const String removed = 'removed';
+  static const String changed = 'changed';
+  static const String learnByBuilding = 'learnByBuilding';
+  static const String levelUpSkills = 'levelUpSkills';
+  static const String writeFiveLines = 'writeFiveLines';
+  static const String resetCode = 'resetCode';
+  static const String bookmarkCourse = 'bookmarkCourse';
+  static const String questsDone = 'questsDone';
+  static const String streakMaintained = 'streakMaintained';
+  static const String welcomeDescription = 'welcomeDescription';
+  static const String learnByBuildingDescription = 'learnByBuildingDescription';
+  static const String levelUpSkillsDescription = 'levelUpSkillsDescription';
+  static const String changesSummary = 'changesSummary';
 
   static const List<String> allKeys = [
     appName,
@@ -338,6 +360,28 @@ abstract final class StringKeys {
     completeLesson,
     codeComparison,
     closeComparison,
+    searchCourses,
+    loadingCourses,
+    noCourses,
+    noCoursesMessage,
+    clearSearch,
+    copyCode,
+    original,
+    modified,
+    added,
+    removed,
+    changed,
+    learnByBuilding,
+    levelUpSkills,
+    writeFiveLines,
+    resetCode,
+    bookmarkCourse,
+    questsDone,
+    streakMaintained,
+    welcomeDescription,
+    learnByBuildingDescription,
+    levelUpSkillsDescription,
+    changesSummary,
   ];
 }
 

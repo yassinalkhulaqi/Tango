@@ -197,6 +197,30 @@ class AppLocalizations {
   String get completeLesson => _t(StringKeys.completeLesson);
   String get codeComparison => _t(StringKeys.codeComparison);
   String get closeComparison => _t(StringKeys.closeComparison);
+  String get searchCourses => _t(StringKeys.searchCourses);
+  String get loadingCourses => _t(StringKeys.loadingCourses);
+  String get noCourses => _t(StringKeys.noCourses);
+  String get noCoursesMessage => _t(StringKeys.noCoursesMessage);
+  String get clearSearch => _t(StringKeys.clearSearch);
+  String get copyCode => _t(StringKeys.copyCode);
+  String get original => _t(StringKeys.original);
+  String get modified => _t(StringKeys.modified);
+  String get added => _t(StringKeys.added);
+  String get removed => _t(StringKeys.removed);
+  String get changed => _t(StringKeys.changed);
+  String get learnByBuilding => _t(StringKeys.learnByBuilding);
+  String get levelUpSkills => _t(StringKeys.levelUpSkills);
+  String get writeFiveLines => _t(StringKeys.writeFiveLines);
+  String get resetCode => _t(StringKeys.resetCode);
+  String get bookmarkCourse => _t(StringKeys.bookmarkCourse);
+  String get questsDone => _t(StringKeys.questsDone);
+  String get streakMaintained => _t(StringKeys.streakMaintained);
+  String get welcomeDescription => _t(StringKeys.welcomeDescription);
+  String get learnByBuildingDescription =>
+      _t(StringKeys.learnByBuildingDescription);
+  String get levelUpSkillsDescription =>
+      _t(StringKeys.levelUpSkillsDescription);
+  String get changesSummary => _t(StringKeys.changesSummary);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {
