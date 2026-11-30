@@ -96,6 +96,11 @@ class PremiumButton extends StatelessWidget {
   }
 }
 
+/// Canonical text field for authentication forms.
+///
+/// The visual treatment is the production-proven one; the optional validator,
+/// change callback and obscuring support make it reusable across login,
+/// registration and password reset without per-feature copies.
 class AuthTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String label;
@@ -134,98 +139,66 @@ class AuthTextField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelMedium.copyWith(
-            color: AppColors.textSecondary,
+            color: AppColors.textMuted,
             fontWeight: FontWeight.w600,
-            fontSize: 13,
+            fontSize: 12,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Stack(
-          alignment: Alignment.centerRight,
-          children: [
-            TextFormField(
-              controller: controller,
-              obscureText: obscureText,
-              keyboardType: keyboardType,
-              validator: validator,
-              onChanged: onChanged,
-              textCapitalization: textCapitalization,
-              maxLines: maxLines,
-              enabled: enabled,
-              style: AppTextStyles.bodyLarge.copyWith(
-                color: AppColors.textPrimary,
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.cardBorder, width: 1.5),
+          ),
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            enabled: enabled,
+            obscureText: obscureText,
+            validator: validator,
+            onChanged: onChanged,
+            textCapitalization: textCapitalization,
+            maxLines: maxLines,
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+            ),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textMuted.withValues(alpha: 0.5),
               ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: AppTextStyles.bodyLarge.copyWith(
-                  color: AppColors.textMuted,
-                  fontSize: 14,
-                ),
-                prefixIcon: prefixIcon != null
-                    ? Icon(prefixIcon, color: AppColors.textMuted, size: 20)
-                    : null,
-                suffixIcon: onToggle != null
-                    ? GestureDetector(
-                        onTap: onToggle,
-                        child: Icon(
-                          obscureText
-                              ? Icons.visibility_off_rounded
-                              : Icons.visibility_rounded,
-                          color: AppColors.textMuted,
-                          size: 20,
-                        ),
-                      )
-                    : null,
-                filled: true,
-                fillColor: AppColors.surface,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.md,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: AppRadius.circular(AppRadius.lg),
-                  borderSide: const BorderSide(
-                    color: AppColors.cardBorder,
-                    width: 1.5,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.circular(AppRadius.lg),
-                  borderSide: BorderSide(
-                    color: enabled
-                        ? AppColors.cardBorder
-                        : AppColors.cardBorder.withValues(alpha: 0.3),
-                    width: 1.5,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.circular(AppRadius.lg),
-                  borderSide: const BorderSide(
-                    color: AppColors.primaryBlue,
-                    width: 2,
-                  ),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.circular(AppRadius.lg),
-                  borderSide: const BorderSide(
-                    color: AppColors.pink,
-                    width: 1.5,
-                  ),
-                ),
-                focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.circular(AppRadius.lg),
-                  borderSide: const BorderSide(color: AppColors.pink, width: 2),
-                ),
+              prefixIcon: prefixIcon != null
+                  ? Icon(prefixIcon, color: AppColors.textMuted, size: 20)
+                  : null,
+              suffixIcon: onToggle != null
+                  ? GestureDetector(
+                      onTap: onToggle,
+                      child: Icon(
+                        obscureText
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                        color: AppColors.textMuted,
+                        size: 20,
+                      ),
+                    )
+                  : null,
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
               ),
             ),
-          ],
+          ),
         ),
       ],
     );
   }
 }
 
-class PasswordField extends StatelessWidget {
+/// Canonical password field with an animated visibility toggle.
+class PasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final String? hint;
@@ -244,20 +217,109 @@ class PasswordField extends StatelessWidget {
   });
 
   @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _rotateAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _rotateAnim = Tween<double>(begin: 0, end: 0.5).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
+    );
+    if (!widget.obscureText) _animController.forward();
+  }
+
+  @override
+  void didUpdateWidget(PasswordField old) {
+    super.didUpdateWidget(old);
+    if (old.obscureText != widget.obscureText) {
+      widget.obscureText
+          ? _animController.reverse()
+          : _animController.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AuthTextField(
-      controller: controller,
-      label: label,
-      hint: hint,
-      prefixIcon: Icons.lock_outline_rounded,
-      obscureText: obscureText,
-      onToggle: onToggle,
-      validator: validator,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: AppTextStyles.labelMedium.copyWith(
+            color: AppColors.textMuted,
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.cardBorder, width: 1.5),
+          ),
+          child: TextFormField(
+            controller: widget.controller,
+            obscureText: widget.obscureText,
+            validator: widget.validator,
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+            ),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textMuted.withValues(alpha: 0.5),
+              ),
+              prefixIcon: const Icon(
+                Icons.lock_outline_rounded,
+                color: AppColors.textMuted,
+                size: 20,
+              ),
+              suffixIcon: GestureDetector(
+                onTap: widget.onToggle,
+                child: RotationTransition(
+                  turns: _rotateAnim,
+                  child: Icon(
+                    widget.obscureText
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                    color: AppColors.textMuted,
+                    size: 20,
+                  ),
+                ),
+              ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class AuthButton extends StatelessWidget {
+/// Canonical primary action button with a press-scale micro-interaction.
+class AuthButton extends StatefulWidget {
   final String text;
   final VoidCallback? onPressed;
   final bool isLoading;
@@ -270,44 +332,82 @@ class AuthButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return PremiumButton(
-      text: text,
-      onPressed: onPressed,
-      isLoading: isLoading,
-      gradient: AppGradients.primary,
-    );
-  }
+  State<AuthButton> createState() => _AuthButtonState();
 }
 
-class SocialButton extends StatelessWidget {
-  final String text;
-  final IconData icon;
+class _AuthButtonState extends State<AuthButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _scaleController;
+  late Animation<double> _scaleAnim;
 
-  const SocialButton({super.key, required this.text, required this.icon});
+  @override
+  void initState() {
+    super.initState();
+    _scaleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 120),
+    );
+    _scaleAnim = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scaleController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: OutlinedButton.icon(
-        onPressed: () {},
-        icon: Icon(icon, color: AppColors.textSecondary, size: 20),
-        label: Text(
-          text,
-          style: AppTextStyles.labelLarge.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-            fontSize: 15,
+    final disabled = widget.isLoading || widget.onPressed == null;
+    return ScaleTransition(
+      scale: _scaleAnim,
+      child: GestureDetector(
+        onTapDown: disabled ? null : (_) => _scaleController.forward(),
+        onTapUp: disabled
+            ? null
+            : (_) {
+                _scaleController.reverse();
+                widget.onPressed?.call();
+              },
+        onTapCancel: () => _scaleController.reverse(),
+        child: Container(
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: disabled ? null : AppColors.primaryGradient,
+            color: disabled
+                ? AppColors.cardBorder.withValues(alpha: 0.4)
+                : null,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: disabled
+                ? null
+                : [
+                    BoxShadow(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.35),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
           ),
-        ),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.cardBorder, width: 1),
-          backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.circular(AppRadius.xl),
+          child: Center(
+            child: widget.isLoading
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    widget.text,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
           ),
         ),
       ),
@@ -315,6 +415,60 @@ class SocialButton extends StatelessWidget {
   }
 }
 
+/// Canonical secondary/social action button.
+class SocialButton extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  const SocialButton({
+    super.key,
+    required this.text,
+    required this.icon,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.cardBorder, width: 1.5),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(14),
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: AppColors.textSecondary, size: 22),
+                  const SizedBox(width: 12),
+                  Text(
+                    text,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color: AppColors.textSecondary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Canonical authentication screen header (brand mark + title + subtitle).
 class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -325,33 +479,42 @@ class AuthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            gradient: AppGradients.primary,
-            shape: BoxShape.circle,
-            boxShadow: [
-              AppGradients.glow(AppColors.primaryBlue, blurRadius: 24),
-            ],
-          ),
-          child: const Center(
-            child: Icon(Icons.terminal_rounded, color: Colors.white, size: 32),
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.terminal_rounded,
+              color: AppColors.primaryBlue,
+              size: 28,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'CodeBro',
+              style: AppTextStyles.titleLarge.copyWith(
+                fontWeight: FontWeight.w900,
+                letterSpacing: -1,
+                fontSize: 26,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 32),
         Text(
           title,
           style: AppTextStyles.displayMedium.copyWith(fontSize: 26),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          subtitle,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            subtitle,
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 15,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
         ),
       ],
     );

@@ -7,7 +7,7 @@ import '../../../a11y/presentation/widgets/accessible_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/ui/design_system.dart';
+import '../../../../core/ui/design_system.dart' hide AchievementCard;
 import '../../data/achievements_repository.dart';
 import '../widgets/achievement_card.dart';
 
