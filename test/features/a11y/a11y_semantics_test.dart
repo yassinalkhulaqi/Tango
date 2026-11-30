@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tango/features/a11y/presentation/widgets/accessible_widgets.dart';
+import 'package:tango/core/a11y/accessible_widgets.dart';
 
 void main() {
   testWidgets('icon-only buttons expose a semantic label and tooltip', (
