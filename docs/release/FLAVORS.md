@@ -14,10 +14,17 @@ Override the URL explicitly with `API_BASE_URL` when needed.
 
 ```bash
 flutter run --dart-define=FLAVOR=dev
-flutter build apk --release --dart-define=FLAVOR=prod
+flutter build apk --release --flavor dev --dart-define=FLAVOR=dev
+flutter build apk --release --flavor staging --dart-define=FLAVOR=staging
+flutter build apk --release --flavor prod --dart-define=FLAVOR=prod
 flutter build web --release --dart-define=FLAVOR=staging
-flutter build appbundle --release --dart-define=FLAVOR=prod
+flutter build appbundle --release --flavor prod --dart-define=FLAVOR=prod
 ```
+
+Android also declares matching Gradle product flavors in
+`android/app/build.gradle.kts`: `dev` and `staging` append an
+`applicationIdSuffix` and `versionNameSuffix` so all three can be installed
+side by side; `prod` keeps the canonical `com.codebro.tango` id.
 
 `AppEnvironment` (`lib/app/flavors.dart`) is the single source of truth; `apiBaseUrlProvider` reads from it.
 

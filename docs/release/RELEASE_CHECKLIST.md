@@ -13,13 +13,14 @@ Use this checklist for every production release.
 - [ ] `flutter analyze` — zero issues.
 - [ ] `dart format --output=none --set-exit-if-changed lib test` — clean.
 - [ ] `flutter test --coverage` — all tests pass; review coverage report.
+- [ ] Golden baselines match (`test/golden/`); regenerate only on the pinned platform per `docs/GOLDEN_TESTS.md`.
 - [ ] Backend: `npm run lint && npm run build && npm test` — all pass.
 - [ ] `git diff --check` — no whitespace errors.
 - [ ] Secret scan — no `.env`, keys or tokens staged.
 
 ## 3. Environments
 
-- [ ] `dev`, `staging` and `prod` builds complete in CI.
+- [ ] `dev`, `staging` and `prod` builds complete in CI (Android uses `--flavor <name>`; see `docs/release/FLAVORS.md`).
 - [ ] API base URL points to the correct environment for each flavor.
 - [ ] Smoke test passes against staging (see `test/integration/smoke_test.dart`).
 

@@ -54,7 +54,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Build app bundle
-        run: flutter build appbundle --release --dart-define=FLAVOR=prod
+        run: flutter build appbundle --release --flavor prod --dart-define=FLAVOR=prod
 
   backend:
     name: Node API
@@ -79,3 +79,15 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject committed credentials
+        run: |
+          if git grep -nIE '(AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' -- . ':!pubspec.lock' ':!backend/package-lock.json'; then
+            echo "::error::Possible credential found in tracked files"
+            exit 1
+          fi
