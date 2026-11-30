@@ -4,6 +4,7 @@
 // views instead of re-implementing them per screen. Design tokens live in
 // `core/theme`; widgets that depend on a feature's domain model stay private to
 // that feature.
+export '../a11y/accessible_widgets.dart';
 export '../localization/mirrored_widgets.dart';
 export '../ui/app_states.dart';
 export '../ui/responsive.dart';
