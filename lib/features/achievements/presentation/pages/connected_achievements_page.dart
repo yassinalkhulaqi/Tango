@@ -86,15 +86,11 @@ class ConnectedAchievementsPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Expanded(
-                        child: GridView.builder(
+                        child: ResponsiveGrid.builder(
                           padding: const EdgeInsets.all(AppSpacing.lg),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 1,
-                                crossAxisSpacing: AppSpacing.md,
-                                mainAxisSpacing: AppSpacing.md,
-                              ),
+                          childAspectRatio: 1,
+                          crossAxisSpacing: AppSpacing.md,
+                          mainAxisSpacing: AppSpacing.md,
                           itemCount: badges.length,
                           itemBuilder: (context, index) =>
                               AchievementCard(achievement: badges[index]),
