@@ -1,5 +1,8 @@
 // Canonical UI surface for feature pages.
-// Features import this barrel for shared async state views instead of
-// re-implementing loading/empty/error widgets per screen. Design tokens live
-// in `core/theme`; feature-specific widgets stay private to their feature.
+//
+// Import this single barrel for shared buttons, fields, cards and async state
+// views instead of re-implementing them per screen. Design tokens live in
+// `core/theme`; widgets that depend on a feature's domain model stay private to
+// that feature.
 export '../ui/app_states.dart';
+export '../../features/ui_components/widgets/ui_components.dart';
