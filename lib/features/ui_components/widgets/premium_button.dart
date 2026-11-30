@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../core/a11y/motion_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_gradients.dart';
+import 'motion.dart';
 
 class PremiumButton extends StatelessWidget {
   final String text;
@@ -230,10 +232,10 @@ class _PasswordFieldState extends State<PasswordField>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.fast,
     );
     _rotateAnim = Tween<double>(begin: 0, end: 0.5).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _animController, curve: AppMotion.easeInOut),
     );
     if (!widget.obscureText) _animController.forward();
   }
@@ -252,6 +254,16 @@ class _PasswordFieldState extends State<PasswordField>
   void dispose() {
     _animController.dispose();
     super.dispose();
+  }
+
+  Widget _visibilityIcon() {
+    return Icon(
+      widget.obscureText
+          ? Icons.visibility_off_rounded
+          : Icons.visibility_rounded,
+      color: AppColors.textMuted,
+      size: 20,
+    );
   }
 
   @override
@@ -294,16 +306,12 @@ class _PasswordFieldState extends State<PasswordField>
               ),
               suffixIcon: GestureDetector(
                 onTap: widget.onToggle,
-                child: RotationTransition(
-                  turns: _rotateAnim,
-                  child: Icon(
-                    widget.obscureText
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                    color: AppColors.textMuted,
-                    size: 20,
-                  ),
-                ),
+                child: AppMotionPreferences.reduced(context)
+                    ? _visibilityIcon()
+                    : RotationTransition(
+                        turns: _rotateAnim,
+                        child: _visibilityIcon(),
+                      ),
               ),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
@@ -318,12 +326,8 @@ class _PasswordFieldState extends State<PasswordField>
   }
 }
 
-/// Canonical primary action button with a press-scale micro-interaction.
-class AuthButton extends StatefulWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final bool isLoading;
-
+/// Canonical primary action button with the shared press-scale interaction.
+class AuthButton extends StatelessWidget {
   const AuthButton({
     super.key,
     required this.text,
@@ -331,84 +335,51 @@ class AuthButton extends StatefulWidget {
     this.isLoading = false,
   });
 
-  @override
-  State<AuthButton> createState() => _AuthButtonState();
-}
-
-class _AuthButtonState extends State<AuthButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _scaleController;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _scaleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 120),
-    );
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.97).animate(
-      CurvedAnimation(parent: _scaleController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _scaleController.dispose();
-    super.dispose();
-  }
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    final disabled = widget.isLoading || widget.onPressed == null;
-    return ScaleTransition(
-      scale: _scaleAnim,
-      child: GestureDetector(
-        onTapDown: disabled ? null : (_) => _scaleController.forward(),
-        onTapUp: disabled
-            ? null
-            : (_) {
-                _scaleController.reverse();
-                widget.onPressed?.call();
-              },
-        onTapCancel: () => _scaleController.reverse(),
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            gradient: disabled ? null : AppColors.primaryGradient,
-            color: disabled
-                ? AppColors.cardBorder.withValues(alpha: 0.4)
-                : null,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: disabled
-                ? null
-                : [
-                    BoxShadow(
-                      color: AppColors.primaryBlue.withValues(alpha: 0.35),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-          ),
-          child: Center(
-            child: widget.isLoading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    widget.text,
-                    style: AppTextStyles.labelLarge.copyWith(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+    final disabled = isLoading || onPressed == null;
+
+    return PressScale(
+      scale: 0.97,
+      onTap: disabled ? null : onPressed,
+      child: Container(
+        height: 56,
+        decoration: BoxDecoration(
+          gradient: disabled ? null : AppColors.primaryGradient,
+          color: disabled ? AppColors.cardBorder.withValues(alpha: 0.4) : null,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: disabled
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
-          ),
+                ],
+        ),
+        child: Center(
+          child: isLoading
+              ? const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(
+                  text,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
         ),
       ),
     );
