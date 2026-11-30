@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/localization/mirrored_widgets.dart';
 import '../../domain/course_model.dart';
 
 class LessonItem extends StatelessWidget {
@@ -103,7 +104,7 @@ class LessonItem extends StatelessWidget {
                     size: 20,
                   )
                 else
-                  const Icon(
+                  const MirroredIcon(
                     Icons.arrow_forward_ios_rounded,
                     color: AppColors.primaryBlue,
                     size: 16,
