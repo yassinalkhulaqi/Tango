@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -19,14 +20,14 @@ class LessonDiffWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Original Code',
+              AppLocalizations.of(context).original,
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textMuted,
                 fontWeight: FontWeight.w600,
               ),
             ),
             Text(
-              'Your Code',
+              AppLocalizations.of(context).modified,
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textMuted,
                 fontWeight: FontWeight.w600,
@@ -40,7 +41,7 @@ class LessonDiffWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildCodePanel(
-                  title: 'Original',
+                  title: AppLocalizations.of(context).original,
                   code: diff.originalCode,
                   changes: diff.changes,
                   isOriginal: true,
@@ -53,7 +54,7 @@ class LessonDiffWidget extends StatelessWidget {
               ),
               Expanded(
                 child: _buildCodePanel(
-                  title: 'Modified',
+                  title: AppLocalizations.of(context).modified,
                   code: diff.modifiedCode,
                   changes: diff.changes,
                   isOriginal: false,
@@ -63,7 +64,7 @@ class LessonDiffWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        _buildChangeSummary(diff),
+        _buildChangeSummary(context, diff),
       ],
     );
   }
@@ -183,7 +184,7 @@ class LessonDiffWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildChangeSummary(CodeDiff diff) {
+  Widget _buildChangeSummary(BuildContext context, CodeDiff diff) {
     final added = diff.changes.where((c) => c.type == DiffType.added).length;
     final removed = diff.changes
         .where((c) => c.type == DiffType.removed)
@@ -203,7 +204,7 @@ class LessonDiffWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Changes Summary',
+            AppLocalizations.of(context).changesSummary,
             style: AppTextStyles.labelMedium.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
@@ -215,21 +216,21 @@ class LessonDiffWidget extends StatelessWidget {
             children: [
               _buildSummaryItem(
                 icon: Icons.add_circle_rounded,
-                label: 'Added',
+                label: AppLocalizations.of(context).added,
                 value: '$added',
                 color: AppColors.primaryGreen,
               ),
               const SizedBox(width: AppSpacing.md),
               _buildSummaryItem(
                 icon: Icons.remove_circle_rounded,
-                label: 'Removed',
+                label: AppLocalizations.of(context).removed,
                 value: '$removed',
                 color: AppColors.pink,
               ),
               const SizedBox(width: AppSpacing.md),
               _buildSummaryItem(
                 icon: Icons.edit_rounded,
-                label: 'Changed',
+                label: AppLocalizations.of(context).changed,
                 value: '$changed',
                 color: AppColors.primaryYellow,
               ),

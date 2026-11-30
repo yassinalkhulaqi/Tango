@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,7 +35,7 @@ class LessonContentWidget extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
         ],
         if (codeExample.isNotEmpty) ...[
-          _buildCodeBlock(codeExample),
+          _buildCodeBlock(context, codeExample),
           const SizedBox(height: AppSpacing.xxl),
         ],
         if (explanation.isNotEmpty) ...[_buildExplanationBox(explanation)],
@@ -42,7 +43,7 @@ class LessonContentWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildCodeBlock(String code) {
+  Widget _buildCodeBlock(BuildContext context, String code) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -90,7 +91,7 @@ class LessonContentWidget extends StatelessWidget {
                     color: AppColors.textMuted,
                     size: 18,
                   ),
-                  tooltip: 'Copy code',
+                  tooltip: AppLocalizations.of(context).copyCode,
                 ),
               ],
             ),

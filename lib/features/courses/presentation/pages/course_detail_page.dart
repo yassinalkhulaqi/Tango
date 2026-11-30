@@ -102,6 +102,7 @@ class CourseDetailPage extends StatelessWidget {
             Icons.bookmark_border_rounded,
             color: AppColors.textSecondary,
           ),
+          tooltip: AppLocalizations.of(context).bookmarkCourse,
           onPressed: () {},
         ),
       ],
