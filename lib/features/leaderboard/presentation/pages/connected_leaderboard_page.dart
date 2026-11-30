@@ -63,26 +63,23 @@ class _ConnectedLeaderboardPageState
               ),
             ),
             Expanded(
-              child: entriesAsync.when(
-                loading: () => AppLoadingView(message: l10n.loadingRanks),
-                error: (_, _) => AppErrorView(
-                  message: l10n.errorMessage,
-                  onRetry: () {
-                    ref.read(leaderboardRepositoryProvider).invalidate();
-                    ref.invalidate(leaderboardProvider(_period));
-                  },
+              child: AsyncView(
+                value: entriesAsync,
+                loadingMessage: l10n.loadingRanks,
+                errorMessage: l10n.errorMessage,
+                emptyTitle: l10n.noRanks,
+                emptyMessage: l10n.completeLessonForRank,
+                onRetry: () {
+                  ref.read(leaderboardRepositoryProvider).invalidate();
+                  ref.invalidate(leaderboardProvider(_period));
+                },
+                isEmpty: (entries) => entries.isEmpty,
+                builder: (entries) => ListView.builder(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) =>
+                      LeaderboardRow(entry: entries[index]),
                 ),
-                data: (entries) => entries.isEmpty
-                    ? AppEmptyView(
-                        title: l10n.noRanks,
-                        message: l10n.completeLessonForRank,
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) =>
-                            LeaderboardRow(entry: entries[index]),
-                      ),
               ),
             ),
           ],

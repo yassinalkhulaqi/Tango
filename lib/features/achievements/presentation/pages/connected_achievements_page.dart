@@ -51,22 +51,18 @@ class ConnectedAchievementsPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: badgesAsync.when(
-                loading: () => AppLoadingView(message: l10n.loadingBadges),
-                error: (_, _) => AppErrorView(
-                  message: l10n.errorMessage,
-                  onRetry: () {
-                    ref.read(achievementsRepositoryProvider).invalidate();
-                    ref.invalidate(badgesProvider);
-                  },
-                ),
-                data: (badges) {
-                  if (badges.isEmpty) {
-                    return AppEmptyView(
-                      title: l10n.noBadges,
-                      message: l10n.keepLearningBadge,
-                    );
-                  }
+              child: AsyncView(
+                value: badgesAsync,
+                loadingMessage: l10n.loadingBadges,
+                errorMessage: l10n.errorMessage,
+                emptyTitle: l10n.noBadges,
+                emptyMessage: l10n.keepLearningBadge,
+                onRetry: () {
+                  ref.read(achievementsRepositoryProvider).invalidate();
+                  ref.invalidate(badgesProvider);
+                },
+                isEmpty: (badges) => badges.isEmpty,
+                builder: (badges) {
                   final unlocked = badges.where((b) => b.unlocked).length;
                   return Column(
                     children: [

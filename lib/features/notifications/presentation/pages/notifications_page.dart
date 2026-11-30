@@ -24,26 +24,23 @@ class NotificationsPage extends ConsumerWidget {
         backgroundColor: AppColors.background,
         title: Text(l10n.notifications, style: AppTextStyles.titleLarge),
       ),
-      body: notificationsAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          message: l10n.errorMessage,
-          onRetry: () {
-            ref.read(notificationsRepositoryProvider).invalidate();
-            ref.invalidate(notificationsProvider);
-          },
+      body: AsyncView<List<AppNotification>>(
+        value: notificationsAsync,
+        loadingMessage: l10n.loading,
+        errorMessage: l10n.errorMessage,
+        emptyTitle: l10n.allCaughtUp,
+        emptyMessage: l10n.notificationsEmptyMessage,
+        onRetry: () {
+          ref.read(notificationsRepositoryProvider).invalidate();
+          ref.invalidate(notificationsProvider);
+        },
+        isEmpty: (notifications) => notifications.isEmpty,
+        builder: (notifications) => ListView.builder(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          itemCount: notifications.length,
+          itemBuilder: (context, index) =>
+              _NotificationTile(notification: notifications[index]),
         ),
-        data: (notifications) => notifications.isEmpty
-            ? AppEmptyView(
-                title: l10n.allCaughtUp,
-                message: l10n.notificationsEmptyMessage,
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                itemCount: notifications.length,
-                itemBuilder: (context, index) =>
-                    _NotificationTile(notification: notifications[index]),
-              ),
       ),
     );
   }
