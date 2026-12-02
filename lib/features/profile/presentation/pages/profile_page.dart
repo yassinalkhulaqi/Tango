@@ -38,7 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
     ),
   ];
 
-  List<_SettingItem> settings(AppLocalizations l10n) => [
+  List<_SettingItem> settings(AppLocalizations l10n, BuildContext context) => [
     _SettingItem(
       Icons.notifications_rounded,
       l10n.notifications,
@@ -52,10 +52,18 @@ class _ProfilePageState extends State<ProfilePage> {
       false,
     ),
     _SettingItem(
+      Icons.shield_rounded,
+      l10n.securityCenter,
+      l10n.securitySubtitle,
+      false,
+      onTap: () => GoRouter.of(context).go('/security'),
+    ),
+    _SettingItem(
       Icons.language_rounded,
       l10n.language,
       l10n.languageNativeName,
       false,
+      onTap: () => GoRouter.of(context).go('/language'),
     ),
     _SettingItem(
       Icons.help_outline_rounded,
@@ -205,7 +213,7 @@ class _ProfilePageState extends State<ProfilePage> {
           style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
         ),
         const SizedBox(height: AppSpacing.md),
-        ...settings(l10n).map((s) => _SettingRow(setting: s)),
+        ...settings(l10n, context).map((s) => _SettingRow(setting: s)),
         const SizedBox(height: AppSpacing.lg),
         SizedBox(
           width: double.infinity,
@@ -245,7 +253,14 @@ class _SettingItem {
   final String title;
   final String subtitle;
   final bool enabled;
-  _SettingItem(this.icon, this.title, this.subtitle, this.enabled);
+  final VoidCallback? onTap;
+  _SettingItem(
+    this.icon,
+    this.title,
+    this.subtitle,
+    this.enabled, {
+    this.onTap,
+  });
 }
 
 class _SettingRow extends StatelessWidget {
@@ -292,6 +307,7 @@ class _SettingRow extends StatelessWidget {
                 color: AppColors.textMuted,
                 size: 20,
               ),
+        onTap: setting.onTap,
       ),
     );
   }

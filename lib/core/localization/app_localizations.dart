@@ -221,6 +221,63 @@ class AppLocalizations {
   String get levelUpSkillsDescription =>
       _t(StringKeys.levelUpSkillsDescription);
   String get changesSummary => _t(StringKeys.changesSummary);
+  String get securityCenter => _t(StringKeys.securityCenter);
+  String get securitySubtitle => _t(StringKeys.securitySubtitle);
+  String get twoFactorAuth => _t(StringKeys.twoFactorAuth);
+  String get twoFactorEnabled => _t(StringKeys.twoFactorEnabled);
+  String get twoFactorDisabled => _t(StringKeys.twoFactorDisabled);
+  String get enableTwoFactor => _t(StringKeys.enableTwoFactor);
+  String get disableTwoFactor => _t(StringKeys.disableTwoFactor);
+  String get previewMode => _t(StringKeys.previewMode);
+  String get securityLoading => _t(StringKeys.securityLoading);
+  String get securityUnavailable => _t(StringKeys.securityUnavailable);
+  String get securityTip => _t(StringKeys.securityTip);
+  String get securityTipMessage => _t(StringKeys.securityTipMessage);
+  String get verificationInstructions =>
+      _t(StringKeys.verificationInstructions);
+  String get enterSixDigits => _t(StringKeys.enterSixDigits);
+  String get otpInputLabel => _t(StringKeys.otpInputLabel);
+  String get invalidVerificationCode => _t(StringKeys.invalidVerificationCode);
+  String get tooManyAttempts => _t(StringKeys.tooManyAttempts);
+  String get useRecoveryCode => _t(StringKeys.useRecoveryCode);
+  String get recoveryCodeHint => _t(StringKeys.recoveryCodeHint);
+  String get verificationSuccess => _t(StringKeys.verificationSuccess);
+  String get scanCodeInstructions => _t(StringKeys.scanCodeInstructions);
+  String get setupKeyLabel => _t(StringKeys.setupKeyLabel);
+  String get copySetupKey => _t(StringKeys.copySetupKey);
+  String get manualEntryHint => _t(StringKeys.manualEntryHint);
+  String get recoveryCodesTitle => _t(StringKeys.recoveryCodesTitle);
+  String get recoveryCodesInstructions =>
+      _t(StringKeys.recoveryCodesInstructions);
+  String get recoveryCodesWarning => _t(StringKeys.recoveryCodesWarning);
+  String get recoveryCodesSaved => _t(StringKeys.recoveryCodesSaved);
+  String get recoveryCodesRegenerate => _t(StringKeys.recoveryCodesRegenerate);
+  String get copyRecoveryCodes => _t(StringKeys.copyRecoveryCodes);
+  String get codesCopied => _t(StringKeys.codesCopied);
+  String get showRecoveryCodes => _t(StringKeys.showRecoveryCodes);
+  String get hideRecoveryCodes => _t(StringKeys.hideRecoveryCodes);
+  String get trustedDevices => _t(StringKeys.trustedDevices);
+  String get trustedDevicesSubtitle => _t(StringKeys.trustedDevicesSubtitle);
+  String get currentDevice => _t(StringKeys.currentDevice);
+  String get lastActive => _t(StringKeys.lastActive);
+  String get revokeDevice => _t(StringKeys.revokeDevice);
+  String get revokeAllDevices => _t(StringKeys.revokeAllDevices);
+  String get revokeDeviceConfirm => _t(StringKeys.revokeDeviceConfirm);
+  String get revokeAllConfirm => _t(StringKeys.revokeAllConfirm);
+  String get deviceRevoked => _t(StringKeys.deviceRevoked);
+  String get allDevicesRevoked => _t(StringKeys.allDevicesRevoked);
+  String get newLoginTitle => _t(StringKeys.newLoginTitle);
+  String get newLoginMessage => _t(StringKeys.newLoginMessage);
+  String get reviewSessions => _t(StringKeys.reviewSessions);
+  String get stepUpTitle => _t(StringKeys.stepUpTitle);
+  String get stepUpMessage => _t(StringKeys.stepUpMessage);
+  String get stepUpWithCode => _t(StringKeys.stepUpWithCode);
+  String get stepUpWithPassword => _t(StringKeys.stepUpWithPassword);
+  String get mfaRequiredMessage => _t(StringKeys.mfaRequiredMessage);
+  String get changePasswordSubtitle => _t(StringKeys.changePasswordSubtitle);
+  String get confirmNewPassword => _t(StringKeys.confirmNewPassword);
+  String get passwordsMismatch => _t(StringKeys.passwordsMismatch);
+  String get passwordUpdated => _t(StringKeys.passwordUpdated);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {
