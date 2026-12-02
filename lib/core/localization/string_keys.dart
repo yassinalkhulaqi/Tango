@@ -193,6 +193,62 @@ abstract final class StringKeys {
   static const String levelUpSkillsDescription = 'levelUpSkillsDescription';
   static const String changesSummary = 'changesSummary';
 
+  static const String securityCenter = 'securityCenter';
+  static const String securitySubtitle = 'securitySubtitle';
+  static const String twoFactorAuth = 'twoFactorAuth';
+  static const String twoFactorEnabled = 'twoFactorEnabled';
+  static const String twoFactorDisabled = 'twoFactorDisabled';
+  static const String enableTwoFactor = 'enableTwoFactor';
+  static const String disableTwoFactor = 'disableTwoFactor';
+  static const String previewMode = 'previewMode';
+  static const String securityLoading = 'securityLoading';
+  static const String securityUnavailable = 'securityUnavailable';
+  static const String securityTip = 'securityTip';
+  static const String securityTipMessage = 'securityTipMessage';
+  static const String verificationInstructions = 'verificationInstructions';
+  static const String enterSixDigits = 'enterSixDigits';
+  static const String otpInputLabel = 'otpInputLabel';
+  static const String invalidVerificationCode = 'invalidVerificationCode';
+  static const String tooManyAttempts = 'tooManyAttempts';
+  static const String useRecoveryCode = 'useRecoveryCode';
+  static const String recoveryCodeHint = 'recoveryCodeHint';
+  static const String verificationSuccess = 'verificationSuccess';
+  static const String scanCodeInstructions = 'scanCodeInstructions';
+  static const String setupKeyLabel = 'setupKeyLabel';
+  static const String copySetupKey = 'copySetupKey';
+  static const String manualEntryHint = 'manualEntryHint';
+  static const String recoveryCodesTitle = 'recoveryCodesTitle';
+  static const String recoveryCodesInstructions = 'recoveryCodesInstructions';
+  static const String recoveryCodesWarning = 'recoveryCodesWarning';
+  static const String recoveryCodesSaved = 'recoveryCodesSaved';
+  static const String recoveryCodesRegenerate = 'recoveryCodesRegenerate';
+  static const String copyRecoveryCodes = 'copyRecoveryCodes';
+  static const String codesCopied = 'codesCopied';
+  static const String showRecoveryCodes = 'showRecoveryCodes';
+  static const String hideRecoveryCodes = 'hideRecoveryCodes';
+  static const String trustedDevices = 'trustedDevices';
+  static const String trustedDevicesSubtitle = 'trustedDevicesSubtitle';
+  static const String currentDevice = 'currentDevice';
+  static const String lastActive = 'lastActive';
+  static const String revokeDevice = 'revokeDevice';
+  static const String revokeAllDevices = 'revokeAllDevices';
+  static const String revokeDeviceConfirm = 'revokeDeviceConfirm';
+  static const String revokeAllConfirm = 'revokeAllConfirm';
+  static const String deviceRevoked = 'deviceRevoked';
+  static const String allDevicesRevoked = 'allDevicesRevoked';
+  static const String newLoginTitle = 'newLoginTitle';
+  static const String newLoginMessage = 'newLoginMessage';
+  static const String reviewSessions = 'reviewSessions';
+  static const String stepUpTitle = 'stepUpTitle';
+  static const String stepUpMessage = 'stepUpMessage';
+  static const String stepUpWithCode = 'stepUpWithCode';
+  static const String stepUpWithPassword = 'stepUpWithPassword';
+  static const String mfaRequiredMessage = 'mfaRequiredMessage';
+  static const String changePasswordSubtitle = 'changePasswordSubtitle';
+  static const String confirmNewPassword = 'confirmNewPassword';
+  static const String passwordsMismatch = 'passwordsMismatch';
+  static const String passwordUpdated = 'passwordUpdated';
+
   static const List<String> allKeys = [
     appName,
     appTagline,
@@ -382,6 +438,61 @@ abstract final class StringKeys {
     learnByBuildingDescription,
     levelUpSkillsDescription,
     changesSummary,
+    securityCenter,
+    securitySubtitle,
+    twoFactorAuth,
+    twoFactorEnabled,
+    twoFactorDisabled,
+    enableTwoFactor,
+    disableTwoFactor,
+    previewMode,
+    securityLoading,
+    securityUnavailable,
+    securityTip,
+    securityTipMessage,
+    verificationInstructions,
+    enterSixDigits,
+    otpInputLabel,
+    invalidVerificationCode,
+    tooManyAttempts,
+    useRecoveryCode,
+    recoveryCodeHint,
+    verificationSuccess,
+    scanCodeInstructions,
+    setupKeyLabel,
+    copySetupKey,
+    manualEntryHint,
+    recoveryCodesTitle,
+    recoveryCodesInstructions,
+    recoveryCodesWarning,
+    recoveryCodesSaved,
+    recoveryCodesRegenerate,
+    copyRecoveryCodes,
+    codesCopied,
+    showRecoveryCodes,
+    hideRecoveryCodes,
+    trustedDevices,
+    trustedDevicesSubtitle,
+    currentDevice,
+    lastActive,
+    revokeDevice,
+    revokeAllDevices,
+    revokeDeviceConfirm,
+    revokeAllConfirm,
+    deviceRevoked,
+    allDevicesRevoked,
+    newLoginTitle,
+    newLoginMessage,
+    reviewSessions,
+    stepUpTitle,
+    stepUpMessage,
+    stepUpWithCode,
+    stepUpWithPassword,
+    mfaRequiredMessage,
+    changePasswordSubtitle,
+    confirmNewPassword,
+    passwordsMismatch,
+    passwordUpdated,
   ];
 }
 

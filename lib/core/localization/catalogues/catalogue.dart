@@ -6,11 +6,13 @@ import './es.dart';
 import './tr.dart';
 import './ur.dart';
 import './wiring_keys.dart';
+import './security_keys.dart';
 
 /// English source catalogue. Other locales fall back to these values when a
 /// key has not yet been translated.
 const Map<String, String> englishStrings = {
   ...wiringEnglish,
+  ...securityEnglish,
   StringKeys.appName: 'CodeBro',
   StringKeys.appTagline: 'Learn to code by building real projects',
   StringKeys.welcome: 'Welcome to CodeBro',
@@ -187,11 +189,11 @@ const Map<String, String> englishStrings = {
 /// All locale catalogues keyed by locale code.
 const Map<String, Map<String, String>> translationCatalogues = {
   'en': englishStrings,
-  'ar': {...arabicStrings, ...wiringArabic},
-  'fr': {...frenchStrings, ...wiringFrench},
-  'es': {...spanishStrings, ...wiringSpanish},
-  'tr': {...turkishStrings, ...wiringTurkish},
-  'ur': {...urduStrings, ...wiringUrdu},
+  'ar': {...arabicStrings, ...wiringArabic, ...securityArabic},
+  'fr': {...frenchStrings, ...wiringFrench, ...securityFrench},
+  'es': {...spanishStrings, ...wiringSpanish, ...securitySpanish},
+  'tr': {...turkishStrings, ...wiringTurkish, ...securityTurkish},
+  'ur': {...urduStrings, ...wiringUrdu, ...securityUrdu},
 };
 
 /// Resolve a catalogue for a locale with English fallback.

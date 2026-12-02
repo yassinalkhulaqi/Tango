@@ -95,6 +95,8 @@ void main() {
         '/login',
         '/register',
         '/forgot-password',
+        '/verify-2fa',
+        '/step-up',
       ]) {
         expect(AuthRedirect.safeReturnPath(path), isNull);
       }

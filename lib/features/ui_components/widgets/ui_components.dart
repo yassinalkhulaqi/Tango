@@ -5,5 +5,10 @@
 // Feature-specific widgets that depend on domain models stay inside their
 // owning feature folder.
 export 'motion.dart';
+export 'otp_input.dart';
 export 'premium_button.dart';
+export 'recovery_code_card.dart';
+export 'security_banner.dart';
+export 'step_up_dialog.dart';
+export 'trusted_device_tile.dart';
 export 'ui_component_library.dart';

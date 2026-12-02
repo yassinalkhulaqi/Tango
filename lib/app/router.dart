@@ -5,9 +5,14 @@ import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../features/achievements/presentation/pages/connected_achievements_page.dart';
+import '../features/authentication/presentation/controllers/mfa_controller.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
+import '../features/authentication/presentation/pages/mfa_setup_page.dart';
+import '../features/authentication/presentation/pages/recovery_codes_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
+import '../features/authentication/presentation/pages/step_up_page.dart';
+import '../features/authentication/presentation/pages/verify_2fa_page.dart';
 import '../features/courses/domain/course_model.dart';
 import '../features/courses/presentation/pages/course_detail_page.dart';
 import '../features/courses/presentation/pages/courses_list_page.dart';
@@ -19,7 +24,10 @@ import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/playground/presentation/pages/playground_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
+import '../features/settings/presentation/pages/change_password_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
+import '../features/settings/presentation/pages/security_settings_page.dart';
+import '../features/settings/presentation/pages/trusted_devices_page.dart';
 import '../features/splash/presentation/pages/premium_splash_screen.dart';
 import '../features/social/presentation/pages/connected_social_page.dart';
 
@@ -34,6 +42,8 @@ class AuthRedirect {
     loginPath,
     '/register',
     '/forgot-password',
+    '/verify-2fa',
+    '/step-up',
   };
 
   static bool isAuthPath(String path) => authPaths.contains(path);
@@ -167,6 +177,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => LanguageSettingsPage(
           controller: ref.read(localeControllerProvider),
         ),
+      ),
+      GoRoute(
+        path: '/verify-2fa',
+        builder: (context, state) => Verify2faPage(
+          flow: state.uri.queryParameters['flow'] == 'enrollment'
+              ? MfaFlow.enrollment
+              : MfaFlow.challenge,
+          returnTo: state.uri.queryParameters['returnTo'],
+        ),
+      ),
+      GoRoute(
+        path: '/step-up',
+        builder: (context, state) =>
+            StepUpPage(returnTo: state.uri.queryParameters['returnTo']),
+      ),
+      GoRoute(
+        path: '/mfa/setup',
+        builder: (context, state) => const MfaSetupPage(),
+      ),
+      GoRoute(
+        path: '/mfa/recovery',
+        builder: (context, state) => const RecoveryCodesPage(),
+      ),
+      GoRoute(
+        path: '/security',
+        builder: (context, state) => const SecuritySettingsPage(),
+      ),
+      GoRoute(
+        path: '/change-password',
+        builder: (context, state) => const ChangePasswordPage(),
+      ),
+      GoRoute(
+        path: '/trusted-devices',
+        builder: (context, state) => const TrustedDevicesPage(),
       ),
     ],
   );
