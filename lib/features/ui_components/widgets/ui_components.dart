@@ -4,6 +4,7 @@
 // instead of re-implementing buttons, fields, cards and async state views.
 // Feature-specific widgets that depend on domain models stay inside their
 // owning feature folder.
+export 'animated_tab_bar.dart';
 export 'motion.dart';
 export 'otp_input.dart';
 export 'premium_button.dart';
