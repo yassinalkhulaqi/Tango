@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
+import '../../../ui_components/widgets/motion.dart';
 
 class QuizOptionCard extends StatelessWidget {
   final String text;
@@ -49,61 +51,73 @@ class QuizOptionCard extends StatelessWidget {
       textColor = AppColors.textPrimary;
     }
 
-    return GestureDetector(
-      onTap: isRevealed ? null : onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: AppRadius.circular(AppRadius.xl),
-          border: Border.all(color: border, width: 2),
-          boxShadow: [AppShadows.soft],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: isRevealed && isCorrect
-                    ? AppColors.green
-                    : isRevealed && isSelected
-                    ? AppColors.pink
-                    : isSelected
-                    ? AppColors.primaryBlue
-                    : AppColors.surfaceLight,
-                shape: BoxShape.circle,
-                border: Border.all(color: border, width: 2),
-              ),
-              child: Center(
-                child: isRevealed && isCorrect
-                    ? const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      )
-                    : isRevealed && isSelected
-                    ? const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      )
-                    : null,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                text,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: textColor,
+    final isCorrectAnswer = isRevealed && isCorrect;
+
+    return Semantics(
+      selected: isSelected,
+      child: PressScale(
+        onTap: isRevealed
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap();
+              },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: AppRadius.circular(AppRadius.xl),
+            border: Border.all(color: border, width: 2),
+            boxShadow: isCorrectAnswer
+                ? [AppShadows.glow(AppColors.green, blurRadius: 20)]
+                : [AppShadows.soft],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: isRevealed && isCorrect
+                      ? AppColors.green
+                      : isRevealed && isSelected
+                      ? AppColors.pink
+                      : isSelected
+                      ? AppColors.primaryBlue
+                      : AppColors.surfaceLight,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: border, width: 2),
+                ),
+                child: Center(
+                  child: isRevealed && isCorrect
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        )
+                      : isRevealed && isSelected
+                      ? const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        )
+                      : null,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  text,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

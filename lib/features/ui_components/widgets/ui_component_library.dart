@@ -1,4 +1,7 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
+import '../../../core/a11y/motion_preferences.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -6,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_gradients.dart';
+import '../../../core/theme/app_shadows.dart';
 import 'premium_button.dart';
 
 class GlassCard extends StatelessWidget {
@@ -13,6 +17,7 @@ class GlassCard extends StatelessWidget {
   final double borderWidth;
   final Color borderColor;
   final double blurRadius;
+  final double blurSigma;
   final Offset shadowOffset;
   final BorderRadiusGeometry? borderRadius;
 
@@ -22,20 +27,16 @@ class GlassCard extends StatelessWidget {
     this.borderWidth = 1.0,
     this.borderColor = AppColors.cardBorder,
     this.blurRadius = 16,
+    this.blurSigma = 10,
     this.shadowOffset = Offset.zero,
     this.borderRadius,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final radius = borderRadius ?? AppRadius.circular(AppRadius.xl);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.glassBackground,
-        borderRadius: borderRadius ?? AppRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: borderColor.withValues(alpha: 0.2),
-          width: borderWidth,
-        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),
@@ -45,8 +46,21 @@ class GlassCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: borderRadius ?? AppRadius.circular(AppRadius.xl),
-        child: child,
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.glassBackground,
+              borderRadius: radius,
+              border: Border.all(
+                color: borderColor.withValues(alpha: 0.2),
+                width: borderWidth,
+              ),
+            ),
+            child: child,
+          ),
+        ),
       ),
     );
   }
@@ -70,14 +84,48 @@ class XPProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: AppRadius.circular(AppRadius.md),
-      child: LinearProgressIndicator(
-        value: value.clamp(0.0, 1.0),
-        minHeight: height,
-        backgroundColor: trackColor,
-        valueColor: AlwaysStoppedAnimation(AppColors.primaryBlue),
-      ),
+    final animate = AppMotionPreferences.animate(context);
+    final clampedValue = value.clamp(0.0, 1.0);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: clampedValue),
+      duration: animate ? AppMotion.smooth : Duration.zero,
+      curve: AppEasing.smooth,
+      builder: (context, animatedValue, _) {
+        final bar = ClipRRect(
+          borderRadius: AppRadius.circular(AppRadius.md),
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: trackColor),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: animatedValue,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(gradient: gradient),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+        if (!showGlow) return bar;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: [AppShadows.glow(gradient.colors.first, blurRadius: 12)],
+          ),
+          child: bar,
+        );
+      },
     );
   }
 }

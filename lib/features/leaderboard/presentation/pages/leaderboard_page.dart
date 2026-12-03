@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../ui_components/widgets/animated_tab_bar.dart';
 import '../../domain/leaderboard_model.dart';
 import '../widgets/leaderboard_row.dart';
 
@@ -161,39 +162,16 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
   }
 
   Widget _buildTabs() {
-    final tabs = ['Weekly', 'All-time', 'Friends'];
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        children: List.generate(tabs.length, (i) {
-          final isActive = _tab == tabs[i];
-          return GestureDetector(
-            onTap: () => setState(() => _tab = tabs[i]),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              margin: const EdgeInsets.only(right: AppSpacing.xxl),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isActive
-                        ? AppColors.primaryBlue
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-              ),
-              child: Text(
-                tabs[i],
-                style: AppTextStyles.labelMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: isActive
-                      ? AppColors.primaryBlue
-                      : AppColors.textSecondary,
-                ),
-              ),
-            ),
-          );
-        }),
+    final tabs = const ['Weekly', 'All-time', 'Friends'];
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: AnimatedTabBar(
+        tabs: tabs,
+        selectedIndex: tabs.indexOf(_tab),
+        onChanged: (index) => setState(() => _tab = tabs[index]),
       ),
     );
   }
