@@ -122,10 +122,16 @@ const badges = [
 ];
 
 async function seedUsers(): Promise<void> {
-  const passwordHash = await bcrypt.hash(
-    process.env.SEED_DEMO_PASSWORD ?? 'CodeBro123!',
-    4,
-  );
+  const demoPassword = process.env.SEED_DEMO_PASSWORD;
+  if (!demoPassword) {
+    throw new Error('SEED_DEMO_PASSWORD must be set before seeding demo users');
+  }
+  const configuredRounds = Number(process.env.BCRYPT_ROUNDS ?? 12);
+  const rounds =
+    Number.isFinite(configuredRounds) && configuredRounds >= 10
+      ? configuredRounds
+      : 12;
+  const passwordHash = await bcrypt.hash(demoPassword, rounds);
   for (let index = 1; index <= 12; index += 1) {
     const id = `user-demo-${String(index).padStart(2, '0')}`;
     const xp = index * 75;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../localization/app_locale.dart';
 import '../localization/locale_controller.dart';
@@ -52,7 +53,8 @@ class AuthSession {
   }
 }
 
-typedef SessionRevoker = Future<void> Function(String accessToken);
+typedef SessionRevoker =
+    Future<void> Function(String accessToken, String? refreshToken);
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
   return const FlutterSecureStorage(
@@ -148,6 +150,7 @@ class SessionNotifier extends StateNotifier<AuthSession> {
 
   Future<void> signOut() async {
     final token = state.accessToken;
+    final refreshToken = state.refreshToken;
     final revoker = _revoker;
     state = const AuthSession(status: AuthStatus.anonymous);
     try {
@@ -160,17 +163,38 @@ class SessionNotifier extends StateNotifier<AuthSession> {
       state = const AuthSession(status: AuthStatus.anonymous);
     }
     if (revoker != null && token != null && token.isNotEmpty) {
-      try {
-        await revoker(token);
-      } catch (_) {
-        return;
-      }
+      await revoker(token, refreshToken);
     }
   }
 }
 
+final sessionRestoredProvider = FutureProvider<void>((ref) async {
+  await ref.read(sessionProvider.notifier).restore();
+});
+
+final preferencesProvider = FutureProvider<SharedPreferences>((ref) async {
+  return SharedPreferences.getInstance();
+});
+
 final localeControllerProvider = ChangeNotifierProvider<LocaleController>((
   ref,
 ) {
-  return LocaleController(AppLocale.en);
+  final controller = LocaleController(AppLocale.en);
+  final prefs = ref.read(preferencesProvider.future);
+  prefs.then((store) {
+    final saved = store.getString(localePreferenceKey);
+    if (saved != null) controller.setLocale(AppLocale.fromCode(saved));
+  });
+
+  void persist() {
+    prefs.then(
+      (store) => store.setString(localePreferenceKey, controller.code),
+    );
+  }
+
+  controller.addListener(persist);
+  ref.onDispose(() => controller.removeListener(persist));
+  return controller;
 });
+
+const String localePreferenceKey = 'locale';

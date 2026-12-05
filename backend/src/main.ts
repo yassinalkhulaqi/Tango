@@ -16,7 +16,10 @@ async function bootstrap(): Promise<void> {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
-  app.enableCors({ origin: origins.length > 0 ? origins : true, credentials: true });
+  if (origins.length === 0) {
+    throw new Error('CORS_ORIGINS must contain at least one allowed origin');
+  }
+  app.enableCors({ origin: origins, credentials: true });
   app.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1');
   app.useGlobalPipes(
     new ValidationPipe({
@@ -28,20 +31,22 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new CamelCaseInterceptor());
 
-  const swagger = new DocumentBuilder()
-    .setTitle('CodeBro API')
-    .setDescription('Backend API for the CodeBro learning platform')
-    .setVersion('1.0')
-    .addBearerAuth(
-      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-      'access-token',
-    )
-    .build();
-  SwaggerModule.setup(
-    config.get<string>('SWAGGER_PATH') ?? 'api/docs',
-    app,
-    SwaggerModule.createDocument(app, swagger),
-  );
+  if (config.get<string>('NODE_ENV') !== 'production') {
+    const swagger = new DocumentBuilder()
+      .setTitle('CodeBro API')
+      .setDescription('Backend API for the CodeBro learning platform')
+      .setVersion('1.0')
+      .addBearerAuth(
+        { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        'access-token',
+      )
+      .build();
+    SwaggerModule.setup(
+      config.get<string>('SWAGGER_PATH') ?? 'api/docs',
+      app,
+      SwaggerModule.createDocument(app, swagger),
+    );
+  }
 
   await app.listen(Number(config.get<string>('PORT') ?? 3000), '0.0.0.0');
 }

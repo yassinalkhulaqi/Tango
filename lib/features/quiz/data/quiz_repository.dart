@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
-import '../domain/quiz_model.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import 'quiz_dto.dart';
 
 class QuizRepository {
@@ -45,37 +44,5 @@ final quizFutureProvider = FutureProvider.family<QuizDto?, String>((
   ref,
   quizId,
 ) async {
-  final remote = await ref.watch(quizRepositoryProvider).fetchQuiz(quizId);
-  if (remote != null && remote.questions.isNotEmpty) return remote;
-  return QuizDto(
-    id: quizId,
-    title: 'Dart Basics',
-    questions: fallbackQuestions,
-  );
+  return ref.watch(quizRepositoryProvider).fetchQuiz(quizId);
 });
-
-const List<QuizQuestion> fallbackQuestions = [
-  QuizQuestion(
-    id: 'q1',
-    question: 'What does "void" mean in a Dart function?',
-    options: [
-      'Returns no value',
-      'Returns null',
-      'Returns 0',
-      'Returns String',
-    ],
-    correctIndex: 0,
-  ),
-  QuizQuestion(
-    id: 'q2',
-    question: 'Which keyword defines a class in Dart?',
-    options: ['class', 'struct', 'interface', 'type'],
-    correctIndex: 0,
-  ),
-  QuizQuestion(
-    id: 'q3',
-    question: 'What is the entry point function in Dart?',
-    options: ['start()', 'run()', 'main()', 'init()'],
-    correctIndex: 2,
-  ),
-];

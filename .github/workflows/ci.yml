@@ -28,7 +28,7 @@ jobs:
       - name: Format check
         run: dart format --output=none --set-exit-if-changed lib test
       - name: Test with coverage
-        run: flutter test --coverage
+        run: flutter test test lib --coverage
       - name: Build web (${{ matrix.flavor }})
         env:
           API_BASE_URL: >-

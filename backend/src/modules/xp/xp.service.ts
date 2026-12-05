@@ -27,6 +27,20 @@ export class XpService {
     referenceId?: string,
     description?: string,
   ) {
+    if (referenceId) {
+      const prior = await this.prisma.xPTransaction.findFirst({
+        where: { userId, reason, referenceId },
+        select: { id: true },
+      });
+      if (prior) {
+        const current = await this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { xp: true, level: true },
+        });
+        return { xp: current?.xp ?? 0, level: current?.level ?? 1 };
+      }
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { xp: true },
@@ -62,7 +76,7 @@ export class XpService {
       where: { userId },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     });
     return paginate(rows, limit);
   }

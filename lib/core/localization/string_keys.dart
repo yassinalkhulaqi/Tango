@@ -36,6 +36,7 @@ abstract final class StringKeys {
   static const String signOut = 'signOut';
   static const String home = 'home';
   static const String courses = 'courses';
+  static const String coursesSubtitle = 'coursesSubtitle';
   static const String code = 'code';
   static const String league = 'league';
   static const String lessons = 'lessons';
@@ -201,6 +202,7 @@ abstract final class StringKeys {
   static const String enableTwoFactor = 'enableTwoFactor';
   static const String disableTwoFactor = 'disableTwoFactor';
   static const String previewMode = 'previewMode';
+  static const String executionUnavailable = 'executionUnavailable';
   static const String securityLoading = 'securityLoading';
   static const String securityUnavailable = 'securityUnavailable';
   static const String securityTip = 'securityTip';
@@ -282,6 +284,7 @@ abstract final class StringKeys {
     signOut,
     home,
     courses,
+    coursesSubtitle,
     code,
     league,
     lessons,
@@ -446,6 +449,7 @@ abstract final class StringKeys {
     enableTwoFactor,
     disableTwoFactor,
     previewMode,
+    executionUnavailable,
     securityLoading,
     securityUnavailable,
     securityTip,

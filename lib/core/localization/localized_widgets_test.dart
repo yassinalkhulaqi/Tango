@@ -5,47 +5,52 @@ import 'package:tango/core/localization/app_localizations.dart';
 import 'package:tango/core/localization/localized_widgets.dart';
 import 'package:tango/core/localization/locale_controller.dart';
 
-Widget _wrap(Widget child) => MaterialApp(
-  locale: const Locale('en'),
+Widget _wrap(Widget child, {AppLocale locale = AppLocale.en}) => MaterialApp(
+  locale: Locale(locale.code),
   localizationsDelegates: AppLocalizations.delegates,
   supportedLocales: AppLocale.supportedLocales,
   home: Scaffold(body: child),
 );
 
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  AppLocale? locale,
+}) async {
+  await tester.pumpWidget(_wrap(child, locale: locale ?? AppLocale.en));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('LocalizedText', () {
     testWidgets('renders the selected string', (tester) async {
-      await tester.pumpWidget(_wrap(LocalizedText((l) => l.welcome)));
-      expect(find.text('Welcome to CodeBro'), findsOneWidget);
+      await _pump(tester, LocalizedText((l) => l.welcome));
+      expect(find.text(AppLocalizations(AppLocale.en).welcome), findsOneWidget);
     });
 
     testWidgets('reads from the scoped locale', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('ar'),
-          localizationsDelegates: AppLocalizations.delegates,
-          supportedLocales: AppLocale.supportedLocales,
-          home: Scaffold(body: LocalizedText((l) => l.welcome)),
-        ),
+      await _pump(
+        tester,
+        LocalizedText((l) => l.welcome),
+        locale: AppLocale.ar,
       );
-      expect(find.text('مرحباً بك في CodeBro'), findsOneWidget);
+      expect(find.text(AppLocalizations(AppLocale.ar).welcome), findsOneWidget);
     });
   });
 
   group('LocaleChip', () {
     testWidgets('shows the native name', (tester) async {
-      await tester.pumpWidget(_wrap(LocaleChip(locale: AppLocale.fr)));
-      expect(find.text('Français'), findsOneWidget);
+      await _pump(tester, LocaleChip(locale: AppLocale.fr));
+      expect(find.text(AppLocale.fr.nativeName), findsOneWidget);
     });
 
     testWidgets('calls onSelected with the locale', (tester) async {
       AppLocale? selected;
-      await tester.pumpWidget(
-        _wrap(
-          LocaleChip(
-            locale: AppLocale.ur,
-            onSelected: (locale) => selected = locale,
-          ),
+      await _pump(
+        tester,
+        LocaleChip(
+          locale: AppLocale.ur,
+          onSelected: (locale) => selected = locale,
         ),
       );
       await tester.tap(find.byType(LocaleChip));
@@ -56,11 +61,18 @@ void main() {
 
   group('LocalePicker', () {
     testWidgets('groups RTL and LTR locales', (tester) async {
-      await tester.pumpWidget(
-        _wrap(LocalePicker(current: AppLocale.en, onChanged: (_) {})),
+      await _pump(
+        tester,
+        LocalePicker(current: AppLocale.en, onChanged: (_) {}),
       );
-      expect(find.text('Right-to-left languages'), findsOneWidget);
-      expect(find.text('Left-to-right languages'), findsOneWidget);
+      expect(
+        find.text(AppLocalizations(AppLocale.en).rtlLanguages),
+        findsOneWidget,
+      );
+      expect(
+        find.text(AppLocalizations(AppLocale.en).ltrLanguages),
+        findsOneWidget,
+      );
       expect(find.byType(LocaleChip), findsNWidgets(6));
     });
   });

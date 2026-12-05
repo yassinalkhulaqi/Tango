@@ -63,7 +63,7 @@ describe('AchievementsService', () => {
         where: { userId: 'user-1' },
         cursor: { id: 'ub-1' },
         skip: 1,
-        orderBy: { unlockedAt: 'desc' },
+        orderBy: [{ unlockedAt: 'desc' }, { id: 'asc' }],
       }),
     );
   });

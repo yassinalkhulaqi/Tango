@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -14,16 +15,46 @@ class LiveProgressHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dataAsync = ref.watch(homeDashboardProvider);
-    final data = dataAsync.valueOrNull ?? HomeDashboardData.demo();
+    final l10n = AppLocalizations.of(context);
+
+    return dataAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      ),
+      error: (_, _) => Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.errorMessage,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(homeDashboardProvider),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
+      ),
+      data: (data) => _content(context, data),
+    );
+  }
+
+  Widget _content(BuildContext context, HomeDashboardData data) {
     final levelProgress = ProgressMath.levelProgress(data.progress.xp);
     final questProgress = ProgressMath.questCompletion(data.quests);
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.md,
+      margin: const EdgeInsetsDirectional.only(
+        start: AppSpacing.lg,
+        top: AppSpacing.sm,
+        end: AppSpacing.lg,
+        bottom: AppSpacing.md,
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(

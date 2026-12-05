@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'shell.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
 import '../core/theme/app_colors.dart';
@@ -75,13 +78,18 @@ class AuthRedirect {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final status = ref.watch(sessionProvider.select((s) => s.status));
+  final status = ValueNotifier<AuthStatus>(ref.read(sessionProvider).status);
+  ref.listen<AuthSession>(sessionProvider, (_, next) {
+    if (status.value != next.status) status.value = next.status;
+  });
+  ref.onDispose(status.dispose);
 
   return GoRouter(
     initialLocation: AuthRedirect.splashPath,
     debugLogDiagnostics: false,
+    refreshListenable: status,
     redirect: (context, state) => AuthRedirect.resolve(
-      status: status,
+      status: status.value,
       location: state.matchedLocation,
       from: state.uri.queryParameters['from'],
     ),
@@ -122,20 +130,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordPage(),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomePage()),
-      GoRoute(
-        path: '/courses',
-        builder: (context, state) => const CoursesListPage(),
-      ),
-      GoRoute(
-        path: '/courses/:id',
-        builder: (context, state) {
-          final course = state.extra;
-          if (course is Course) {
-            return CourseDetailPage(course: course);
-          }
-          return const CoursesListPage();
-        },
+      ShellRoute(
+        builder: (context, state, child) => AppShell(
+          selectedIndex: shellIndexFor(state.matchedLocation),
+          child: child,
+        ),
+        routes: [
+          GoRoute(path: '/home', builder: (context, state) => const HomePage()),
+          GoRoute(
+            path: '/courses',
+            builder: (context, state) => const CoursesListPage(),
+          ),
+          GoRoute(
+            path: '/courses/:id',
+            builder: (context, state) {
+              final course = state.extra;
+              if (course is Course) {
+                return CourseDetailPage(course: course);
+              }
+              return const CoursesListPage();
+            },
+          ),
+          GoRoute(
+            path: '/playground',
+            builder: (context, state) => const PlaygroundPage(),
+          ),
+          GoRoute(
+            path: '/leaderboard',
+            builder: (context, state) => const ConnectedLeaderboardPage(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfilePage(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/lesson/:id',
@@ -149,14 +177,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             const ConnectedQuizPage(quizId: 'dart-basics'),
       ),
       GoRoute(
-        path: '/playground',
-        builder: (context, state) => const PlaygroundPage(),
-      ),
-      GoRoute(
-        path: '/leaderboard',
-        builder: (context, state) => const ConnectedLeaderboardPage(),
-      ),
-      GoRoute(
         path: '/social',
         builder: (context, state) => const ConnectedSocialPage(),
       ),
@@ -167,10 +187,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsPage(),
-      ),
-      GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfilePage(),
       ),
       GoRoute(
         path: '/language',
@@ -218,24 +234,53 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// First route of the app. The splash holds briefly while the session is
 /// restored, then hands off to onboarding/login or straight to the dashboard.
-class SplashRoute extends ConsumerWidget {
+class SplashRoute extends ConsumerStatefulWidget {
   const SplashRoute({super.key});
 
   static const Duration hold = Duration(milliseconds: 900);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SplashRoute> createState() => _SplashRouteState();
+}
+
+class _SplashRouteState extends ConsumerState<SplashRoute> {
+  Timer? _timer;
+  bool _held = false;
+  bool _navigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(SplashRoute.hold, () {
+      if (mounted) setState(() => _held = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final restored = ref.watch(sessionRestoredProvider);
+
+    if (_held && restored is AsyncData && !_navigated) {
+      _navigated = true;
+      final status = ref.read(sessionProvider).status;
+      final destination = status == AuthStatus.authenticated
+          ? AuthRedirect.homePath
+          : '/';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && context.mounted) context.go(destination);
+      });
+    }
+
     return PremiumSplashScreen(
       brandName: l10n.appName,
       tagline: l10n.appTagline,
-      hold: hold,
-      onReady: () {
-        final status = ref.read(sessionProvider).status;
-        GoRouter.of(
-          context,
-        ).go(status == AuthStatus.authenticated ? AuthRedirect.homePath : '/');
-      },
     );
   }
 }

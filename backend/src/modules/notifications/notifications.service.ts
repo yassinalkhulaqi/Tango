@@ -18,7 +18,7 @@ export class NotificationsService {
       },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: [{ read: 'asc' }, { createdAt: 'desc' }],
+      orderBy: [{ read: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
     });
     return paginate(rows, limit);
   }

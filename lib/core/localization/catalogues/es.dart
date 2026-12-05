@@ -34,6 +34,7 @@ const Map<String, String> spanishStrings = {
   StringKeys.signOut: 'Cerrar sesión',
   StringKeys.home: 'Inicio',
   StringKeys.courses: 'Cursos',
+  StringKeys.coursesSubtitle: 'Elige una habilidad y empieza a construir',
   StringKeys.code: 'Código',
   StringKeys.league: 'Liga',
   StringKeys.lessons: 'Lecciones',

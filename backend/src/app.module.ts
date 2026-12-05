@@ -31,6 +31,11 @@ import { XpModule } from './modules/xp/xp.module';
           ttl: Number(config.get<string>('THROTTLE_TTL') ?? 60000),
           limit: Number(config.get<string>('THROTTLE_LIMIT') ?? 100),
         },
+        {
+          name: 'auth',
+          ttl: Number(config.get<string>('AUTH_THROTTLE_TTL') ?? 60000),
+          limit: Number(config.get<string>('AUTH_THROTTLE_LIMIT') ?? 10),
+        },
       ],
     }),
     AuthJwtModule,

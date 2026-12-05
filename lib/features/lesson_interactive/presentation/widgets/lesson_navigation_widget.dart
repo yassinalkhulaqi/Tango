@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -74,7 +75,7 @@ class LessonNavigationWidget extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onPrevious,
                       icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                      label: const Text('Previous'),
+                      label: Text(AppLocalizations.of(context).previousSection),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                         side: const BorderSide(color: AppColors.cardBorder),

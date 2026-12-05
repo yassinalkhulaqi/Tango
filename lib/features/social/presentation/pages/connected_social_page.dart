@@ -99,11 +99,10 @@ class _PostTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        0,
+      margin: const EdgeInsetsDirectional.only(
+        start: AppSpacing.lg,
+        top: AppSpacing.sm,
+        end: AppSpacing.lg,
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(

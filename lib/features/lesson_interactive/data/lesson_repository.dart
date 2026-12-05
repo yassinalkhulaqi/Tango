@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
-import '../domain/lesson_controller.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import '../domain/lesson_models.dart';
 import 'lesson_dto.dart';
 
@@ -23,19 +22,9 @@ class LessonRepository {
   }
 
   Future<bool> saveProgress(LessonProgress progress) async {
+    if (!progress.isCompleted) return true;
     try {
-      await _api.post(
-        '/lessons/${progress.lessonId}/progress',
-        data: {
-          'currentSectionIndex': progress.currentSectionIndex,
-          'sectionCompletion': progress.sectionCompletion,
-          'quizAnswers': progress.quizAnswers.map(
-            (key, value) => MapEntry(key, value.selectedAnswer),
-          ),
-          'xpEarned': progress.xpEarned,
-          'isCompleted': progress.isCompleted,
-        },
-      );
+      await _api.post('/progress/lessons/${progress.lessonId}/complete');
       return true;
     } on Object {
       return false;
@@ -51,9 +40,5 @@ final lessonFutureProvider = FutureProvider.family<Lesson?, String>((
   ref,
   lessonId,
 ) async {
-  final remote = await ref
-      .watch(lessonRepositoryProvider)
-      .fetchLesson(lessonId);
-  if (remote != null) return remote;
-  return LessonDataService.getLessonById(lessonId);
+  return ref.watch(lessonRepositoryProvider).fetchLesson(lessonId);
 });

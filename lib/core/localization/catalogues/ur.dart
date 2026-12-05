@@ -34,6 +34,7 @@ const Map<String, String> urduStrings = {
   StringKeys.signOut: 'سائن آؤٹ',
   StringKeys.home: 'ہوم',
   StringKeys.courses: 'کورسز',
+  StringKeys.coursesSubtitle: 'ایک مہارت منتخب کریں اور بنانا شروع کریں',
   StringKeys.code: 'کوڈ',
   StringKeys.league: 'لیگ',
   StringKeys.lessons: 'اسباق',

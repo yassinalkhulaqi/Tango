@@ -79,7 +79,7 @@ export class UsersService {
         : {},
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { displayName: 'asc' },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
     });
     return paginate(rows.map(toPublicProfile), limit);
   }

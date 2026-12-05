@@ -8,13 +8,12 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/ui/responsive.dart';
 import '../../data/course_catalog_repository.dart';
 import '../../data/course_filters.dart';
-import '../../data/courses_repository.dart';
 import '../../domain/course_model.dart';
 import '../widgets/course_card.dart';
-import 'course_detail_page.dart';
 
 class CoursesListPage extends ConsumerStatefulWidget {
   const CoursesListPage({super.key});
@@ -26,7 +25,7 @@ class CoursesListPage extends ConsumerStatefulWidget {
 class _CoursesListPageState extends ConsumerState<CoursesListPage> {
   final TextEditingController _search = TextEditingController();
   CourseQuery _query = const CourseQuery();
-  List<Course> _courses = demoCourses;
+  List<Course> _courses = const <Course>[];
   bool _isLoading = true;
   String? _error;
 
@@ -63,7 +62,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
     if (!mounted) return;
     setState(() {
       _isLoading = false;
-      _courses = result.items.isEmpty ? demoCourses : result.items;
+      _courses = result.items;
       _error = result.status == PagedStatus.failure ? result.message : null;
     });
   }
@@ -93,7 +92,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Courses',
+            AppLocalizations.of(context).courses,
             style: AppTextStyles.displayMedium.copyWith(
               fontSize: 28,
               fontWeight: FontWeight.w800,
@@ -101,7 +100,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Pick a skill and start building',
+            AppLocalizations.of(context).coursesSubtitle,
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -173,7 +172,13 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
       CourseProgressFilter.completed,
       CourseProgressFilter.locked,
     ];
-    const labels = <String>['All', 'In progress', 'Completed', 'Locked'];
+    final l10n = AppLocalizations.of(context);
+    final labels = <String>[
+      l10n.all,
+      l10n.inProgress,
+      l10n.completed,
+      l10n.locked,
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -252,11 +257,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
           final course = visible[index];
           return CourseCard(
             course: course,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => CourseDetailPage(course: course),
-              ),
-            ),
+            onTap: () => context.push('/courses/${course.id}', extra: course),
           );
         },
       ),

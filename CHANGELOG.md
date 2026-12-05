@@ -6,6 +6,26 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `GET /lessons/:id` backend endpoint for single-lesson fetches.
+- `SkeletonBlock` loading placeholders in the canonical async-state views.
+- Flutter API-contract and shell-navigation tests.
+
+### Changed
+- Client repositories now call the real backend routes (achievements prefix,
+  `/progress/overall`, `/streaks/stats`, `/progress/daily-quests`,
+  `/social/friend-requests`, PATCH notification read, lesson completion via
+  `/progress/lessons/:id/complete`) and stop falling back to demo data.
+- Bottom navigation moved into a `ShellRoute`; the router is stable across
+  auth changes (`refreshListenable`) and the splash awaits session restore.
+- The chosen locale now persists across restarts (`shared_preferences`).
+- Playground run is an honest preview message instead of a simulated result;
+  lesson completion and profile settings rows perform real actions.
+- Backend: JWT secrets are validated at startup, `CORS_ORIGINS` is required,
+  Swagger is disabled in production, auth endpoints get a stricter throttle,
+  unknown seed defaults are refused, XP awards are idempotent per
+  `(user, reason, reference)`, and cursor lists sort with an `id` tie-breaker.
+
 ### Fixed
 - Restored a compilable client baseline: repaired broken relative imports in the connected
   pages, missing Riverpod/router/Material imports, the lesson controller/provider mismatch,

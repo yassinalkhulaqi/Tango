@@ -21,10 +21,10 @@
 | Riverpod + go_router canonical client shell | ✅ |
 | NestJS REST API, Prisma schema, seed, Docker Compose | ✅ |
 | CI workflow (Flutter + backend) | ✅ |
-| Golden tests, release flavors | ⏳ |
+| Golden tests, release flavors | ✅ |
 | AI assistant chat, code-execution sandbox | ⏳ |
 
-> **Honest note:** earlier revisions of this README claimed Riverpod, a REST backend, Hive persistence and 12 locales. Those were aspirational. The audited baseline has `setState`/`ChangeNotifier`, no networking or persistence packages and **6** locales. See [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) §2 for the full audit. Statuses above track the current implementation work, not wishes.
+> **Honest note:** the client compiles and is wired to the NestJS API (Riverpod + Dio + go_router shell, secure-storage sessions, 6 locales). Phases 0–4 of [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) are delivered. Still planned: AI chat and a real code-execution sandbox; MFA/security-center screens remain clearly labeled previews. Statuses above track the current implementation, not wishes.
 
 ---
 

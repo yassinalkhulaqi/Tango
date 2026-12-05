@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/data/offline_repository.dart';
-import '../../../../core/data/ttl_cache.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
+import '../../../core/data/offline_repository.dart';
+import '../../../core/data/ttl_cache.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import '../domain/leaderboard_model.dart';
 import 'leaderboard_dto.dart';
 

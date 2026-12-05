@@ -31,7 +31,7 @@ export class CoursesService {
       where,
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+      orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
       include: { category: true, _count: { select: { modules: true, enrollments: true } } },
     });
     return paginate(rows, limit);
@@ -42,7 +42,7 @@ export class CoursesService {
     const rows = await this.prisma.category.findMany({
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { sortOrder: 'asc' },
+      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
       include: { _count: { select: { courses: true } } },
     });
     return paginate(rows, limit);
@@ -74,7 +74,7 @@ export class CoursesService {
       where: { courseId: course },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { order: 'asc' },
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
       include: { _count: { select: { lessons: true } } },
     });
     return paginate(rows, limit);
@@ -90,10 +90,21 @@ export class CoursesService {
       },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: [{ module: { order: 'asc' } }, { order: 'asc' }],
+      orderBy: [{ module: { order: 'asc' } }, { order: 'asc' }, { id: 'asc' }],
       include: { module: { select: { id: true, title: true, order: true } } },
     });
     return paginate(rows, limit);
+  }
+
+  async findLesson(id: string) {
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id },
+      include: { module: { select: { id: true, title: true, order: true } } },
+    });
+    if (!lesson) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'LESSON_NOT_FOUND', 'Lesson not found');
+    }
+    return lesson;
   }
 
   private async courseIdBySlug(slug: string): Promise<string> {

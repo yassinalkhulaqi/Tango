@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/data/offline_repository.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
+import '../../../core/data/offline_repository.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import 'social_dto.dart';
 
 class SocialRepository {
@@ -52,7 +52,7 @@ class SocialRepository {
 
   Future<bool> sendFriendRequest(String userId) async {
     try {
-      await _api.post('/social/friends/requests', data: {'userId': userId});
+      await _api.post('/social/friend-requests', data: {'userId': userId});
       _friends.invalidate('friends');
       return true;
     } on Object {

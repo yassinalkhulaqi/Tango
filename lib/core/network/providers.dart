@@ -52,16 +52,15 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     }
   });
 
-  ref.read(sessionProvider.notifier).setRevoker((accessToken) async {
-    try {
-      await refreshDio.post<void>(
-        '/auth/logout',
-        data: {'accessToken': accessToken},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
-      );
-    } on DioException {
-      return;
-    }
+  ref.read(sessionProvider.notifier).setRevoker((
+    accessToken,
+    refreshToken,
+  ) async {
+    await refreshDio.post<void>(
+      '/auth/logout',
+      data: {'refreshToken': ?refreshToken},
+      options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+    );
   });
 
   return client;
