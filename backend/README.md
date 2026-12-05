@@ -39,7 +39,8 @@ If `prisma generate` did not run, run `npm run prisma:generate` manually before 
 | `THROTTLE_TTL` / `THROTTLE_LIMIT` | `60000` / `100` | Rate limiting window (ms) / max requests |
 | `PRISMA_LOG` | `false` | Enable Prisma query logging |
 | `PRISMA_SKIP_CONNECT` | `false` | Skip `$connect()` (unit tests only) |
-| `SEED_DEMO_PASSWORD` | choose one | Password for the 12 seeded demo users |
+| `SEED_DEMO_PASSWORD` | choose one (required to seed) | Password for the 12 seeded demo users |
+| `AUTH_THROTTLE_TTL` / `AUTH_THROTTLE_LIMIT` | `60000` / `10` | Stricter throttle for `/auth/*` endpoints |
 
 ## Endpoint table
 
@@ -61,6 +62,7 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | GET | `/users/:id` | 🔒 | Public profile |
 | GET | `/courses`, `/courses/categories` | 🔒 | Filtered/paginated courses and categories |
 | GET | `/courses/:slug`, `/courses/:slug/modules`, `/courses/:slug/lessons` | 🔒 | Course detail, modules, lessons |
+| GET | `/lessons/:id` | 🔒 | One lesson by id |
 | POST | `/progress/enroll` | 🔒 | Enroll by `courseId` or `slug` |
 | POST | `/progress/lessons/:lessonId/complete` | 🔒 | Complete lesson, award XP, advance quests |
 | GET | `/progress/overall`, `/progress/courses/:slug`, `/progress/daily-quests` | 🔒 | Progress dashboard |
@@ -114,7 +116,7 @@ npm run lint
 npm run build
 ```
 
-The e2e suite builds a minimal Nest application around `AuthController` with mocked providers, so it requires no running services. Demo login password comes from `SEED_DEMO_PASSWORD` (seed default: `CodeBro123!`).
+The e2e suite builds a minimal Nest application around `AuthController` with mocked providers, so it requires no running services. Demo login password comes from `SEED_DEMO_PASSWORD` (required; the seed refuses to run without it).
 
 ## Docker
 

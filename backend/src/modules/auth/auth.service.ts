@@ -40,12 +40,17 @@ export class AuthService {
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
+    if (!this.accessSecret || !this.refreshSecret) {
+      throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be configured');
+    }
     this.accessTtl = this.config.get<string>('JWT_ACCESS_TTL') ?? '15m';
     this.refreshTtl = this.config.get<string>('JWT_REFRESH_TTL') ?? '7d';
     this.resetTtl = this.config.get<string>('PASSWORD_RESET_TTL') ?? '30m';
     this.returnResetToken =
+      this.config.get<string>('NODE_ENV') !== 'production' &&
       this.config.get<string>('PASSWORD_RESET_RETURN_TOKEN') === 'true';
-    this.rounds = Number(this.config.get<string>('BCRYPT_ROUNDS') ?? 12);
+    const rounds = Number(this.config.get<string>('BCRYPT_ROUNDS') ?? 12);
+    this.rounds = Number.isFinite(rounds) && rounds >= 4 && rounds <= 16 ? rounds : 12;
   }
 
   async register(dto: RegisterDto): Promise<AuthResult> {
@@ -206,6 +211,10 @@ export class AuthService {
       }),
       this.prisma.passwordResetToken.update({
         where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.passwordResetToken.updateMany({
+        where: { userId: record.userId, id: { not: record.id }, usedAt: null },
         data: { usedAt: new Date() },
       }),
       this.prisma.refreshToken.updateMany({

@@ -9,6 +9,8 @@ const Map<String, String> securityEnglish = {
   StringKeys.enableTwoFactor: 'Enable two-factor authentication',
   StringKeys.disableTwoFactor: 'Turn off two-factor authentication',
   StringKeys.previewMode: 'Preview mode',
+  StringKeys.executionUnavailable:
+      'Code execution is not connected yet. Your snippet stays on this device.',
   StringKeys.securityLoading: 'Checking your security settings...',
   StringKeys.securityUnavailable:
       'Security settings are unavailable right now.',
@@ -74,6 +76,8 @@ const Map<String, String> securityArabic = {
   StringKeys.enableTwoFactor: 'تفعيل المصادقة الثنائية',
   StringKeys.disableTwoFactor: 'إيقاف المصادقة الثنائية',
   StringKeys.previewMode: 'وضع المعاينة',
+  StringKeys.executionUnavailable:
+      'تنفيذ الكود غير متصل بعد. سيبقى مقتطفك على هذا الجهاز.',
   StringKeys.securityLoading: 'جارٍ التحقق من إعدادات الأمان...',
   StringKeys.securityUnavailable: 'إعدادات الأمان غير متاحة حاليًا.',
   StringKeys.securityTip: 'نصيحة أمنية',
@@ -135,6 +139,8 @@ const Map<String, String> securityFrench = {
   StringKeys.enableTwoFactor: 'Activer l’authentification à deux facteurs',
   StringKeys.disableTwoFactor: 'Désactiver l’authentification à deux facteurs',
   StringKeys.previewMode: 'Mode aperçu',
+  StringKeys.executionUnavailable:
+      "L'exécution de code n'est pas encore connectée. Votre extrait reste sur cet appareil.",
   StringKeys.securityLoading: 'Vérification des paramètres de sécurité...',
   StringKeys.securityUnavailable:
       'Les paramètres de sécurité sont indisponibles.',
@@ -200,6 +206,8 @@ const Map<String, String> securitySpanish = {
   StringKeys.enableTwoFactor: 'Activar autenticación de dos factores',
   StringKeys.disableTwoFactor: 'Desactivar autenticación de dos factores',
   StringKeys.previewMode: 'Modo vista previa',
+  StringKeys.executionUnavailable:
+      'La ejecución de código aún no está conectada. Tu fragmento permanece en este dispositivo.',
   StringKeys.securityLoading: 'Comprobando la configuración de seguridad...',
   StringKeys.securityUnavailable:
       'La configuración de seguridad no está disponible.',
@@ -263,6 +271,8 @@ const Map<String, String> securityTurkish = {
   StringKeys.enableTwoFactor: 'İki adımlı doğrulamayı aç',
   StringKeys.disableTwoFactor: 'İki adımlı doğrulamayı kapat',
   StringKeys.previewMode: 'Önizleme modu',
+  StringKeys.executionUnavailable:
+      'Kod çalıştırma henüz bağlı değil. Kod parçacığınız bu cihazda kalır.',
   StringKeys.securityLoading: 'Güvenlik ayarların kontrol ediliyor...',
   StringKeys.securityUnavailable: 'Güvenlik ayarları kullanılamıyor.',
   StringKeys.securityTip: 'Güvenlik ipucu',
@@ -324,6 +334,8 @@ const Map<String, String> securityUrdu = {
   StringKeys.enableTwoFactor: 'دو قدمی تصدیق فعال کریں',
   StringKeys.disableTwoFactor: 'دو قدمی تصدیق بند کریں',
   StringKeys.previewMode: 'پریویو موڈ',
+  StringKeys.executionUnavailable:
+      'کوڈ چلانا ابھی منسلک نہیں ہے۔ آپ کا ٹکڑا اسی آلے پر رہے گا۔',
   StringKeys.securityLoading: 'سیکورٹی کی ترتیبات چیک کی جا رہی ہیں...',
   StringKeys.securityUnavailable: 'سیکورٹی کی ترتیبات دستیاب نہیں ہیں۔',
   StringKeys.securityTip: 'سیکورٹی ٹپ',

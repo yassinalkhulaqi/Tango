@@ -10,12 +10,12 @@ class ProgressRepository {
   final ApiClient _api;
 
   Future<UserProgress> fetchProgress() async {
-    final body = await _api.get('/progress/me');
+    final body = await _api.get('/progress/overall');
     return UserProgress.fromJson(body);
   }
 
   Future<StreakInfo> fetchStreak() async {
-    final body = await _api.get('/streaks/me');
+    final body = await _api.get('/streaks/stats');
     return StreakInfo.fromJson(body);
   }
 
@@ -30,13 +30,18 @@ class ProgressRepository {
   }
 
   Future<List<DailyQuest>> fetchDailyQuests() async {
-    final body = await _api.get('/quests/daily');
+    final body = await _api.get('/progress/daily-quests');
     final raw = body['data'];
     if (raw is! List) return const <DailyQuest>[];
     return raw
         .whereType<Map>()
         .map((row) => DailyQuest.fromJson(Map<String, dynamic>.from(row)))
         .toList();
+  }
+
+  Future<bool> completeLesson(String lessonId) async {
+    await _api.post('/progress/lessons/$lessonId/complete');
+    return true;
   }
 
   Future<bool> checkIn() async {
@@ -65,50 +70,18 @@ class HomeDashboardData {
   final StreakInfo streak;
   final List<DailyQuest> quests;
   final List<XpTransaction> ledger;
-
-  factory HomeDashboardData.demo() => HomeDashboardData(
-    progress: const UserProgress(
-      xp: 1250,
-      level: 4,
-      streak: 7,
-      lessonsCompleted: 12,
-      quizzesPassed: 5,
-    ),
-    streak: const StreakInfo(current: 7, longest: 12, activeToday: true),
-    quests: const [
-      DailyQuest(
-        id: 'q1',
-        title: 'Complete a lesson',
-        target: 1,
-        progress: 1,
-        xpReward: 25,
-      ),
-      DailyQuest(
-        id: 'q2',
-        title: 'Pass a quiz',
-        target: 1,
-        progress: 0,
-        xpReward: 40,
-      ),
-    ],
-    ledger: const <XpTransaction>[],
-  );
 }
 
 final homeDashboardProvider = FutureProvider<HomeDashboardData>((ref) async {
   final repository = ref.watch(progressRepositoryProvider);
-  try {
-    final progress = await repository.fetchProgress();
-    final streak = await repository.fetchStreak();
-    final quests = await repository.fetchDailyQuests();
-    final ledger = await repository.fetchLedger();
-    return HomeDashboardData(
-      progress: progress,
-      streak: streak,
-      quests: quests,
-      ledger: ledger,
-    );
-  } on Object {
-    return HomeDashboardData.demo();
-  }
+  final progress = await repository.fetchProgress();
+  final streak = await repository.fetchStreak();
+  final quests = await repository.fetchDailyQuests();
+  final ledger = await repository.fetchLedger();
+  return HomeDashboardData(
+    progress: progress,
+    streak: streak,
+    quests: quests,
+    ledger: ledger,
+  );
 });

@@ -33,6 +33,7 @@ const Map<String, String> arabicStrings = {
   StringKeys.signOut: 'تسجيل الخروج',
   StringKeys.home: 'الرئيسية',
   StringKeys.courses: 'الدورات',
+  StringKeys.coursesSubtitle: 'اختر مهارة وابدأ البناء',
   StringKeys.code: 'الكود',
   StringKeys.league: 'الدوري',
   StringKeys.lessons: 'الدروس',

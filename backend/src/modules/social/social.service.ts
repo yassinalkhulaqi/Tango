@@ -97,7 +97,7 @@ export class SocialService {
       },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       include: {
         sender: { select: PROFILE_SELECT },
         receiver: { select: PROFILE_SELECT },
@@ -179,7 +179,7 @@ export class SocialService {
       where: { userId },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       select: { friend: { select: PROFILE_SELECT } },
     });
     return paginate(
@@ -232,7 +232,7 @@ export class SocialService {
       },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       include: {
         author: { select: PROFILE_SELECT },
         _count: { select: { likes: true, comments: true } },
@@ -362,7 +362,7 @@ export class SocialService {
       where: { postId },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       include: { author: { select: PROFILE_SELECT } },
     });
     return paginate(rows, limit);

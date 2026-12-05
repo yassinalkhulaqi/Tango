@@ -23,9 +23,11 @@ void main() {
   group('PremiumSplashScreen', () {
     testWidgets('shows brand and tagline', (tester) async {
       await tester.pumpWidget(
-        const PremiumSplashScreen(
-          brandName: 'CodeBro',
-          tagline: 'Learn by building',
+        _wrap(
+          const PremiumSplashScreen(
+            brandName: 'CodeBro',
+            tagline: 'Learn by building',
+          ),
         ),
       );
       expect(find.text('CodeBro'), findsOneWidget);
@@ -35,10 +37,12 @@ void main() {
     testWidgets('calls onReady after hold', (tester) async {
       var ready = false;
       await tester.pumpWidget(
-        PremiumSplashScreen(
-          brandName: 'CodeBro',
-          hold: const Duration(milliseconds: 50),
-          onReady: () => ready = true,
+        _wrap(
+          PremiumSplashScreen(
+            brandName: 'CodeBro',
+            hold: const Duration(milliseconds: 50),
+            onReady: () => ready = true,
+          ),
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));

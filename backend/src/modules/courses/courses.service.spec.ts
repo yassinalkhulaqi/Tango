@@ -31,7 +31,7 @@ describe('CoursesService', () => {
     expect(prisma.course.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ published: true }),
-        orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+        orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
       }),
     );
     expect(result.data).toHaveLength(1);
@@ -81,7 +81,7 @@ describe('CoursesService', () => {
     const { service, prisma } = buildService();
     await service.categories({ limit: 5 });
     expect(prisma.category.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ orderBy: { sortOrder: 'asc' } }),
+      expect.objectContaining({ orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] }),
     );
   });
 

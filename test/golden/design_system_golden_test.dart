@@ -28,9 +28,7 @@ void main() {
   testWidgets('PremiumButton golden', (tester) async {
     await pumpGolden(
       tester,
-      const Center(
-        child: PremiumButton(text: 'Continue', onPressed: null),
-      ),
+      const Center(child: PremiumButton(text: 'Continue', onPressed: null)),
     );
     await expectLater(
       find.byType(PremiumButton),
@@ -41,7 +39,10 @@ void main() {
   testWidgets('GlassCard golden', (tester) async {
     await pumpGolden(
       tester,
-      const GlassCard(child: Center(child: Text('Glass content'))),
+      const GlassCard(
+        enableBlur: false,
+        child: Center(child: Text('Glass content')),
+      ),
     );
     await expectLater(
       find.byType(GlassCard),
@@ -52,10 +53,7 @@ void main() {
   testWidgets('AppEmptyView golden', (tester) async {
     await pumpGolden(
       tester,
-      const AppEmptyView(
-        title: 'Nothing here',
-        message: 'Check back later',
-      ),
+      const AppEmptyView(title: 'Nothing here', message: 'Check back later'),
     );
     await expectLater(
       find.byType(AppEmptyView),

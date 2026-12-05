@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/state/app_providers.dart';
 import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
+import '../../../../core/ui/responsive.dart';
 import 'package:go_router/go_router.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -44,12 +47,16 @@ class _ProfilePageState extends State<ProfilePage> {
       l10n.notifications,
       l10n.getStreakReminders,
       true,
+      onTap: () => GoRouter.of(context).go('/notifications'),
     ),
     _SettingItem(
       Icons.dark_mode_rounded,
       l10n.darkMode,
       l10n.codeBroDarkOnly,
       false,
+      onTap: () => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.codeBroDarkOnly))),
     ),
     _SettingItem(
       Icons.shield_rounded,
@@ -70,6 +77,9 @@ class _ProfilePageState extends State<ProfilePage> {
       l10n.helpSupport,
       l10n.contactTeam,
       false,
+      onTap: () => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.contactTeam))),
     ),
   ];
 
@@ -109,16 +119,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _buildStatsGrid() {
     final items = stats(AppLocalizations.of(context));
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return ResponsiveGrid.builder(
+      padding: EdgeInsets.zero,
       itemCount: items.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 2.2,
-        crossAxisSpacing: AppSpacing.md,
-        mainAxisSpacing: AppSpacing.md,
-      ),
+      childAspectRatio: 2.2,
+      crossAxisSpacing: AppSpacing.md,
+      mainAxisSpacing: AppSpacing.md,
       itemBuilder: (context, index) {
         final s = items[index];
         return Container(
@@ -215,27 +221,38 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: AppSpacing.md),
         ...settings(l10n, context).map((s) => _SettingRow(setting: s)),
         const SizedBox(height: AppSpacing.lg),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton(
-            onPressed: () {
-              GoRouter.of(context).go('/login');
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.pink,
-              side: const BorderSide(color: AppColors.pink, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.circular(AppRadius.xl),
-              ),
-            ),
-            child: Text(
-              l10n.signOut,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-            ),
+        const _SignOutButton(),
+      ],
+    );
+  }
+}
+
+class _SignOutButton extends ConsumerWidget {
+  const _SignOutButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: OutlinedButton(
+        onPressed: () async {
+          await ref.read(sessionProvider.notifier).signOut();
+          if (context.mounted) context.go('/login');
+        },
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.pink,
+          side: const BorderSide(color: AppColors.pink, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.circular(AppRadius.xl),
           ),
         ),
-      ],
+        child: Text(
+          l10n.signOut,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
+      ),
     );
   }
 }

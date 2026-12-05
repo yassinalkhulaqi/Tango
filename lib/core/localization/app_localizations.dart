@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import './app_locale.dart';
 import './string_keys.dart';
 import './catalogues/catalogue.dart';
@@ -26,7 +27,12 @@ class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  static const List<LocalizationsDelegate<dynamic>> delegates = [delegate];
+  static const List<LocalizationsDelegate<dynamic>> delegates = [
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ];
 
   String _t(String key) => _strings[key] ?? englishStrings[key] ?? key;
 
@@ -62,6 +68,7 @@ class AppLocalizations {
   String get signOut => _t(StringKeys.signOut);
   String get home => _t(StringKeys.home);
   String get courses => _t(StringKeys.courses);
+  String get coursesSubtitle => _t(StringKeys.coursesSubtitle);
   String get code => _t(StringKeys.code);
   String get league => _t(StringKeys.league);
   String get lessons => _t(StringKeys.lessons);
@@ -229,6 +236,7 @@ class AppLocalizations {
   String get enableTwoFactor => _t(StringKeys.enableTwoFactor);
   String get disableTwoFactor => _t(StringKeys.disableTwoFactor);
   String get previewMode => _t(StringKeys.previewMode);
+  String get executionUnavailable => _t(StringKeys.executionUnavailable);
   String get securityLoading => _t(StringKeys.securityLoading);
   String get securityUnavailable => _t(StringKeys.securityUnavailable);
   String get securityTip => _t(StringKeys.securityTip);

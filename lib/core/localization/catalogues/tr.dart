@@ -33,6 +33,7 @@ const Map<String, String> turkishStrings = {
   StringKeys.signOut: 'Çıkış yap',
   StringKeys.home: 'Ana Sayfa',
   StringKeys.courses: 'Kurslar',
+  StringKeys.coursesSubtitle: 'Bir beceri seç ve oluşturmaya başla',
   StringKeys.code: 'Kod',
   StringKeys.league: 'Lig',
   StringKeys.lessons: 'Dersler',

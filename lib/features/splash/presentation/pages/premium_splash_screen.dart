@@ -70,7 +70,9 @@ class _PremiumSplashScreenState extends State<PremiumSplashScreen>
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: Center(
           child: FadeTransition(
-            opacity: _fade,
+            opacity: reducedMotion
+                ? const AlwaysStoppedAnimation<double>(1)
+                : _fade,
             child: Transform.translate(
               offset: Offset(0, reducedMotion ? 0 : _slide.value),
               child: Column(

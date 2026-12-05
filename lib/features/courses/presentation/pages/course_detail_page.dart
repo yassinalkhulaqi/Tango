@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -6,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../domain/course_model.dart';
+import '../../../progress/data/progress_repository.dart';
 import '../widgets/lesson_item.dart';
 
 class CourseDetailPage extends StatelessWidget {
@@ -349,13 +351,44 @@ class CourseDetailPage extends StatelessWidget {
   }
 }
 
-class LessonPlayerPage extends StatelessWidget {
+class LessonPlayerPage extends ConsumerStatefulWidget {
   final Lesson lesson;
 
   const LessonPlayerPage({super.key, required this.lesson});
 
   @override
+  ConsumerState<LessonPlayerPage> createState() => _LessonPlayerPageState();
+}
+
+class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
+  bool _saving = false;
+
+  Future<void> _complete() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(progressRepositoryProvider)
+          .completeLesson(widget.lesson.id);
+      ref.invalidate(homeDashboardProvider);
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.completed)));
+      }
+    } on Object {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.errorMessage)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lesson = widget.lesson;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -405,7 +438,7 @@ class LessonPlayerPage extends StatelessWidget {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                'Code Example',
+                                l10n.codeExample,
                                 style: AppTextStyles.labelLarge.copyWith(
                                   color: AppColors.primaryYellow,
                                 ),
@@ -458,18 +491,14 @@ class LessonPlayerPage extends StatelessWidget {
               width: double.infinity,
               height: 52,
               child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Lesson completed! +50 XP'),
-                      backgroundColor: AppColors.green,
-                    ),
-                  );
-                },
+                onPressed: _saving ? null : _complete,
                 icon: const Icon(Icons.check_rounded, size: 20),
-                label: const Text(
-                  'Mark Complete',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                label: Text(
+                  l10n.markComplete,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.green,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/core/localization/app_locale.dart';
 import 'package:tango/core/localization/string_keys.dart';
-import 'package:tango/core/localization/catalogues/ar.dart';
 import 'package:tango/core/localization/catalogues/catalogue.dart';
 import 'package:tango/core/localization/locale_controller.dart';
 
@@ -69,7 +68,7 @@ void main() {
     });
 
     test('Arabic catalogue contains every key', () {
-      final completeness = completenessOf('ar', arabicStrings);
+      final completeness = completenessOf('ar', translationCatalogues['ar']!);
       expect(
         completeness.isComplete,
         isTrue,

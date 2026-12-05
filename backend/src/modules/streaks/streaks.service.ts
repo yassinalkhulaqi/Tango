@@ -159,7 +159,7 @@ export class StreaksService {
         where: { userId },
         take: (query.limit ?? 20) + 1,
         ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-        orderBy: { date: 'desc' },
+        orderBy: [{ date: 'desc' }, { id: 'asc' }],
       }),
     ]);
     if (!user) {

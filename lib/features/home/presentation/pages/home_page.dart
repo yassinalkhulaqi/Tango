@@ -12,49 +12,9 @@ import '../widgets/category_card.dart';
 import '../widgets/challenge_card.dart';
 import '../widgets/lesson_path_widget.dart';
 import '../widgets/daily_quests_card.dart';
-import 'package:go_router/go_router.dart';
-import '../../../courses/presentation/pages/courses_list_page.dart';
-import '../../../leaderboard/presentation/pages/leaderboard_page.dart';
-import '../../../playground/presentation/pages/playground_page.dart';
-import '../../../profile/presentation/pages/profile_page.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  int _currentIndex = 0;
-
-  List<_NavItem> _navItems(AppLocalizations l10n) => [
-    _NavItem(Icons.home_rounded, l10n.home, AppColors.primaryGreen, '/home'),
-    _NavItem(
-      Icons.menu_book_rounded,
-      l10n.courses,
-      AppColors.primaryBlue,
-      '/courses',
-    ),
-    _NavItem(
-      Icons.terminal_rounded,
-      l10n.code,
-      AppColors.primaryOrange,
-      '/playground',
-    ),
-    _NavItem(
-      Icons.leaderboard_rounded,
-      l10n.league,
-      AppColors.primaryPurple,
-      '/leaderboard',
-    ),
-    _NavItem(
-      Icons.person_rounded,
-      l10n.profile,
-      AppColors.primaryCyan,
-      '/profile',
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -63,29 +23,13 @@ class _HomePageState extends State<HomePage> {
       body: Column(
         children: [
           const LiveProgressHeader(),
-          Expanded(child: _buildPage()),
+          Expanded(child: _buildHome(context)),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(),
     );
   }
 
-  Widget _buildPage() {
-    switch (_currentIndex) {
-      case 1:
-        return const CoursesListPage();
-      case 2:
-        return const PlaygroundPage();
-      case 3:
-        return const LeaderboardPage();
-      case 4:
-        return const ProfilePage();
-      default:
-        return _buildHome();
-    }
-  }
-
-  Widget _buildHome() {
+  Widget _buildHome(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -97,7 +41,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               const SizedBox(height: 8),
               // Top streak bar (Duolingo-style)
-              _buildStreakBar(),
+              _buildStreakBar(context),
               const SizedBox(height: 16),
               const UserHeader(),
               const SizedBox(height: 16),
@@ -161,7 +105,7 @@ class _HomePageState extends State<HomePage> {
               // Section: Stats
               Text(l10n.yourStats, style: AppTextStyles.titleMedium),
               const SizedBox(height: 12),
-              _buildStatsRow(),
+              _buildStatsRow(context),
               const SizedBox(height: 24),
               // Section: Categories
               Row(
@@ -188,7 +132,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildStreakBar() {
+  Widget _buildStreakBar(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -257,7 +201,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildStatsRow() {
+  Widget _buildStatsRow(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
@@ -345,92 +289,4 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
-  Widget _buildBottomNav() {
-    final items = _navItems(AppLocalizations.of(context));
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(
-          top: BorderSide(color: AppColors.cardBorder, width: 1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (index) {
-              final isActive = index == _currentIndex;
-              final item = items[index];
-              return GestureDetector(
-                onTap: () {
-                  if (index == 0) {
-                    setState(() => _currentIndex = 0);
-                  } else {
-                    GoRouter.of(context).go(item.route);
-                  }
-                },
-                child: Semantics(
-                  button: true,
-                  selected: isActive,
-                  label: item.label,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? item.color.withValues(alpha: 0.12)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          item.icon,
-                          color: isActive ? item.color : AppColors.textMuted,
-                          size: 22,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.label,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: isActive ? item.color : AppColors.textMuted,
-                            fontSize: 10,
-                            fontWeight: isActive
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final String route;
-
-  const _NavItem(this.icon, this.label, this.color, this.route);
 }

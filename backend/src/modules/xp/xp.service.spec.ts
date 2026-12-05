@@ -11,6 +11,7 @@ function buildService() {
     },
     xPTransaction: {
       create: jest.fn().mockResolvedValue({ id: 'tx-1' }),
+      findFirst: jest.fn().mockResolvedValue(null),
       findMany: jest.fn().mockResolvedValue([]),
       aggregate: jest
         .fn()
@@ -63,6 +64,24 @@ describe('XpService', () => {
     expect(leaderboard.applyXp).toHaveBeenCalledWith('user-1', 50);
   });
 
+  it('does not award the same reference twice', async () => {
+    const { service, prisma, leaderboard } = buildService();
+    prisma.xPTransaction.findFirst.mockResolvedValueOnce({ id: 'prior' });
+    prisma.user.findUnique.mockResolvedValueOnce({ xp: 1000, level: 4 });
+
+    const result = await service.award(
+      'user-1',
+      50,
+      XPReason.LESSON_COMPLETE,
+      'lesson-1',
+    );
+
+    expect(result).toEqual({ xp: 1000, level: 4 });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.xPTransaction.create).not.toHaveBeenCalled();
+    expect(leaderboard.applyXp).not.toHaveBeenCalled();
+  });
+
   it('does not fail the award when the leaderboard cache is unavailable', async () => {
     const { service, leaderboard } = buildService();
     leaderboard.applyXp.mockRejectedValueOnce(new Error('redis down'));
@@ -81,7 +100,7 @@ describe('XpService', () => {
         where: { userId: 'user-1' },
         cursor: { id: 'tx-0' },
         skip: 1,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       }),
     );
   });

@@ -35,7 +35,7 @@ export class AchievementsService {
       where: { userId },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { unlockedAt: 'desc' },
+      orderBy: [{ unlockedAt: 'desc' }, { id: 'asc' }],
       include: { badge: true },
     });
     return paginate(rows, limit);

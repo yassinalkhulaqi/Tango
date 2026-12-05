@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/data/offline_repository.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
+import '../../../core/data/offline_repository.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import '../domain/achievement_model.dart';
 import 'achievement_dto.dart';
 
@@ -15,14 +15,14 @@ class AchievementsRepository {
 
   Future<List<Achievement>> fetchBadges() {
     return _offline.fetch('badges', () async {
-      final body = await _api.get('/badges');
+      final body = await _api.get('/achievements/badges');
       return AchievementDto.parse(body);
     });
   }
 
   Future<bool> evaluate() async {
     try {
-      await _api.post('/badges/evaluate');
+      await _api.post('/achievements/evaluate');
       _offline.invalidate('badges');
       return true;
     } on Object {

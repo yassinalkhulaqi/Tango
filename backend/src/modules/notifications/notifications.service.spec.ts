@@ -41,7 +41,7 @@ describe('NotificationsService', () => {
         where: { userId: 'user-1', read: false },
         cursor: { id: 'notif-0' },
         skip: 1,
-        orderBy: [{ read: 'asc' }, { createdAt: 'desc' }],
+        orderBy: [{ read: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
       }),
     );
     expect(page.data).toHaveLength(1);

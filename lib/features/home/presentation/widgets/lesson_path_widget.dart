@@ -44,7 +44,7 @@ class LessonPathWidget extends StatelessWidget {
       height: 120,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(left: 4, right: 4),
+        padding: const EdgeInsetsDirectional.only(start: 4, end: 4),
         itemCount: nodes.length,
         separatorBuilder: (_, _) => const SizedBox(width: 0),
         itemBuilder: (context, index) {

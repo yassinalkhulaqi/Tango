@@ -78,6 +78,8 @@ class ResponsiveGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => GridView.builder(
         padding: padding,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
         itemCount: itemCount,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: Breakpoints.columns(constraints.maxWidth),

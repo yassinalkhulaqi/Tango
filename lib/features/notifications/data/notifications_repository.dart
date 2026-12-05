@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/data/offline_repository.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/providers.dart';
+import '../../../core/data/offline_repository.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/providers.dart';
 import '../domain/app_notification.dart';
 
 class NotificationsRepository {
@@ -28,7 +28,7 @@ class NotificationsRepository {
 
   Future<bool> markRead(String id) async {
     try {
-      await _api.post('/notifications/$id/read');
+      await _api.patch('/notifications/$id/read');
       _offline.invalidate('notifications');
       return true;
     } on Object {

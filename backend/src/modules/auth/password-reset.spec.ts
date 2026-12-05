@@ -13,6 +13,7 @@ function buildService(returnToken = false) {
       create: jest.fn().mockResolvedValue({ id: 'reset-1' }),
       findUnique: jest.fn(),
       update: jest.fn().mockResolvedValue({ id: 'reset-1' }),
+      updateMany: jest.fn().mockResolvedValue({ count: 0 }),
     },
     refreshToken: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
     $transaction: jest.fn(async (ops: Promise<unknown>[]) =>

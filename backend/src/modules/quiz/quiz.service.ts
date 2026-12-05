@@ -117,7 +117,7 @@ export class QuizService {
       where: { userId, quizId },
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      orderBy: { completedAt: 'desc' },
+      orderBy: [{ completedAt: 'desc' }, { id: 'asc' }],
     });
     return paginate(rows, limit);
   }

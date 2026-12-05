@@ -39,15 +39,12 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
   }
 
   void _runCode() {
-    setState(() => _isRunning = true);
-    _outputController.text = 'Running $_language code...\n\n';
-    Future.delayed(const Duration(seconds: 1), () {
-      if (!mounted) return;
-      setState(() {
-        _outputController.text +=
-            'Hello, CodeBro Playground!\nLearning to code is fun\n\nExecution completed in 840ms.';
-        _isRunning = false;
-      });
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _isRunning = false;
+      _outputController.text =
+          '${l10n.previewMode}: ${l10n.unavailable}\n\n'
+          '${l10n.executionUnavailable}';
     });
   }
 
