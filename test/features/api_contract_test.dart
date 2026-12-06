@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/core/network/api_client.dart';
+import 'package:tango/core/network/providers.dart';
 import 'package:tango/features/achievements/data/achievements_repository.dart';
+import 'package:tango/features/courses/data/course_catalog_repository.dart';
 import 'package:tango/features/lesson_interactive/data/lesson_repository.dart';
 import 'package:tango/features/notifications/data/notifications_repository.dart';
 import 'package:tango/features/progress/data/progress_repository.dart';
@@ -11,6 +14,9 @@ import 'package:tango/features/quiz/data/quiz_repository.dart';
 import 'package:tango/features/social/data/social_repository.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
+  _RecordingAdapter({this.body = '{"data":[]}'});
+
+  final String body;
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -21,7 +27,7 @@ class _RecordingAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     return ResponseBody.fromString(
-      '{"data":[]}',
+      body,
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -103,5 +109,29 @@ void main() {
     final repo = QuizRepository(api);
     await ignoreParse(() => repo.fetchQuiz('q1'));
     expect(lastRequest(), 'GET /quizzes/q1');
+  });
+
+  test('course categories provider parses names and counts', () async {
+    final categoriesAdapter = _RecordingAdapter(
+      body:
+          '{"data":[{"id":"c1","name":"Flutter","count":{"courses":3}},'
+          '{"id":"c2","slug":"python","count":{"courses":1}}]}',
+    );
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+      ..httpClientAdapter = categoriesAdapter;
+    final client = ApiClient(baseUrl: 'https://example.test/api/v1', dio: dio);
+    final container = ProviderContainer(
+      overrides: [apiClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+
+    final categories = await container.read(courseCategoriesProvider.future);
+
+    expect(categories, hasLength(2));
+    expect(categories.first.name, 'Flutter');
+    expect(categories.first.courseCount, 3);
+    expect(categories[1].name, 'python');
+    expect(categories[1].courseCount, 1);
+    expect(categoriesAdapter.requests.single.path, '/courses/categories');
   });
 }

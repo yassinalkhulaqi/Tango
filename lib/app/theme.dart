@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../core/theme/app_colors.dart';
 
 ThemeData buildAppTheme() {
@@ -19,16 +18,19 @@ ThemeData buildAppTheme() {
     dividerColor: AppColors.divider,
   );
   return base.copyWith(
-    textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-    ),
-    primaryTextTheme: GoogleFonts.interTextTheme(base.primaryTextTheme),
+    textTheme: base.textTheme
+        .apply(fontFamily: 'Inter')
+        .apply(
+          bodyColor: AppColors.textPrimary,
+          displayColor: AppColors.textPrimary,
+        ),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Inter'),
   );
 }
 
 TextStyle codeStyle({double size = 14, FontWeight? weight, Color? color}) =>
-    GoogleFonts.firaCode(
+    TextStyle(
+      fontFamily: 'FiraCode',
       fontSize: size,
       fontWeight: weight,
       color: color ?? AppColors.textPrimary,
