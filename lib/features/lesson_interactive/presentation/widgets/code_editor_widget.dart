@@ -236,7 +236,7 @@ class LineNumberGutter extends StatelessWidget {
           return Container(
             height: 24,
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Text(
               '${index + 1}',
               style: AppTextStyles.codeFont.copyWith(
