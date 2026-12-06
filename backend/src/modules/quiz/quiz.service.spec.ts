@@ -35,7 +35,10 @@ const quiz = {
 function buildService() {
   const prisma = {
     quiz: { findUnique: jest.fn().mockResolvedValue(quiz) },
-    quizAttempt: { create: jest.fn().mockResolvedValue({ id: 'attempt-1' }) },
+    quizAttempt: {
+      create: jest.fn().mockResolvedValue({ id: 'attempt-1' }),
+      findFirst: jest.fn().mockResolvedValue(null),
+    },
   };
   const xp = { award: jest.fn().mockResolvedValue({ xp: 50, level: 1, leveledUp: false }) };
   const progress = { advanceQuest: jest.fn().mockResolvedValue(undefined) };
@@ -83,6 +86,21 @@ describe('QuizService', () => {
     const result = await service.submit('user-1', 'quiz-1', dto);
     expect(result.passed).toBe(false);
     expect(result.score).toBe(0);
+    expect(xp.award).not.toHaveBeenCalled();
+  });
+
+  it('does not award XP again for a quiz already passed', async () => {
+    const { service, prisma, xp } = buildService();
+    prisma.quizAttempt.findFirst.mockResolvedValueOnce({ id: 'prior' });
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a2' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+    expect(result.passed).toBe(true);
+    expect(result.xpAwarded).toBe(0);
     expect(xp.award).not.toHaveBeenCalled();
   });
 

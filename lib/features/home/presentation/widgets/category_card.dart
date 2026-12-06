@@ -6,7 +6,7 @@ class CategoryCard extends StatelessWidget {
   final String name;
   final IconData icon;
   final Color color;
-  final int lessonCount;
+  final String? subtitle;
   final bool isLocked;
 
   const CategoryCard({
@@ -14,7 +14,7 @@ class CategoryCard extends StatelessWidget {
     required this.name,
     required this.icon,
     required this.color,
-    required this.lessonCount,
+    this.subtitle,
     this.isLocked = false,
   });
 
@@ -81,14 +81,16 @@ class CategoryCard extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 2),
-          Text(
-            '$lessonCount lessons',
-            style: AppTextStyles.bodySmall.copyWith(
-              fontSize: 10,
-              color: AppColors.textMuted,
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle!,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 10,
+                color: AppColors.textMuted,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

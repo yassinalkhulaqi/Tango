@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../data/lesson_repository.dart';
+import '../../../../core/ui/app_states.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -28,25 +29,16 @@ class LessonPlayerScreen extends ConsumerStatefulWidget {
 
 class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
     with TickerProviderStateMixin {
-  late LessonController _controller;
+  LessonController? _controller;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
   bool _showDiff = false;
+  bool _loading = true;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
-    final lesson = LessonDataService.getLessonById(widget.lessonId);
-    final progress = LessonProgress(
-      lessonId: lesson.id,
-      currentSectionIndex: 0,
-      sectionCompletion: {},
-      quizAnswers: {},
-      xpEarned: 0,
-      isCompleted: false,
-    );
-    _controller = LessonController(lesson: lesson, progress: progress);
-    _controller.addListener(_onControllerChanged);
     _fadeController = AnimationController(
       vsync: this,
       duration: AppMotion.smooth,
@@ -60,26 +52,54 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
   }
 
   Future<void> _loadRemoteLesson() async {
-    final lesson = await ref.read(lessonFutureProvider(widget.lessonId).future);
-    if (!mounted || lesson == null || lesson.id == _controller.lesson.id) {
-      return;
+    try {
+      final lesson = await ref.read(
+        lessonFutureProvider(widget.lessonId).future,
+      );
+      if (!mounted) return;
+      if (lesson == null) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+        return;
+      }
+      final previous = _controller;
+      previous?.removeListener(_onControllerChanged);
+      final controller = LessonController(
+        lesson: lesson,
+        progress: LessonProgress(
+          lessonId: lesson.id,
+          currentSectionIndex: 0,
+          sectionCompletion: const <String, bool>{},
+          quizAnswers: const <String, LessonQuizQuestion>{},
+          xpEarned: 0,
+          isCompleted: lesson.isCompleted,
+        ),
+      );
+      controller.addListener(_onControllerChanged);
+      previous?.dispose();
+      setState(() {
+        _controller = controller;
+        _loading = false;
+        _failed = false;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
-    final previous = _controller;
-    previous.removeListener(_onControllerChanged);
-    _controller = LessonController(
-      lesson: lesson,
-      progress: LessonProgress(
-        lessonId: lesson.id,
-        currentSectionIndex: 0,
-        sectionCompletion: const <String, bool>{},
-        quizAnswers: const <String, LessonQuizQuestion>{},
-        xpEarned: 0,
-        isCompleted: lesson.isCompleted,
-      ),
-    );
-    _controller.addListener(_onControllerChanged);
-    previous.dispose();
-    setState(() {});
+  }
+
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    ref.invalidate(lessonFutureProvider(widget.lessonId));
+    _loadRemoteLesson();
   }
 
   void _onControllerChanged() {
@@ -88,8 +108,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
 
   @override
   void dispose() {
-    _controller.removeListener(_onControllerChanged);
-    _controller.dispose();
+    _controller?.removeListener(_onControllerChanged);
+    _controller?.dispose();
     _fadeController.dispose();
     super.dispose();
   }
@@ -97,6 +117,21 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    final l10n = AppLocalizations.of(context);
+    if (_loading) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(child: AppLoadingView(message: l10n.loading)),
+      );
+    }
+    if (_failed || controller == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: AppErrorView(message: l10n.errorMessage, onRetry: _retry),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
