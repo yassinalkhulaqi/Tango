@@ -94,7 +94,7 @@ class SectionProgressIndicator extends StatelessWidget {
         final isCompleted = sectionStatus[index];
         final isCurrent = index == currentIndex;
         return Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
           child: Container(
             width: 32,
             height: 32,

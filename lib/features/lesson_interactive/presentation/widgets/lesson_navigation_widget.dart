@@ -186,7 +186,7 @@ class SectionTabs extends StatelessWidget {
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
-              margin: const EdgeInsets.only(right: AppSpacing.sm),
+              margin: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
               decoration: BoxDecoration(
                 color: isSelected
                     ? AppColors.primaryBlue.withValues(alpha: 0.2)

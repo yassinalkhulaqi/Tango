@@ -372,7 +372,7 @@ class RoadmapVisual extends StatelessWidget {
     return Container(
       width: 2,
       height: 18,
-      margin: const EdgeInsets.only(left: 17),
+      margin: const EdgeInsetsDirectional.only(start: 17),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(1),
