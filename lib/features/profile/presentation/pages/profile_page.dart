@@ -1,47 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/state/app_providers.dart';
-import '../../../../core/localization/string_keys.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/ui/responsive.dart';
 import 'package:go_router/go_router.dart';
 
-class ProfilePage extends StatefulWidget {
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/localization/string_keys.dart';
+import '../../../../core/state/app_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_shadows.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/ui/responsive.dart';
+import '../../../achievements/data/achievements_repository.dart';
+import '../../../progress/data/progress_repository.dart';
+import '../../../progress/domain/progress_math.dart';
+import '../../data/user_repository.dart';
+
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
-  @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
+  static String _thousands(int value) => value.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (match) => '${match[1]},',
+  );
 
-class _ProfilePageState extends State<ProfilePage> {
-  List<_Stat> stats(AppLocalizations l10n) => [
+  List<_Stat> _stats(
+    AppLocalizations l10n, {
+    required int lessons,
+    required int streak,
+    required int xp,
+    required int badges,
+  }) => [
     _Stat(
       Icons.check_circle_rounded,
-      '48',
+      '$lessons',
       l10n.lessons,
       AppColors.primaryGreen,
     ),
     _Stat(
       Icons.local_fire_department_rounded,
-      '12',
+      '$streak',
       l10n.streak,
       AppColors.primaryOrange,
     ),
-    _Stat(Icons.bolt_rounded, '12,450', l10n.totalXp, AppColors.primaryYellow),
+    _Stat(
+      Icons.bolt_rounded,
+      _thousands(xp),
+      l10n.totalXp,
+      AppColors.primaryYellow,
+    ),
     _Stat(
       Icons.emoji_events_rounded,
-      '6',
+      '$badges',
       l10n.badges,
       AppColors.primaryPurple,
     ),
   ];
 
-  List<_SettingItem> settings(AppLocalizations l10n, BuildContext context) => [
+  List<_SettingItem> _settings(AppLocalizations l10n, BuildContext context) => [
     _SettingItem(
       Icons.notifications_rounded,
       l10n.notifications,
@@ -83,42 +99,119 @@ class _ProfilePageState extends State<ProfilePage> {
     ),
   ];
 
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(meProvider);
+    ref.invalidate(homeDashboardProvider);
+    ref.invalidate(badgesProvider);
+    await Future.wait([
+      ref.read(meProvider.future),
+      ref.read(homeDashboardProvider.future),
+      ref.read(badgesProvider.future),
+    ]).catchError((_) => <Object>[]);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final me = ref.watch(meProvider);
+    final dashboard = ref.watch(homeDashboardProvider);
+    final badges = ref.watch(badgesProvider);
+
+    final user = me.valueOrNull;
+    final progress = dashboard.valueOrNull?.progress;
+    final xp = progress?.xp ?? user?.xp ?? 0;
+    final level = progress?.level ?? user?.level ?? 1;
+    final streak = progress?.streak ?? user?.streakCount ?? 0;
+    final lessons = progress?.lessonsCompleted ?? 0;
+    final rank = progress?.rank;
+    final badgeCount =
+        badges.valueOrNull?.where((badge) => badge.unlocked).length ?? 0;
+    final hasError = me.hasError || dashboard.hasError;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          _buildHeader(),
-          SliverPadding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildStatsGrid()),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildXPSection()),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildSettingsSection()),
-          ),
-          const SliverPadding(
-            padding: EdgeInsets.only(bottom: AppSpacing.huge),
-          ),
-        ],
+      body: RefreshIndicator(
+        onRefresh: () => _refresh(ref),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _buildHeader(l10n, user, level, rank),
+            if (hasError)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _SyncWarning(onRetry: () => _refresh(ref)),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              sliver: SliverToBoxAdapter(
+                child: _buildStatsGrid(
+                  l10n,
+                  lessons: lessons,
+                  streak: streak,
+                  xp: xp,
+                  badges: badgeCount,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              sliver: SliverToBoxAdapter(child: _buildXPSection(l10n, xp)),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              sliver: SliverToBoxAdapter(
+                child: _buildSettingsSection(l10n, context),
+              ),
+            ),
+            const SliverPadding(
+              padding: EdgeInsets.only(bottom: AppSpacing.huge),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(
+    AppLocalizations l10n,
+    UserProfile? user,
+    int level,
+    int? rank,
+  ) {
     return SliverPersistentHeader(
       pinned: true,
-      delegate: _ProfileHeaderDelegate(),
+      delegate: _ProfileHeaderDelegate(
+        l10n: l10n,
+        name: user?.displayName ?? l10n.profile,
+        initials: user?.initials ?? '?',
+        avatarUrl: user?.avatarUrl,
+        level: level,
+        rank: rank,
+      ),
     );
   }
 
-  Widget _buildStatsGrid() {
-    final items = stats(AppLocalizations.of(context));
+  Widget _buildStatsGrid(
+    AppLocalizations l10n, {
+    required int lessons,
+    required int streak,
+    required int xp,
+    required int badges,
+  }) {
+    final items = _stats(
+      l10n,
+      lessons: lessons,
+      streak: streak,
+      xp: xp,
+      badges: badges,
+    );
     return ResponsiveGrid.builder(
       padding: EdgeInsets.zero,
       itemCount: items.length,
@@ -147,21 +240,28 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Center(child: Icon(s.icon, color: s.color, size: 22)),
               ),
               const SizedBox(width: AppSpacing.md),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.value,
-                    style: AppTextStyles.titleLarge.copyWith(fontSize: 20),
-                  ),
-                  Text(
-                    s.label,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.value,
+                      style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                    Text(
+                      s.label,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -170,8 +270,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildXPSection() {
-    final l10n = AppLocalizations.of(context);
+  Widget _buildXPSection(AppLocalizations l10n, int xp) {
+    final level = ProgressMath.levelFromXp(xp);
+    final into = ProgressMath.xpIntoLevel(xp);
+    final needed = ProgressMath.xpNeededForNextLevel(xp);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -179,11 +281,11 @@ class _ProfilePageState extends State<ProfilePage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              l10n.format(StringKeys.levelXp, [7, l10n.seniorDeveloper]),
+              '${l10n.level} $level',
               style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
             ),
             Text(
-              l10n.format(StringKeys.xpOf, ['8,900', '12,000']),
+              l10n.format(StringKeys.xpOf, ['$into', '$needed']),
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -194,7 +296,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ClipRRect(
           borderRadius: AppRadius.circular(AppRadius.md),
           child: LinearProgressIndicator(
-            value: 8900 / 12000,
+            value: ProgressMath.levelProgress(xp),
             minHeight: 10,
             backgroundColor: AppColors.cardBorder,
             valueColor: const AlwaysStoppedAnimation(AppColors.primaryBlue),
@@ -202,15 +304,17 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          l10n.format(StringKeys.nextLevelXp, [l10n.architect, '3,100']),
+          l10n.format(StringKeys.nextLevelXp, [
+            '${level + 1}',
+            '${needed - into}',
+          ]),
           style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
         ),
       ],
     );
   }
 
-  Widget _buildSettingsSection() {
-    final l10n = AppLocalizations.of(context);
+  Widget _buildSettingsSection(AppLocalizations l10n, BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -219,10 +323,44 @@ class _ProfilePageState extends State<ProfilePage> {
           style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
         ),
         const SizedBox(height: AppSpacing.md),
-        ...settings(l10n, context).map((s) => _SettingRow(setting: s)),
+        ..._settings(l10n, context).map((s) => _SettingRow(setting: s)),
         const SizedBox(height: AppSpacing.lg),
         const _SignOutButton(),
       ],
+    );
+  }
+}
+
+class _SyncWarning extends StatelessWidget {
+  const _SyncWarning({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_rounded, color: AppColors.textMuted),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.errorMessage,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+        ],
+      ),
     );
   }
 }
@@ -288,56 +426,74 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      decoration: BoxDecoration(
+      child: Material(
         color: AppColors.surface,
-        borderRadius: AppRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: AppColors.cardBorder),
         ),
-        leading: Icon(setting.icon, color: AppColors.textSecondary, size: 22),
-        title: Text(
-          setting.title,
-          style: AppTextStyles.bodyLarge.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
           ),
-        ),
-        subtitle: Text(
-          setting.subtitle,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.textMuted,
-            fontSize: 12,
+          leading: Icon(setting.icon, color: AppColors.textSecondary, size: 22),
+          title: Text(
+            setting.title,
+            style: AppTextStyles.bodyLarge.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
           ),
+          subtitle: Text(
+            setting.subtitle,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textMuted,
+              fontSize: 12,
+            ),
+          ),
+          trailing: setting.enabled
+              ? Switch(
+                  value: true,
+                  onChanged: (_) {},
+                  activeThumbColor: AppColors.primaryBlue,
+                )
+              : const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textMuted,
+                  size: 20,
+                ),
+          onTap: setting.onTap,
         ),
-        trailing: setting.enabled
-            ? Switch(
-                value: true,
-                onChanged: (_) {},
-                activeThumbColor: AppColors.primaryBlue,
-              )
-            : const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textMuted,
-                size: 20,
-              ),
-        onTap: setting.onTap,
       ),
     );
   }
 }
 
 class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _ProfileHeaderDelegate({
+    required this.l10n,
+    required this.name,
+    required this.initials,
+    required this.avatarUrl,
+    required this.level,
+    required this.rank,
+  });
+
+  final AppLocalizations l10n;
+  final String name;
+  final String initials;
+  final String? avatarUrl;
+  final int level;
+  final int? rank;
+
   @override
   Widget build(
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -364,58 +520,78 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
                 AppShadows.glow(AppColors.primaryBlue, blurRadius: 40),
               ],
             ),
-            child: const Center(
-              child: Text(
-                'YU',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 32,
-                ),
-              ),
+            clipBehavior: Clip.antiAlias,
+            child: Center(
+              child: avatarUrl == null || avatarUrl!.isEmpty
+                  ? Text(
+                      initials,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 32,
+                      ),
+                    )
+                  : Image.network(
+                      avatarUrl!,
+                      fit: BoxFit.cover,
+                      width: 88,
+                      height: 88,
+                      errorBuilder: (_, _, _) => Text(
+                        initials,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 32,
+                        ),
+                      ),
+                    ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Alex Rivera',
-            style: TextStyle(
+          Text(
+            name,
+            style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
               fontSize: 24,
             ),
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            l10n.format(StringKeys.levelXp, [7, l10n.seniorDeveloper]),
+            '${l10n.level} $level',
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                  borderRadius: AppRadius.circular(AppRadius.xxl),
-                  border: Border.all(color: AppColors.primaryBlue, width: 1),
-                ),
-                child: Text(
-                  l10n.format(StringKeys.rankNumber, [42]),
-                  style: const TextStyle(
-                    color: AppColors.primaryBlue,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
+          if (rank != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.15),
+                    borderRadius: AppRadius.circular(AppRadius.xxl),
+                    border: Border.all(color: AppColors.primaryBlue, width: 1),
+                  ),
+                  child: Text(
+                    l10n.format(StringKeys.rankNumber, [rank]),
+                    style: const TextStyle(
+                      color: AppColors.primaryBlue,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -426,5 +602,11 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   double get minExtent => 200;
   @override
-  bool shouldRebuild(covariant _ProfileHeaderDelegate old) => false;
+  bool shouldRebuild(covariant _ProfileHeaderDelegate old) =>
+      old.name != name ||
+      old.initials != initials ||
+      old.avatarUrl != avatarUrl ||
+      old.level != level ||
+      old.rank != rank ||
+      old.l10n != l10n;
 }

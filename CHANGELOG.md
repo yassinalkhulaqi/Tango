@@ -10,23 +10,38 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 - `GET /lessons/:id` backend endpoint for single-lesson fetches.
 - `SkeletonBlock` loading placeholders in the canonical async-state views.
 - Flutter API-contract and shell-navigation tests.
+- Bundled Inter/Fira Code font assets (offline typography, no runtime fetch).
+- `CourseCatalogNotifier` owning the Courses query/page/loading state.
+- Live profile data (`/users/me`) with initials/avatar, progress stats, rank and
+  XP-level math; Home streak/stats and course categories now come from the API.
+- Widget tests for the Profile screen (data, Arabic RTL, 360dp overflow) and the
+  course catalogue notifier.
 
 ### Changed
 - Client repositories now call the real backend routes (achievements prefix,
   `/progress/overall`, `/streaks/stats`, `/progress/daily-quests`,
   `/social/friend-requests`, PATCH notification read, lesson completion via
   `/progress/lessons/:id/complete`) and stop falling back to demo data.
+- Lesson player no longer seeds hardcoded lesson content: it shows real
+  loading/error states and only renders API data.
 - Bottom navigation moved into a `ShellRoute`; the router is stable across
   auth changes (`refreshListenable`) and the splash awaits session restore.
 - The chosen locale now persists across restarts (`shared_preferences`).
 - Playground run is an honest preview message instead of a simulated result;
   lesson completion and profile settings rows perform real actions.
+- MFA, security center, trusted devices and change-password remain previews and
+  now carry a Preview badge wherever their data is shown.
 - Backend: JWT secrets are validated at startup, `CORS_ORIGINS` is required,
   Swagger is disabled in production, auth endpoints get a stricter throttle,
   unknown seed defaults are refused, XP awards are idempotent per
   `(user, reason, reference)`, and cursor lists sort with an `id` tie-breaker.
+- Backend: a quiz awards XP only on its first passing attempt, and role checks
+  read the stored user role instead of trusting a possibly stale JWT claim.
 
 ### Fixed
+- `ListTile` ink splashes were hidden inside a decorated container on Profile;
+  the row now uses a `Material` surface.
+- The Profile statistics cards overflowed by 1.2px at 360dp width.
 - Restored a compilable client baseline: repaired broken relative imports in the connected
   pages, missing Riverpod/router/Material imports, the lesson controller/provider mismatch,
   and the shared UI component library.

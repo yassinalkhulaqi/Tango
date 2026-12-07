@@ -78,6 +78,12 @@ export class QuizService {
 
     const result = scoreQuiz(quiz.questions, answers);
     const passed = result.totalQuestions > 0 && result.score >= quiz.passingScore;
+    const previousPass = passed
+      ? await this.prisma.quizAttempt.findFirst({
+          where: { userId, quizId, passed: true },
+          select: { id: true },
+        })
+      : null;
     const attempt = await this.prisma.quizAttempt.create({
       data: {
         userId,
@@ -93,7 +99,7 @@ export class QuizService {
     });
 
     let xpAwarded = 0;
-    if (passed) {
+    if (passed && !previousPass) {
       xpAwarded = quiz.xpReward;
       await this.xp.award(userId, xpAwarded, XPReason.QUIZ_PASS, quiz.id, `Quiz passed: ${quiz.title}`);
       await this.progress.advanceQuest(userId, QuestKind.QUIZZES, 1);

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../courses/data/course_catalog_repository.dart';
+import '../../../progress/data/progress_repository.dart';
 import '../widgets/user_header.dart';
 import '../widgets/live_progress_header.dart';
 import '../widgets/xp_progress_card.dart';
@@ -13,23 +16,39 @@ import '../widgets/challenge_card.dart';
 import '../widgets/lesson_path_widget.dart';
 import '../widgets/daily_quests_card.dart';
 
-class HomePage extends StatelessWidget {
+const List<IconData> _categoryIcons = <IconData>[
+  Icons.code_rounded,
+  Icons.phone_android_rounded,
+  Icons.language_rounded,
+  Icons.security_rounded,
+  Icons.psychology_rounded,
+];
+
+const List<Color> _categoryColors = <Color>[
+  AppColors.primaryBlue,
+  AppColors.primaryYellow,
+  AppColors.primaryPurple,
+  AppColors.primaryGreen,
+  AppColors.primaryCyan,
+];
+
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
         children: [
           const LiveProgressHeader(),
-          Expanded(child: _buildHome(context)),
+          Expanded(child: _buildHome(context, ref)),
         ],
       ),
     );
   }
 
-  Widget _buildHome(BuildContext context) {
+  Widget _buildHome(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -41,7 +60,7 @@ class HomePage extends StatelessWidget {
             children: [
               const SizedBox(height: 8),
               // Top streak bar (Duolingo-style)
-              _buildStreakBar(context),
+              _buildStreakBar(context, ref),
               const SizedBox(height: 16),
               const UserHeader(),
               const SizedBox(height: 16),
@@ -105,7 +124,7 @@ class HomePage extends StatelessWidget {
               // Section: Stats
               Text(l10n.yourStats, style: AppTextStyles.titleMedium),
               const SizedBox(height: 12),
-              _buildStatsRow(context),
+              _buildStatsRow(context, ref),
               const SizedBox(height: 24),
               // Section: Categories
               Row(
@@ -123,7 +142,7 @@ class HomePage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _buildCategoryRow(),
+              _buildCategoryRow(context, ref),
               const SizedBox(height: 32),
             ],
           ),
@@ -132,8 +151,11 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildStreakBar(BuildContext context) {
+  Widget _buildStreakBar(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final dashboard = ref.watch(homeDashboardProvider).valueOrNull;
+    final streak = dashboard?.streak.current ?? dashboard?.progress.streak ?? 0;
+    final rank = dashboard?.progress.rank;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
@@ -166,49 +188,51 @@ class HomePage extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            l10n.format(StringKeys.dayStreakCount, const [12]),
+            l10n.format(StringKeys.dayStreakCount, [streak]),
             style: AppTextStyles.streakCount,
           ),
           const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.primaryPurple.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.emoji_events_rounded,
-                  color: AppColors.primaryPurple,
-                  size: 14,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.goldLeague,
-                  style: AppTextStyles.labelSmall.copyWith(
+          if (rank != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.primaryPurple.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.emoji_events_rounded,
                     color: AppColors.primaryPurple,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    size: 14,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    l10n.format(StringKeys.rankNumber, [rank]),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.primaryPurple,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatsRow(BuildContext context) {
+  Widget _buildStatsRow(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final progress = ref.watch(homeDashboardProvider).valueOrNull?.progress;
     return Row(
       children: [
         Expanded(
           child: StatsCard(
             icon: Icons.check_circle_rounded,
-            value: '48',
+            value: '${progress?.lessonsCompleted ?? 0}',
             label: l10n.lessons,
             color: AppColors.primaryGreen,
           ),
@@ -217,7 +241,7 @@ class HomePage extends StatelessWidget {
         Expanded(
           child: StatsCard(
             icon: Icons.local_fire_department_rounded,
-            value: '12',
+            value: '${progress?.streak ?? 0}',
             label: l10n.dayStreak,
             color: AppColors.primaryOrange,
           ),
@@ -226,7 +250,7 @@ class HomePage extends StatelessWidget {
         Expanded(
           child: StatsCard(
             icon: Icons.bolt_rounded,
-            value: '2,450',
+            value: _thousands(progress?.xp ?? 0),
             label: l10n.totalXp,
             color: AppColors.primaryYellow,
           ),
@@ -234,9 +258,9 @@ class HomePage extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: StatsCard(
-            icon: Icons.emoji_events_rounded,
-            value: '8',
-            label: l10n.badges,
+            icon: Icons.quiz_rounded,
+            value: '${progress?.quizzesPassed ?? 0}',
+            label: l10n.quizzes,
             color: AppColors.primaryPurple,
           ),
         ),
@@ -244,49 +268,36 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryRow() {
-    final categories = [
-      CategoryCard(
-        name: 'Flutter',
-        icon: Icons.phone_android_rounded,
-        color: AppColors.primaryBlue,
-        lessonCount: 24,
-      ),
-      CategoryCard(
-        name: 'Python',
-        icon: Icons.code_rounded,
-        color: AppColors.primaryYellow,
-        lessonCount: 18,
-      ),
-      CategoryCard(
-        name: 'Security',
-        icon: Icons.security_rounded,
-        color: AppColors.primaryGreen,
-        lessonCount: 12,
-      ),
-      CategoryCard(
-        name: 'Web Dev',
-        icon: Icons.language_rounded,
-        color: AppColors.primaryPurple,
-        lessonCount: 30,
-      ),
-      CategoryCard(
-        name: 'AI / ML',
-        icon: Icons.psychology_rounded,
-        color: AppColors.primaryCyan,
-        lessonCount: 9,
-        isLocked: true,
-      ),
+  Widget _buildCategoryRow(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final categories =
+        ref.watch(courseCategoriesProvider).valueOrNull ??
+        const <CourseCategory>[];
+    if (categories.isEmpty) return const SizedBox.shrink();
+
+    final cards = <Widget>[
+      for (var i = 0; i < categories.length && i < 5; i++)
+        CategoryCard(
+          name: categories[i].name,
+          icon: _categoryIcons[i % _categoryIcons.length],
+          color: _categoryColors[i % _categoryColors.length],
+          subtitle: '${categories[i].courseCount} ${l10n.courses}',
+        ),
     ];
 
     return SizedBox(
       height: 130,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: categories.length,
+        itemCount: cards.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (_, index) => categories[index],
+        itemBuilder: (_, index) => cards[index],
       ),
     );
   }
+
+  String _thousands(int value) => value.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (match) => '${match[1]},',
+  );
 }

@@ -46,3 +46,38 @@ Future<Course?> fetchCourseById(ApiClient api, String id) async {
     return null;
   }
 }
+
+class CourseCategory {
+  const CourseCategory({
+    required this.id,
+    required this.name,
+    this.courseCount = 0,
+  });
+
+  final String id;
+  final String name;
+  final int courseCount;
+}
+
+final courseCategoriesProvider = FutureProvider<List<CourseCategory>>((
+  ref,
+) async {
+  final api = ref.watch(apiClientProvider);
+  final body = await api.get(
+    '/courses/categories',
+    queryParameters: {'limit': 20},
+  );
+  final raw = body['data'];
+  if (raw is! List) return const <CourseCategory>[];
+  return raw.whereType<Map>().map((row) {
+    final map = Map<String, dynamic>.from(row);
+    final count = map['count'];
+    return CourseCategory(
+      id: '${map['id'] ?? map['slug'] ?? ''}',
+      name: '${map['name'] ?? map['title'] ?? map['slug'] ?? ''}',
+      courseCount: count is Map
+          ? (count['courses'] as num?)?.toInt() ?? 0
+          : (map['courseCount'] as num?)?.toInt() ?? 0,
+    );
+  }).toList();
+});
