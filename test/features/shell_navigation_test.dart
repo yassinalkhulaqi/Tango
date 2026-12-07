@@ -28,4 +28,24 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Courses'), findsOneWidget);
   });
+
+  testWidgets('shell mirrors destinations in Arabic RTL', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.delegates,
+        supportedLocales: AppLocale.supportedLocales,
+        home: const AppShell(selectedIndex: 0, child: SizedBox.shrink()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Directionality.of(tester.element(find.byType(AppShell))),
+      TextDirection.rtl,
+    );
+    final home = tester.getCenter(find.text('الرئيسية'));
+    final profile = tester.getCenter(find.text('الملف الشخصي'));
+    expect(home.dx, greaterThan(profile.dx));
+  });
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/data/paged_repository.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -10,9 +9,8 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/ui/app_states.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/ui/responsive.dart';
-import '../../data/course_catalog_repository.dart';
 import '../../data/course_filters.dart';
-import '../../domain/course_model.dart';
+import '../state/course_catalog_notifier.dart';
 import '../widgets/course_card.dart';
 
 class CoursesListPage extends ConsumerStatefulWidget {
@@ -24,16 +22,12 @@ class CoursesListPage extends ConsumerStatefulWidget {
 
 class _CoursesListPageState extends ConsumerState<CoursesListPage> {
   final TextEditingController _search = TextEditingController();
-  CourseQuery _query = const CourseQuery();
-  List<Course> _courses = const <Course>[];
-  bool _isLoading = true;
-  String? _error;
 
   @override
   void initState() {
     super.initState();
     _search.addListener(_onSearchChanged);
-    _loadCourses();
+    ref.read(courseCatalogProvider.notifier).load();
   }
 
   @override
@@ -44,48 +38,28 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
   }
 
   void _onSearchChanged() {
-    setState(() => _query = _query.copyWith(search: _search.text));
-  }
-
-  Future<void> _loadCourses({bool refresh = false}) async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    final controller = ref.read(coursesPagedControllerProvider.notifier);
-    if (refresh) {
-      await controller.refresh();
-    } else {
-      await controller.loadFirst();
-    }
-    final result = ref.read(coursesPagedControllerProvider);
-    if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      _courses = result.items;
-      _error = result.status == PagedStatus.failure ? result.message : null;
-    });
+    ref.read(courseCatalogProvider.notifier).setSearch(_search.text);
   }
 
   @override
   Widget build(BuildContext context) {
-    final visible = filterCourses(_courses, _query);
+    final catalog = ref.watch(courseCatalogProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
-            _buildCategoryChips(),
-            _buildProgressChips(),
-            Expanded(child: _buildCoursesGrid(visible)),
+            _buildHeader(catalog),
+            _buildCategoryChips(catalog),
+            _buildProgressChips(catalog),
+            Expanded(child: _buildCoursesGrid(catalog)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(CourseCatalogState catalog) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -118,7 +92,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
                 Icons.search_rounded,
                 color: AppColors.primaryBlue,
               ),
-              suffixIcon: _search.text.isEmpty
+              suffixIcon: catalog.query.search.isEmpty
                   ? null
                   : IconButton(
                       onPressed: () => _search.clear(),
@@ -143,8 +117,8 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
     );
   }
 
-  Widget _buildCategoryChips() {
-    final categories = availableCategories(_courses);
+  Widget _buildCategoryChips(CourseCatalogState catalog) {
+    final categories = availableCategories(catalog.courses);
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -156,16 +130,16 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
           final category = categories[index];
           return _chip(
             label: category,
-            active: _query.category == category,
+            active: catalog.query.category == category,
             onTap: () =>
-                setState(() => _query = _query.copyWith(category: category)),
+                ref.read(courseCatalogProvider.notifier).setCategory(category),
           );
         },
       ),
     );
   }
 
-  Widget _buildProgressChips() {
+  Widget _buildProgressChips(CourseCatalogState catalog) {
     const options = <CourseProgressFilter>[
       CourseProgressFilter.all,
       CourseProgressFilter.inProgress,
@@ -190,10 +164,10 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
           for (var i = 0; i < options.length; i++)
             _chip(
               label: labels[i],
-              active: _query.progress == options[i],
-              onTap: () => setState(
-                () => _query = _query.copyWith(progress: options[i]),
-              ),
+              active: catalog.query.progress == options[i],
+              onTap: () => ref
+                  .read(courseCatalogProvider.notifier)
+                  .setProgress(options[i]),
             ),
         ],
       ),
@@ -227,34 +201,36 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
     );
   }
 
-  Widget _buildCoursesGrid(List<Course> visible) {
-    if (_isLoading) {
+  Widget _buildCoursesGrid(CourseCatalogState catalog) {
+    if (catalog.isLoading) {
       return AppLoadingView(
         message: AppLocalizations.of(context).loadingCourses,
       );
     }
-    if (_error != null) {
+    if (catalog.error != null) {
       return AppErrorView(
-        message: _error!,
-        onRetry: () => _loadCourses(refresh: true),
+        message: catalog.error!,
+        onRetry: () =>
+            ref.read(courseCatalogProvider.notifier).load(refresh: true),
       );
     }
-    if (visible.isEmpty) {
+    if (catalog.visible.isEmpty) {
       return AppEmptyView(
         title: AppLocalizations.of(context).noCourses,
         message: AppLocalizations.of(context).noCoursesMessage,
       );
     }
     return RefreshIndicator(
-      onRefresh: () => _loadCourses(refresh: true),
+      onRefresh: () =>
+          ref.read(courseCatalogProvider.notifier).load(refresh: true),
       child: ResponsiveGrid.builder(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        itemCount: visible.length,
+        itemCount: catalog.visible.length,
         childAspectRatio: 0.78,
         crossAxisSpacing: AppSpacing.md,
         mainAxisSpacing: AppSpacing.md,
         itemBuilder: (context, index) {
-          final course = visible[index];
+          final course = catalog.visible[index];
           return CourseCard(
             course: course,
             onTap: () => context.push('/courses/${course.id}', extra: course),
