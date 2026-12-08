@@ -4,8 +4,14 @@ import '../a11y/motion_preferences.dart';
 import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
+/// Animated placeholder block used while content loads.
+///
+/// Sweeps a soft highlight across the block when motion is allowed and falls
+/// back to a static tint when the user prefers reduced motion. Decorative by
+/// design, so it is excluded from the accessibility tree.
 class SkeletonBlock extends StatefulWidget {
   const SkeletonBlock({
     super.key,
@@ -32,7 +38,7 @@ class _SkeletonBlockState extends State<SkeletonBlock>
     if (_controller == null && AppMotionPreferences.animate(context)) {
       _controller = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1500),
+        duration: const Duration(milliseconds: 1400),
       )..repeat();
     }
   }
@@ -45,25 +51,41 @@ class _SkeletonBlockState extends State<SkeletonBlock>
 
   @override
   Widget build(BuildContext context) {
-    final base = Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: AppRadius.circular(widget.radius),
-      ),
-    );
     final controller = _controller;
-    if (controller == null) return base;
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, child) =>
-          Opacity(opacity: 0.45 + 0.3 * controller.value, child: child),
-      child: base,
+    final base = AppColors.surfaceLight;
+    final highlight = AppColors.alpha(AppColors.textPrimary, 0.07);
+
+    Widget block(double phase) {
+      return Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: controller == null ? base : null,
+          gradient: controller == null
+              ? null
+              : LinearGradient(
+                  colors: [base, highlight, base],
+                  stops: const [0.1, 0.5, 0.9],
+                  begin: Alignment(-1.6 + phase * 3.2, 0),
+                  end: Alignment(-0.6 + phase * 3.2, 0),
+                ),
+          borderRadius: AppRadius.circular(widget.radius),
+        ),
+      );
+    }
+
+    return ExcludeSemantics(
+      child: controller == null
+          ? block(0)
+          : AnimatedBuilder(
+              animation: controller,
+              builder: (context, _) => block(controller.value),
+            ),
     );
   }
 }
 
+/// Canonical loading state: a spinner, an optional message and skeleton lines.
 class AppLoadingView extends StatelessWidget {
   const AppLoadingView({super.key, this.message});
 
@@ -78,21 +100,21 @@ class AppLoadingView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(color: AppColors.primaryBlue),
-            const SizedBox(height: 16),
+            AppSpacing.verticalLg,
             const SizedBox(
               width: 220,
               child: Column(
                 children: [
                   SkeletonBlock(width: 220, height: 18),
-                  SizedBox(height: 12),
+                  AppSpacing.verticalMd,
                   SkeletonBlock(width: 180, height: 12),
-                  SizedBox(height: 12),
+                  AppSpacing.verticalMd,
                   SkeletonBlock(width: 200, height: 12),
                 ],
               ),
             ),
             if (message != null) ...[
-              const SizedBox(height: 16),
+              AppSpacing.verticalLg,
               Text(message!, style: AppTextStyles.bodyMedium),
             ],
           ],
@@ -102,6 +124,7 @@ class AppLoadingView extends StatelessWidget {
   }
 }
 
+/// Canonical empty state with an optional call to action.
 class AppEmptyView extends StatelessWidget {
   const AppEmptyView({
     super.key,
@@ -109,33 +132,31 @@ class AppEmptyView extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.icon = Icons.inbox_outlined,
   });
 
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: AppSpacing.all(AppSpacing.xxxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.inbox_outlined,
-              size: 48,
-              color: AppColors.textMuted,
-            ),
-            const SizedBox(height: 16),
+            Icon(icon, size: 48, color: AppColors.textMuted),
+            AppSpacing.verticalLg,
             Text(
               title,
               style: AppTextStyles.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            AppSpacing.verticalSm,
             Text(
               message,
               style: AppTextStyles.bodyMedium.copyWith(
@@ -144,7 +165,7 @@ class AppEmptyView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
+              AppSpacing.verticalXl,
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
@@ -154,6 +175,7 @@ class AppEmptyView extends StatelessWidget {
   }
 }
 
+/// Canonical error state with an optional retry action.
 class AppErrorView extends StatelessWidget {
   const AppErrorView({super.key, required this.message, this.onRetry});
 
@@ -164,16 +186,16 @@ class AppErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: AppSpacing.all(AppSpacing.xxxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
               Icons.wifi_off_rounded,
               size: 48,
-              color: Color(0xFFF87171),
+              color: AppColors.danger,
             ),
-            const SizedBox(height: 16),
+            AppSpacing.verticalLg,
             Text(
               message,
               style: AppTextStyles.bodyMedium.copyWith(
@@ -182,7 +204,7 @@ class AppErrorView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 20),
+              AppSpacing.verticalXl,
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),

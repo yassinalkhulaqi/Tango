@@ -1,21 +1,103 @@
 import 'package:flutter/material.dart';
 
+/// Tango's single source of color truth.
+///
+/// Two layers live here:
+///  * the raw palette (backgrounds, accents, semantics), and
+///  * a semantic layer ([success], [warning], [danger], [onSurface] ...) that
+///    feature code should prefer, so a palette change touches one file.
 abstract final class AppColors {
-  // Ultra Premium Dark Backgrounds
-  static const Color background = Color(0xFF070A0F); // Deep space dark
-  static const Color surface = Color(0xFF0F141C); // High-end card/surface
-  static const Color surfaceLight = Color(0xFF19202B); // Accent surface
-  static const Color glassBackground = Color(
-    0x0F19212C,
-  ); // Glassmorphism backdrop
+  // ---------------------------------------------------------------------------
+  // Backgrounds & surfaces
+  // ---------------------------------------------------------------------------
 
-  // Python-inspired accents & Premium neon colors
-  static const Color primaryBlue = Color(0xFF38BDF8); // Electric sky blue
+  /// Deep space background used behind every route.
+  static const Color background = Color(0xFF070A0F);
+
+  /// Default card / sheet surface.
+  static const Color surface = Color(0xFF0F141C);
+
+  /// Raised surface for nested content (chips, inputs, tiles).
+  static const Color surfaceLight = Color(0xFF19202B);
+
+  /// Glassmorphism backdrop for blurred overlays.
+  static const Color glassBackground = Color(0x0F19212C);
+
+  /// Hairline outline used on cards, inputs and dividers.
+  static const Color outline = Color(0xFF1E293B);
+
+  /// Backdrop behind modals and dialogs.
+  static const Color scrim = Color(0x99000000);
+
+  // ---------------------------------------------------------------------------
+  // Brand accents
+  // ---------------------------------------------------------------------------
+
+  /// Electric sky blue - primary brand accent.
+  static const Color primaryBlue = Color(0xFF38BDF8);
   static const Color primaryBlueDark = Color(0xFF0284C7);
-  static const Color primaryYellow = Color(0xFFFACC15); // Neon yellow
+
+  /// Neon yellow - reward / XP accent.
+  static const Color primaryYellow = Color(0xFFFACC15);
   static const Color primaryYellowDark = Color(0xFFCA8A04);
 
-  // Gradient definitions for premium look
+  // ---------------------------------------------------------------------------
+  // Semantic colors
+  // ---------------------------------------------------------------------------
+
+  /// Positive feedback: completed lessons, saved state, success toasts.
+  static const Color success = Color(0xFF4ADE80);
+
+  /// Caution: streaks at risk, soft warnings, pending sync.
+  static const Color warning = Color(0xFFFB923C);
+
+  /// Informational highlights: tips, hints, neutral badges.
+  static const Color info = Color(0xFF22D3EE);
+
+  /// Destructive: errors, failed requests, dangerous actions.
+  static const Color danger = Color(0xFFF87171);
+
+  // Legacy aliases kept for the existing feature widgets.
+  static const Color green = success;
+  static const Color purple = Color(0xFFA855F7);
+  static const Color orange = warning;
+  static const Color cyan = info;
+  static const Color pink = Color(0xFFF472B6);
+  static const Color red = danger;
+  static const Color primaryRed = red;
+
+  // Primary-prefixed aliases used across feature widgets.
+  static const Color primaryGreen = green;
+  static const Color primaryOrange = orange;
+  static const Color primaryPurple = purple;
+  static const Color primaryCyan = cyan;
+
+  // ---------------------------------------------------------------------------
+  // Text & content
+  // ---------------------------------------------------------------------------
+
+  static const Color textPrimary = Color(0xFFF8FAFC); // Clean crisp white
+  static const Color textSecondary = Color(0xFF94A3B8); // Muted slate
+  static const Color textMuted = Color(0xFF64748B); // Low priority slate
+
+  /// Text/icon color placed on brand gradients and solid accents.
+  static const Color onAccent = Colors.white;
+
+  /// Convenience aliases for the Material color roles.
+  static const Color onSurface = textPrimary;
+  static const Color onSurfaceMuted = textSecondary;
+
+  // ---------------------------------------------------------------------------
+  // Borders & dividers
+  // ---------------------------------------------------------------------------
+
+  static const Color divider = outline;
+  static const Color cardBorder = outline;
+
+  // ---------------------------------------------------------------------------
+  // Gradients
+  // ---------------------------------------------------------------------------
+
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFF38BDF8), Color(0xFF818CF8)], // Sky blue to indigo
     begin: Alignment.topLeft,
@@ -50,27 +132,7 @@ abstract final class AppColors {
     end: Alignment.bottomCenter,
   );
 
-  // Text colors
-  static const Color textPrimary = Color(0xFFF8FAFC); // Clean crisp white
-  static const Color textSecondary = Color(0xFF94A3B8); // Muted slate
-  static const Color textMuted = Color(0xFF64748B); // Low priority Slate
-
-  // Semantics
-  static const Color green = Color(0xFF4ADE80); // Neon green
-  static const Color purple = Color(0xFFA855F7); // Purple
-  static const Color orange = Color(0xFFFB923C); // Orange
-  static const Color cyan = Color(0xFF22D3EE); // Cyan
-  static const Color pink = Color(0xFFF472B6); // Pink
-  static const Color red = Color(0xFFF87171); // Error / destructive accents
-  static const Color primaryRed = red;
-
-  // Primary-prefixed aliases used across feature widgets
-  static const Color primaryGreen = green;
-  static const Color primaryOrange = orange;
-  static const Color primaryPurple = purple;
-  static const Color primaryCyan = cyan;
-
-  // Convenience gradients
+  // Convenience gradients.
   static const LinearGradient blueGradient = LinearGradient(
     colors: [Color(0xFF38BDF8), Color(0xFF818CF8)],
     begin: Alignment.topLeft,
@@ -83,7 +145,14 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
   );
 
-  // Borders
-  static const Color divider = Color(0xFF1E293B);
-  static const Color cardBorder = Color(0xFF1E293B);
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  /// Tints a color, preferring the modern wide-gamut API when available.
+  static Color alpha(Color color, double opacity) =>
+      color.withValues(alpha: opacity.clamp(0.0, 1.0));
+
+  /// A translucent version of the card border, used for disabled fills.
+  static Color get disabledFill => cardBorder.withValues(alpha: 0.4);
 }
