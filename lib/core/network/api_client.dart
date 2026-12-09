@@ -282,9 +282,13 @@ class ApiClient {
         statusCode: error.response?.statusCode,
       );
     }
+    final isTimeout =
+        error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout;
     return ApiException(
-      code: 'network_error',
-      message: error.type == DioExceptionType.connectionTimeout
+      code: isTimeout ? 'network_timeout' : 'network_unreachable',
+      message: isTimeout
           ? 'Connection timed out. Check your internet connection.'
           : 'Cannot reach the server. Your progress is saved on this device.',
       statusCode: error.response?.statusCode,

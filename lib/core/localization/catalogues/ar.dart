@@ -21,6 +21,15 @@ const Map<String, String> arabicStrings = {
   StringKeys.unavailable: 'غير متاح',
   StringKeys.errorTitle: 'حدث خطأ ما',
   StringKeys.errorMessage: 'لم نتمكن من إكمال الطلب. يرجى المحاولة مرة أخرى.',
+  StringKeys.badResponse:
+      'استجابة غير صالحة من الخادم. يرجى المحاولة مرة أخرى.',
+  StringKeys.networkTimeout: 'انتهت مهلة الاتصال. تحقق من اتصالك بالإنترنت.',
+  StringKeys.networkUnreachable:
+      'تعذّر الوصول إلى الخادم. تقدمك محفوظ على هذا الجهاز.',
+  StringKeys.sessionExpired: 'انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.',
+  StringKeys.invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+  StringKeys.emailInUse: 'يوجد حساب بهذا البريد الإلكتروني بالفعل.',
+  StringKeys.validationError: 'يرجى مراجعة الحقول المُبرزة والمحاولة مرة أخرى.',
   StringKeys.emptyTitle: 'لا يوجد شيء هنا بعد',
   StringKeys.emptyMessage: 'رحلتك في التعلّم تبدأ من هنا.',
   StringKeys.language: 'اللغة',
