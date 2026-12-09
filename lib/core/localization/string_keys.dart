@@ -31,6 +31,10 @@ abstract final class StringKeys {
   static const String invalidCredentials = 'invalidCredentials';
   static const String emailInUse = 'emailInUse';
   static const String validationError = 'validationError';
+  static const String fieldRequired = 'fieldRequired';
+  static const String invalidEmail = 'invalidEmail';
+  static const String passwordTooShort = 'passwordTooShort';
+  static const String displayNameTooShort = 'displayNameTooShort';
   static const String emptyTitle = 'emptyTitle';
   static const String emptyMessage = 'emptyMessage';
   static const String language = 'language';
@@ -286,6 +290,10 @@ abstract final class StringKeys {
     invalidCredentials,
     emailInUse,
     validationError,
+    fieldRequired,
+    invalidEmail,
+    passwordTooShort,
+    displayNameTooShort,
     emptyTitle,
     emptyMessage,
     language,
