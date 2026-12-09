@@ -5,6 +5,9 @@ import { RedisService } from '../../redis/redis.service';
 import { LeaderboardQueryDto } from './dto/leaderboard.dto';
 import {
   LeaderboardPeriod,
+  LEADERBOARD_SEED_LOCK_TTL_SECONDS,
+  LEADERBOARD_SEED_POLL_ATTEMPTS,
+  LEADERBOARD_SEED_POLL_DELAY_MS,
   LEADERBOARD_TTL_SECONDS,
   leaderboardKey,
   periodWindowStart,
@@ -177,29 +180,61 @@ export class LeaderboardService {
     ).catch(() => undefined);
   }
 
-  /** Seeds a missing/expired cache and returns the number of ranked players. */
+  /** Seeds a missing/expired cache and returns the number of ranked players.
+   *
+   * A short-lived Redis lock elects one seeder per board: concurrent cold
+   * reads wait briefly for the winner's board instead of each running the
+   * aggregation and racing to write the same sorted set. */
   private async seedIfMissing(
     key: string,
     period: LeaderboardPeriod,
     scope: string[] | null,
   ): Promise<number | null> {
-    const exists = await this.redis.exists(key).catch(() => false);
-    if (exists) {
-      const stored = await this.redis.get(`count:${key}`).catch(() => null);
-      const total = stored === null ? null : Number(stored);
-      return total !== null && Number.isFinite(total) ? total : null;
+    const cached = await this.cachedTotal(key);
+    if (cached !== null) return cached;
+
+    const lockToken = await this.redis
+      .acquireLock(`lock:${key}`, LEADERBOARD_SEED_LOCK_TTL_SECONDS)
+      .catch(() => null);
+
+    if (lockToken === false) {
+      // Another request is seeding: poll briefly, then fall through and
+      // seed ourselves if the lock holder failed to produce a board.
+      for (let attempt = 0; attempt < LEADERBOARD_SEED_POLL_ATTEMPTS; attempt++) {
+        const total = await this.cachedTotal(key);
+        if (total !== null) return total;
+        await new Promise((resolve) =>
+          setTimeout(resolve, LEADERBOARD_SEED_POLL_DELAY_MS),
+        );
+      }
     }
 
-    const scores = await this.scoresFor(period, scope);
-    const members = [...scores.entries()].map(
-      ([id, xp]) => [xp, id] as [number, string],
-    );
-    await this.redis.zadd(key, members).catch(() => undefined);
-    await this.redis.expire(key, LEADERBOARD_TTL_SECONDS).catch(() => undefined);
-    await this.redis
-      .set(`count:${key}`, String(members.length), LEADERBOARD_TTL_SECONDS)
-      .catch(() => undefined);
-    return members.length;
+    try {
+      const scores = await this.scoresFor(period, scope);
+      const members = [...scores.entries()].map(
+        ([id, xp]) => [xp, id] as [number, string],
+      );
+      // Rebuild authoritatively: clear any partial/stale board first.
+      await this.redis.del(key).catch(() => undefined);
+      await this.redis.zadd(key, members).catch(() => undefined);
+      await this.redis.expire(key, LEADERBOARD_TTL_SECONDS).catch(() => undefined);
+      await this.redis
+        .set(`count:${key}`, String(members.length), LEADERBOARD_TTL_SECONDS)
+        .catch(() => undefined);
+      return members.length;
+    } finally {
+      if (typeof lockToken === 'string') {
+        await this.redis.releaseLock(`lock:${key}`, lockToken).catch(() => undefined);
+      }
+    }
+  }
+
+  private async cachedTotal(key: string): Promise<number | null> {
+    const exists = await this.redis.exists(key).catch(() => false);
+    if (!exists) return null;
+    const stored = await this.redis.get(`count:${key}`).catch(() => null);
+    const total = stored === null ? null : Number(stored);
+    return total !== null && Number.isFinite(total) ? total : null;
   }
 
   /** Authoritative scores. Weekly/monthly use XP earned inside the UTC window,
