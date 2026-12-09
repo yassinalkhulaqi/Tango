@@ -259,11 +259,18 @@ export class LeaderboardService {
     period: LeaderboardPeriod,
   ): Promise<string[] | null> {
     if (period !== 'friends') return null;
-    const friends = await this.prisma.friendship.findMany({
-      where: { userId },
-      select: { friendId: true },
+    // Friendship rows are directional at rest but mutual in the product:
+    // include edges stored in either direction so a reverse-only friendship
+    // still appears on both users' friend boards.
+    const relations = await this.prisma.friendship.findMany({
+      where: { OR: [{ userId }, { friendId: userId }] },
+      select: { userId: true, friendId: true },
     });
-    return [userId, ...friends.map((item) => item.friendId)];
+    const scope = new Set<string>([userId]);
+    for (const relation of relations) {
+      scope.add(relation.userId === userId ? relation.friendId : relation.userId);
+    }
+    return [...scope];
   }
 
   private offset(cursor?: string): number {
