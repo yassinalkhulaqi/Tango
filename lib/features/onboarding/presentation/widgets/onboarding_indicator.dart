@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 
 class OnboardingIndicator extends StatelessWidget {
   final int currentPage;
@@ -18,7 +19,7 @@ class OnboardingIndicator extends StatelessWidget {
       children: List.generate(totalPages, (index) {
         final isActive = index == currentPage;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.indicator,
           curve: Curves.easeInOut,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           width: isActive ? 32 : 8,

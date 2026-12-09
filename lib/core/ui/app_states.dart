@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../a11y/motion_preferences.dart';
 import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -38,7 +39,7 @@ class _SkeletonBlockState extends State<SkeletonBlock>
     if (_controller == null && AppMotionPreferences.animate(context)) {
       _controller = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1400),
+        duration: AppMotion.skeletonSweep,
       )..repeat();
     }
   }
