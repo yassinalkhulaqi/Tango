@@ -123,6 +123,9 @@ model User {
   lastActiveAt   DateTime?
   role           Role      @default(USER)
   settings       Json      @default("{}")
+  mfaEnabled     Boolean   @default(false)
+  mfaSecret      String?
+  mfaRecoveryCodes String[] @default([])
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

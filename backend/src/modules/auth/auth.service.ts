@@ -6,6 +6,13 @@ import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { ApiError } from '../../common/api-error';
 import { toPublicUser } from '../../common/mappers';
+import {
+  generateRecoveryCodes,
+  generateTotpSecret,
+  normalizeRecoveryCode,
+  otpauthUri,
+  verifyTotp,
+} from '../../common/totp';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtPayload } from '../../common/types';
 import {
@@ -21,6 +28,11 @@ export interface AuthResult {
   refreshToken: string;
   tokenType: 'Bearer';
   expiresIn: number;
+}
+
+export interface MfaChallenge {
+  mfaRequired: true;
+  challengeToken: string;
 }
 
 @Injectable()
@@ -72,7 +84,7 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
-  async login(dto: LoginDto): Promise<AuthResult> {
+  async login(dto: LoginDto): Promise<AuthResult | MfaChallenge> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
@@ -82,7 +94,168 @@ export class AuthService {
         'Invalid email or password',
       );
     }
+    if (user.mfaEnabled) return this.issueMfaChallenge(user);
     return this.issueTokens(user);
+  }
+
+  async mfaSetup(userId: string): Promise<{ secret: string; otpauthUri: string }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');
+    }
+    if (user.mfaEnabled) {
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        'MFA_ALREADY_ENABLED',
+        'Multi-factor authentication is already enabled',
+      );
+    }
+    const secret = generateTotpSecret();
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { mfaSecret: secret },
+    });
+    return {
+      secret,
+      otpauthUri: otpauthUri({ issuer: 'CodeBro', account: user.email, secret }),
+    };
+  }
+
+  async mfaEnable(
+    userId: string,
+    code: string,
+  ): Promise<{ enabled: boolean; recoveryCodes: string[] }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');
+    }
+    if (user.mfaEnabled) {
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        'MFA_ALREADY_ENABLED',
+        'Multi-factor authentication is already enabled',
+      );
+    }
+    if (!user.mfaSecret) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'MFA_NOT_STARTED',
+        'Start the MFA setup before confirming a code',
+      );
+    }
+    if (!verifyTotp(user.mfaSecret, code)) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'MFA_INVALID_CODE',
+        'The authenticator code is invalid or expired',
+      );
+    }
+
+    const recoveryCodes = generateRecoveryCodes();
+    const hashedCodes = await Promise.all(
+      recoveryCodes.map((plain) => bcrypt.hash(normalizeRecoveryCode(plain), this.rounds)),
+    );
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { mfaEnabled: true, mfaRecoveryCodes: hashedCodes },
+    });
+    return { enabled: true, recoveryCodes };
+  }
+
+  async mfaDisable(userId: string, password: string): Promise<{ enabled: boolean }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_CREDENTIALS',
+        'Invalid password',
+      );
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { mfaEnabled: false, mfaSecret: null, mfaRecoveryCodes: [] },
+    });
+    return { enabled: false };
+  }
+
+  async mfaVerify(challengeToken: string, code: string): Promise<AuthResult> {
+    const userId = await this.userIdFromChallenge(challengeToken);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.mfaEnabled || !user.mfaSecret) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'MFA_NOT_ENABLED',
+        'Multi-factor authentication is not active for this account',
+      );
+    }
+    if (!verifyTotp(user.mfaSecret, code)) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'MFA_INVALID_CODE',
+        'The authenticator code is invalid or expired',
+      );
+    }
+    return this.issueTokens(user);
+  }
+
+  async mfaRecovery(challengeToken: string, code: string): Promise<AuthResult> {
+    const userId = await this.userIdFromChallenge(challengeToken);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.mfaEnabled) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'MFA_NOT_ENABLED',
+        'Multi-factor authentication is not active for this account',
+      );
+    }
+
+    const normalized = normalizeRecoveryCode(code);
+    let matchIndex = -1;
+    for (let i = 0; i < user.mfaRecoveryCodes.length; i++) {
+      if (await bcrypt.compare(normalized, user.mfaRecoveryCodes[i])) {
+        matchIndex = i;
+        break;
+      }
+    }
+    if (matchIndex < 0) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'MFA_INVALID_CODE',
+        'That recovery code is not valid',
+      );
+    }
+
+    const remaining = [...user.mfaRecoveryCodes];
+    remaining.splice(matchIndex, 1);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { mfaRecoveryCodes: remaining },
+    });
+    return this.issueTokens(user);
+  }
+
+  private async issueMfaChallenge(user: User): Promise<MfaChallenge> {
+    const challengeToken = await this.jwt.signAsync(
+      { sub: user.id, type: 'mfa' },
+      { secret: this.accessSecret, expiresIn: '5m' },
+    );
+    return { mfaRequired: true, challengeToken };
+  }
+
+  private async userIdFromChallenge(token: string): Promise<string> {
+    try {
+      const payload = await this.jwt.verifyAsync<{ sub?: string; type?: string }>(token, {
+        secret: this.accessSecret,
+      });
+      if (payload.type !== 'mfa' || !payload.sub) throw new Error('bad challenge');
+      return payload.sub;
+    } catch {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_MFA_CHALLENGE',
+        'The MFA challenge is invalid or expired',
+      );
+    }
   }
 
   async refresh(refreshToken: string): Promise<AuthResult> {

@@ -1,6 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Locale } from '@prisma/client';
-import { IsEmail, IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'learner@codebro.app' })
@@ -68,4 +76,30 @@ export class LogoutDto {
   @IsOptional()
   @IsString()
   refreshToken?: string;
+}
+
+export class MfaCodeDto {
+  @ApiProperty({ description: '6-digit authenticator code', example: '123456' })
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code: string;
+}
+
+export class MfaDisableDto {
+  @ApiProperty({ description: 'Current account password' })
+  @IsString()
+  @MinLength(1)
+  password: string;
+}
+
+export class MfaChallengeDto {
+  @ApiProperty({ description: 'Challenge token returned by login' })
+  @IsString()
+  @MinLength(1)
+  challengeToken: string;
+
+  @ApiProperty({ description: 'Authenticator or recovery code' })
+  @IsString()
+  @MinLength(6)
+  code: string;
 }

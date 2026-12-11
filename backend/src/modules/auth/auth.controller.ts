@@ -19,6 +19,9 @@ import {
   ForgotPasswordDto,
   LoginDto,
   LogoutDto,
+  MfaChallengeDto,
+  MfaCodeDto,
+  MfaDisableDto,
   RefreshDto,
   RegisterDto,
   ResetPasswordDto,
@@ -82,6 +85,48 @@ export class AuthController {
   @ApiOperation({ summary: 'Set a new password with a single-use reset token' })
   async resetPassword(@Body() dto: ResetPasswordDto) {
     return { data: await this.auth.resetPassword(dto) };
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60000 } })
+  @Post('mfa/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Complete an MFA login with an authenticator code' })
+  async mfaVerify(@Body() dto: MfaChallengeDto) {
+    return { data: await this.auth.mfaVerify(dto.challengeToken, dto.code) };
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60000 } })
+  @Post('mfa/recovery')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Complete an MFA login with a recovery code' })
+  async mfaRecovery(@Body() dto: MfaChallengeDto) {
+    return { data: await this.auth.mfaRecovery(dto.challengeToken, dto.code) };
+  }
+
+  @Post('mfa/setup')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Start MFA enrollment and return a TOTP secret' })
+  async mfaSetup(@CurrentUser() user: AuthUser) {
+    return { data: await this.auth.mfaSetup(user.id) };
+  }
+
+  @Post('mfa/enable')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Confirm MFA enrollment and receive recovery codes' })
+  async mfaEnable(@CurrentUser() user: AuthUser, @Body() dto: MfaCodeDto) {
+    return { data: await this.auth.mfaEnable(user.id, dto.code) };
+  }
+
+  @Post('mfa/disable')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Disable MFA after confirming the password' })
+  async mfaDisable(@CurrentUser() user: AuthUser, @Body() dto: MfaDisableDto) {
+    return { data: await this.auth.mfaDisable(user.id, dto.password) };
   }
 
   @Get('me')
