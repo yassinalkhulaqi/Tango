@@ -35,8 +35,8 @@ jobs:
           FOUND=$(awk -F: '/^LF:/{sum+=$2} END {print sum}' coverage/lcov.info)
           PCT=$((100 * HIT / FOUND))
           echo "Line coverage: ${PCT}% (${HIT}/${FOUND})"
-          if [ "$PCT" -lt 55 ]; then
-            echo "::error::Line coverage ${PCT}% is below the 55% floor"
+          if [ "$PCT" -lt 70 ]; then
+            echo "::error::Line coverage ${PCT}% is below the 70% floor"
             exit 1
           fi
       - name: Upload coverage

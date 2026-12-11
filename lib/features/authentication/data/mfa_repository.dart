@@ -69,15 +69,21 @@ class PreviewMfaGateway implements MfaGateway {
 
   @override
   Future<void> verifyRecoveryCode(String code) async {
-    final normalized = SecurityDigits.normalize(code);
-    if (!_codes.contains(normalized)) {
+    final normalized = _normalizeRecoveryCode(code);
+    final index = _codes.indexWhere(
+      (stored) => _normalizeRecoveryCode(stored) == normalized,
+    );
+    if (index < 0) {
       throw const ApiException(
         code: 'mfa_invalid',
         message: 'That recovery code is not valid.',
       );
     }
-    _codes = List<String>.from(_codes)..remove(normalized);
+    _codes = List<String>.from(_codes)..removeAt(index);
   }
+
+  static String _normalizeRecoveryCode(String code) =>
+      code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
 
   @override
   Future<void> disable() async {

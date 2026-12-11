@@ -282,6 +282,12 @@ class ApiClient {
         statusCode: error.response?.statusCode,
       );
     }
+    if (error.error is TypeError) {
+      return const ApiException(
+        code: 'bad_response',
+        message: 'Invalid server response.',
+      );
+    }
     final isTimeout =
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.sendTimeout ||

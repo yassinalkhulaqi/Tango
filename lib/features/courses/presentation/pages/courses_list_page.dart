@@ -30,7 +30,9 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
   void initState() {
     super.initState();
     _search.addListener(_onSearchChanged);
-    ref.read(courseCatalogProvider.notifier).load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(courseCatalogProvider.notifier).load();
+    });
   }
 
   @override
