@@ -1,6 +1,7 @@
 import { LeaderboardService } from './leaderboard.service';
 import { LeaderboardQueryDto } from './dto/leaderboard.dto';
 import {
+  LEADERBOARD_SEED_LOCK_TTL_SECONDS,
   LEADERBOARD_TTL_SECONDS,
   leaderboardKey,
   periodWindowStart,
@@ -27,6 +28,8 @@ function buildService() {
     set: jest.fn().mockResolvedValue(undefined),
     get: jest.fn().mockResolvedValue(null),
     del: jest.fn().mockResolvedValue(undefined),
+    acquireLock: jest.fn().mockResolvedValue('lock-token'),
+    releaseLock: jest.fn().mockResolvedValue(undefined),
   };
   const service = new LeaderboardService(prisma as never, redis as never);
   return { service, prisma, redis };
@@ -154,6 +157,73 @@ describe('LeaderboardService', () => {
       '2',
       LEADERBOARD_TTL_SECONDS,
     );
+  });
+
+  it('includes reverse-direction friendships in the friend scope', async () => {
+    const { service, prisma } = buildService();
+    // Only a reverse edge exists: u2 -> u1. u1's friend board must still
+    // contain u2 alongside u1.
+    prisma.friendship.findMany.mockResolvedValue([
+      { userId: 'u2', friendId: 'u1' },
+    ]);
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'u1', xp: 10 },
+      { id: 'u2', xp: 20 },
+    ]);
+
+    await service.list('u1', { period: 'friends' } as LeaderboardQueryDto);
+
+    expect(prisma.friendship.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { OR: [{ userId: 'u1' }, { friendId: 'u1' }] },
+      }),
+    );
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { in: ['u1', 'u2'] } },
+      }),
+    );
+  });
+
+  it('elects a single seeder and releases the lock afterwards', async () => {
+    const { service, redis } = buildService();
+
+    await service.list('u1', { period: 'weekly' } as LeaderboardQueryDto);
+
+    expect(redis.acquireLock).toHaveBeenCalledWith(
+      `lock:${leaderboardKey('weekly')}`,
+      LEADERBOARD_SEED_LOCK_TTL_SECONDS,
+    );
+    expect(redis.releaseLock).toHaveBeenCalledWith(
+      `lock:${leaderboardKey('weekly')}`,
+      'lock-token',
+    );
+  });
+
+  it('waits for the winning seeder instead of seeding twice', async () => {
+    const { service, prisma, redis } = buildService();
+    redis.acquireLock.mockResolvedValue(false);
+    // Cold on first probe, present by the time the poll re-checks.
+    redis.exists
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValue(true);
+    redis.get.mockResolvedValue('2');
+    redis.zrevrange.mockResolvedValue(['u1', 'u2']);
+    redis.zscore.mockResolvedValue(10);
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'u1', displayName: 'Ada', avatarUrl: null, xp: 10, level: 1, streakCount: 0 },
+      { id: 'u2', displayName: 'Lin', avatarUrl: null, xp: 10, level: 1, streakCount: 0 },
+    ]);
+
+    const result = await service.list(
+      'u1',
+      { period: 'allTime' } as LeaderboardQueryDto,
+    );
+
+    expect(redis.zadd).not.toHaveBeenCalled();
+    expect(prisma.xPTransaction.groupBy).not.toHaveBeenCalled();
+    expect(result.meta.total).toBe(2);
   });
 
   it('computes a rank from stored scores when the cache is cold', async () => {

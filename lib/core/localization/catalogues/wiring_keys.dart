@@ -26,6 +26,10 @@ const Map<String, String> wiringEnglish = {
   StringKeys.levelUpSkillsDescription:
       'Earn XP, unlock achievements, compete on the leaderboard, and track your progress.',
   StringKeys.changesSummary: 'Changes Summary',
+  StringKeys.fieldRequired: 'This field is required.',
+  StringKeys.invalidEmail: 'Enter a valid email address.',
+  StringKeys.passwordTooShort: 'Password must be at least 8 characters.',
+  StringKeys.displayNameTooShort: 'Name must be at least 2 characters.',
 };
 
 const Map<String, String> wiringArabic = {
@@ -54,6 +58,10 @@ const Map<String, String> wiringArabic = {
   StringKeys.levelUpSkillsDescription:
       'اكسب نقاط الخبرة، افتح الإنجازات، تنافس في لوحة الصدارة، وتابع تقدمك.',
   StringKeys.changesSummary: 'ملخص التغييرات',
+  StringKeys.fieldRequired: 'هذا الحقل مطلوب.',
+  StringKeys.invalidEmail: 'أدخل عنوان بريد إلكتروني صحيح.',
+  StringKeys.passwordTooShort: 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.',
+  StringKeys.displayNameTooShort: 'يجب أن يتكون الاسم من حرفين على الأقل.',
 };
 
 const Map<String, String> wiringFrench = {
@@ -83,6 +91,12 @@ const Map<String, String> wiringFrench = {
   StringKeys.levelUpSkillsDescription:
       'Gagnez de l’XP, débloquez des badges, rivalisez sur le classement et suivez vos progrès.',
   StringKeys.changesSummary: 'Résumé des modifications',
+  StringKeys.fieldRequired: 'Ce champ est requis.',
+  StringKeys.invalidEmail: 'Saisissez une adresse e-mail valide.',
+  StringKeys.passwordTooShort:
+      'Le mot de passe doit comporter au moins 8 caractères.',
+  StringKeys.displayNameTooShort:
+      'Le nom doit comporter au moins 2 caractères.',
 };
 
 const Map<String, String> wiringSpanish = {
@@ -111,6 +125,11 @@ const Map<String, String> wiringSpanish = {
   StringKeys.levelUpSkillsDescription:
       'Gana XP, desbloquea logros, compite en la clasificación y sigue tu progreso.',
   StringKeys.changesSummary: 'Resumen de cambios',
+  StringKeys.fieldRequired: 'Este campo es obligatorio.',
+  StringKeys.invalidEmail: 'Introduce un correo electrónico válido.',
+  StringKeys.passwordTooShort:
+      'La contraseña debe tener al menos 8 caracteres.',
+  StringKeys.displayNameTooShort: 'El nombre debe tener al menos 2 caracteres.',
 };
 
 const Map<String, String> wiringTurkish = {
@@ -139,6 +158,10 @@ const Map<String, String> wiringTurkish = {
   StringKeys.levelUpSkillsDescription:
       'XP kazan, başarıları aç, liderlik tablosunda yarış ve ilerlemeni takip et.',
   StringKeys.changesSummary: 'Değişiklik özeti',
+  StringKeys.fieldRequired: 'Bu alan zorunludur.',
+  StringKeys.invalidEmail: 'Geçerli bir e-posta adresi girin.',
+  StringKeys.passwordTooShort: 'Şifre en az 8 karakter olmalıdır.',
+  StringKeys.displayNameTooShort: 'Ad en az 2 karakter olmalıdır.',
 };
 
 const Map<String, String> wiringUrdu = {
@@ -167,6 +190,10 @@ const Map<String, String> wiringUrdu = {
   StringKeys.levelUpSkillsDescription:
       'XP کمائیں، کامیابیاں کھولیں، لیڈر بورڈ میں مقابلہ کریں اور اپنی پیش رفت دیکھیں۔',
   StringKeys.changesSummary: 'تبدیلیوں کا خلاصہ',
+  StringKeys.fieldRequired: 'یہ فیلڈ ضروری ہے۔',
+  StringKeys.invalidEmail: 'درست ای میل ایڈریس درج کریں۔',
+  StringKeys.passwordTooShort: 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔',
+  StringKeys.displayNameTooShort: 'نام کم از کم 2 حروف کا ہونا چاہیے۔',
 };
 
 const Map<String, Map<String, String>> wiringCatalogues = {

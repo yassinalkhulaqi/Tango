@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/forms/app_validators.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -112,10 +113,10 @@ class _Verify2faPageState extends ConsumerState<Verify2faPage> {
                             label: l10n.recoveryCodeHint,
                             hint: 'XXXX-XXXX-XXXX',
                             prefixIcon: Icons.key_rounded,
-                            validator: (value) =>
-                                (value == null || value.isEmpty)
-                                ? l10n.enterSixDigits
-                                : null,
+                            validator: AppValidators.required(
+                              l10n,
+                              message: l10n.enterSixDigits,
+                            ),
                           ),
                           if (error != null) ...[
                             const SizedBox(height: 10),

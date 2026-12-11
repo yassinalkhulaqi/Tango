@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { ApiError } from '../api-error';
 
 @Catch()
@@ -61,6 +61,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         status = HttpStatus.CONFLICT;
         payload = { code: 'FOREIGN_KEY_VIOLATION', message: 'Related record not found' };
       }
+    }
+
+    const requestId = host
+      .switchToHttp()
+      .getRequest<Request & { requestId?: string }>().requestId;
+    if (requestId) {
+      payload = { ...payload, requestId };
     }
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {

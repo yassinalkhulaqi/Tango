@@ -24,6 +24,17 @@ abstract final class StringKeys {
   static const String unavailable = 'unavailable';
   static const String errorTitle = 'errorTitle';
   static const String errorMessage = 'errorMessage';
+  static const String badResponse = 'badResponse';
+  static const String networkTimeout = 'networkTimeout';
+  static const String networkUnreachable = 'networkUnreachable';
+  static const String sessionExpired = 'sessionExpired';
+  static const String invalidCredentials = 'invalidCredentials';
+  static const String emailInUse = 'emailInUse';
+  static const String validationError = 'validationError';
+  static const String fieldRequired = 'fieldRequired';
+  static const String invalidEmail = 'invalidEmail';
+  static const String passwordTooShort = 'passwordTooShort';
+  static const String displayNameTooShort = 'displayNameTooShort';
   static const String emptyTitle = 'emptyTitle';
   static const String emptyMessage = 'emptyMessage';
   static const String language = 'language';
@@ -272,6 +283,17 @@ abstract final class StringKeys {
     unavailable,
     errorTitle,
     errorMessage,
+    badResponse,
+    networkTimeout,
+    networkUnreachable,
+    sessionExpired,
+    invalidCredentials,
+    emailInUse,
+    validationError,
+    fieldRequired,
+    invalidEmail,
+    passwordTooShort,
+    displayNameTooShort,
     emptyTitle,
     emptyMessage,
     language,

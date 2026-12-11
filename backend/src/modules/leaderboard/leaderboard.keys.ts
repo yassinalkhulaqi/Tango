@@ -28,6 +28,12 @@ export function monthKey(date: Date = new Date()): string {
  * an XP mutation is missed, and keeps memory bounded as window keys roll over. */
 export const LEADERBOARD_TTL_SECONDS = 300;
 
+/** Seeding lock: brief arguments bounding the wait when another request is
+ * already rebuilding the same board (cache-stampede protection). */
+export const LEADERBOARD_SEED_LOCK_TTL_SECONDS = 10;
+export const LEADERBOARD_SEED_POLL_ATTEMPTS = 20;
+export const LEADERBOARD_SEED_POLL_DELAY_MS = 25;
+
 /** Start (UTC) of the window whose XP counts toward a period. */
 export function periodWindowStart(
   period: LeaderboardPeriod,
