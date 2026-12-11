@@ -58,6 +58,17 @@ class AppLocalizations {
   String get errorMessage => _t(StringKeys.errorMessage);
   String get emptyTitle => _t(StringKeys.emptyTitle);
   String get emptyMessage => _t(StringKeys.emptyMessage);
+  String get badResponse => _t(StringKeys.badResponse);
+  String get networkTimeout => _t(StringKeys.networkTimeout);
+  String get networkUnreachable => _t(StringKeys.networkUnreachable);
+  String get sessionExpired => _t(StringKeys.sessionExpired);
+  String get invalidCredentials => _t(StringKeys.invalidCredentials);
+  String get emailInUse => _t(StringKeys.emailInUse);
+  String get validationError => _t(StringKeys.validationError);
+  String get fieldRequired => _t(StringKeys.fieldRequired);
+  String get invalidEmail => _t(StringKeys.invalidEmail);
+  String get passwordTooShort => _t(StringKeys.passwordTooShort);
+  String get displayNameTooShort => _t(StringKeys.displayNameTooShort);
   String get language => _t(StringKeys.language);
   String get theme => _t(StringKeys.theme);
   String get darkMode => _t(StringKeys.darkMode);

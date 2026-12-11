@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_motion.dart';
 
 class OnboardingController extends ChangeNotifier {
   late final PageController _pageController;
@@ -24,7 +25,7 @@ class OnboardingController extends ChangeNotifier {
   void nextPage() {
     if (_currentPage < _totalPages - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 500),
+        duration: AppMotion.slow,
         curve: Curves.easeInOut,
       );
     }

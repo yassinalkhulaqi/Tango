@@ -19,8 +19,13 @@ function buildService() {
         .mockResolvedValueOnce({ _sum: { amount: 120 } })
         .mockResolvedValue({ _sum: { amount: 120 }, _count: { _all: 7 } }),
     },
-    $transaction: jest.fn().mockResolvedValue([{}, { id: 'tx-1' }]),
+    $transaction: jest.fn(),
   };
+  // Interactive-transaction mock: run the callback against the same stubs.
+  prisma.$transaction.mockImplementation(
+    async (callback: (tx: typeof prisma) => Promise<unknown>) =>
+      callback(prisma),
+  );
   const leaderboard = { applyXp: jest.fn().mockResolvedValue(undefined) };
   return {
     service: new XpService(prisma as never, leaderboard as never),
@@ -37,7 +42,7 @@ describe('XpService', () => {
     await expect(
       service.award('missing', 10, XPReason.LESSON_COMPLETE),
     ).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.xPTransaction.create).not.toHaveBeenCalled();
   });
 
   it('writes the new totals and the ledger entry in one transaction', async () => {
@@ -52,6 +57,10 @@ describe('XpService', () => {
 
     expect(result.xp).toBe(1000);
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(prisma.$transaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      { isolationLevel: 'Serializable' },
+    );
     expect(prisma.xPTransaction.create).toHaveBeenCalledWith({
       data: {
         userId: 'user-1',
@@ -77,7 +86,7 @@ describe('XpService', () => {
     );
 
     expect(result).toEqual({ xp: 1000, level: 4 });
-    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(prisma.xPTransaction.create).not.toHaveBeenCalled();
     expect(leaderboard.applyXp).not.toHaveBeenCalled();
   });

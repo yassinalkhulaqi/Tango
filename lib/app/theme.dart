@@ -54,6 +54,12 @@ ThemeData buildAppTheme() {
     primaryTextTheme: textTheme.apply(fontFamily: AppTextStyles.fontFamily),
     iconTheme: const IconThemeData(color: AppColors.textSecondary, size: 24),
     visualDensity: VisualDensity.standard,
+    // Keyboard/pointer feedback shares the accent so focus, hover and splash
+    // read as one interaction language across every Material surface.
+    focusColor: Color(0x1F38BDF8),
+    hoverColor: Color(0x1438BDF8),
+    splashColor: Color(0x2638BDF8),
+    highlightColor: Color(0x1A38BDF8),
   );
 
   final roundedButton = RoundedRectangleBorder(
@@ -294,9 +300,7 @@ ThemeData buildAppTheme() {
             ? AppColors.primaryBlue
             : AppColors.surfaceLight,
       ),
-      trackOutlineColor: const WidgetStatePropertyAll(
-        AppColors.cardBorder,
-      ),
+      trackOutlineColor: const WidgetStatePropertyAll(AppColors.cardBorder),
     ),
   );
 }

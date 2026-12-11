@@ -22,6 +22,16 @@ const Map<String, String> urduStrings = {
   StringKeys.errorTitle: 'کچھ غلط ہو گیا',
   StringKeys.errorMessage:
       'درخواست مکمل نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔',
+  StringKeys.badResponse: 'سرور کا جواب درست نہیں۔ براہ کرم دوبارہ کوشش کریں۔',
+  StringKeys.networkTimeout:
+      'کنکشن کا وقت ختم ہو گیا۔ اپنا انٹرنیٹ کنکشن چیک کریں۔',
+  StringKeys.networkUnreachable:
+      'سرور تک نہیں پہنچا جا سکتا۔ آپ کی پیشرفت اس ڈیوائس پر محفوظ ہے۔',
+  StringKeys.sessionExpired:
+      'آپ کا سیشن ختم ہو گیا ہے۔ براہ کرم دوبارہ سائن ان کریں۔',
+  StringKeys.invalidCredentials: 'ای میل یا پاس ورڈ درست نہیں۔',
+  StringKeys.emailInUse: 'اس ای میل کے ساتھ پہلے سے اکاؤنٹ موجود ہے۔',
+  StringKeys.validationError: 'نمایاں فیلڈز چیک کریں اور دوبارہ کوشش کریں۔',
   StringKeys.emptyTitle: 'یہاں ابھی کچھ نہیں',
   StringKeys.emptyMessage: 'آپ کا سیکھنے کا سفر یہاں سے شروع ہوتا ہے۔',
   StringKeys.language: 'زبان',

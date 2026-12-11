@@ -27,40 +27,59 @@ export class XpService {
     referenceId?: string,
     description?: string,
   ) {
-    if (referenceId) {
-      const prior = await this.prisma.xPTransaction.findFirst({
-        where: { userId, reason, referenceId },
-        select: { id: true },
-      });
-      if (prior) {
-        const current = await this.prisma.user.findUnique({
+    // Idempotency check, balance update and ledger insert run in one
+    // Serializable transaction: two concurrent awards for the same reference
+    // (double quiz submit, retried lesson completion) cannot both pass the
+    // prior-transaction check and credit XP twice.
+    const outcome = await this.prisma.$transaction(
+      async (tx) => {
+        if (referenceId) {
+          const prior = await tx.xPTransaction.findFirst({
+            where: { userId, reason, referenceId },
+            select: { id: true },
+          });
+          if (prior) {
+            const current = await tx.user.findUnique({
+              where: { id: userId },
+              select: { xp: true, level: true },
+            });
+            return {
+              xp: current?.xp ?? 0,
+              level: current?.level ?? 1,
+              awarded: false,
+            };
+          }
+        }
+
+        const user = await tx.user.findUnique({
           where: { id: userId },
-          select: { xp: true, level: true },
+          select: { xp: true },
         });
-        return { xp: current?.xp ?? 0, level: current?.level ?? 1 };
-      }
-    }
+        if (!user) {
+          throw new ApiError(
+            HttpStatus.NOT_FOUND,
+            'USER_NOT_FOUND',
+            'User not found',
+          );
+        }
 
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { xp: true },
-    });
-    if (!user) {
-      throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');
-    }
+        const computed = applyXp(user.xp, amount);
+        await tx.user.update({
+          where: { id: userId },
+          data: { xp: computed.xp, level: computed.level },
+        });
+        await tx.xPTransaction.create({
+          data: { userId, amount, reason, referenceId, description },
+        });
+        return { ...computed, awarded: true };
+      },
+      { isolationLevel: 'Serializable' },
+    );
 
-    const result = applyXp(user.xp, amount);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: userId },
-        data: { xp: result.xp, level: result.level },
-      }),
-      this.prisma.xPTransaction.create({
-        data: { userId, amount, reason, referenceId, description },
-      }),
-    ]);
-    await this.leaderboard.applyXp(userId, amount).catch(() => undefined);
-    return result;
+    if (outcome.awarded) {
+      await this.leaderboard.applyXp(userId, amount).catch(() => undefined);
+    }
+    return { xp: outcome.xp, level: outcome.level };
   }
 
   async ledger(userId: string, query: PaginationQueryDto): Promise<Paginated<{

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../controllers/onboarding_controller.dart';
 import '../states/onboarding_content_data.dart';
@@ -27,7 +28,7 @@ class _OnboardingPageState extends State<OnboardingPage>
     _controller = OnboardingController();
     _fadeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: AppMotion.pageTransition,
     );
     _fadeAnimation = CurvedAnimation(
       parent: _fadeController,

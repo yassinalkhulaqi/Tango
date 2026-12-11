@@ -109,6 +109,22 @@ export class AuthService {
     const stored = await this.prisma.refreshToken.findUnique({
       where: { jti: payload.jti },
     });
+
+    // A revoked token presented again means the token family leaked (the
+    // legitimate client rotates once; a thief replays). Revoke every active
+    // refresh token for the user so both parties must sign in again.
+    if (stored && stored.userId === payload.sub && stored.revokedAt) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: payload.sub, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_REFRESH_TOKEN',
+        'Refresh token reuse detected; all sessions revoked',
+      );
+    }
+
     if (
       !stored ||
       stored.userId !== payload.sub ||
