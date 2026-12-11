@@ -32,14 +32,12 @@ abstract final class AppRadius {
   static BorderRadius circular(double radius) => BorderRadius.circular(radius);
 
   /// Rounded only at the top - sheets and bottom-anchored panels.
-  static BorderRadius top(double radius) => BorderRadius.vertical(
-    top: Radius.circular(radius),
-  );
+  static BorderRadius top(double radius) =>
+      BorderRadius.vertical(top: Radius.circular(radius));
 
   /// Rounded only at the bottom - dropdowns and tooltips.
-  static BorderRadius bottom(double radius) => BorderRadius.vertical(
-    bottom: Radius.circular(radius),
-  );
+  static BorderRadius bottom(double radius) =>
+      BorderRadius.vertical(bottom: Radius.circular(radius));
 
   // Common presets.
   static const BorderRadius card = BorderRadius.all(Radius.circular(xxl));

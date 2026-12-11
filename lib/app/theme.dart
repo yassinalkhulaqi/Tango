@@ -294,9 +294,7 @@ ThemeData buildAppTheme() {
             ? AppColors.primaryBlue
             : AppColors.surfaceLight,
       ),
-      trackOutlineColor: const WidgetStatePropertyAll(
-        AppColors.cardBorder,
-      ),
+      trackOutlineColor: const WidgetStatePropertyAll(AppColors.cardBorder),
     ),
   );
 }
