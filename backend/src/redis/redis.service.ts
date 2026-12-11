@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
@@ -114,6 +115,39 @@ export class RedisService implements OnModuleDestroy {
     const client = await this.client();
     if (!client) return;
     await client.del(key);
+  }
+
+  /**
+   * Best-effort distributed lock for cache seeding.
+   * Returns the lock token when acquired, `false` when another holder owns
+   * it, and `null` when Redis is unavailable (callers fall back to seeding
+   * directly). Release only ever deletes the caller's own token.
+   */
+  async acquireLock(key: string, ttlSeconds: number): Promise<string | false | null> {
+    const client = await this.client();
+    if (!client) return null;
+    try {
+      const token = randomUUID();
+      const result = await client.set(key, token, 'EX', ttlSeconds, 'NX');
+      return result === 'OK' ? token : false;
+    } catch {
+      return null;
+    }
+  }
+
+  async releaseLock(key: string, token: string): Promise<void> {
+    const client = await this.client();
+    if (!client) return;
+    try {
+      await client.eval(
+        'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end',
+        1,
+        key,
+        token,
+      );
+    } catch {
+      // Lock expires via TTL; a failed release must never fail the request.
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
