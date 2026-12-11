@@ -13,6 +13,9 @@ import '../../data/course_filters.dart';
 import '../state/course_catalog_notifier.dart';
 import '../widgets/course_card.dart';
 
+Widget _courseSkeleton(BuildContext context, int index) =>
+    const CourseCardSkeleton();
+
 class CoursesListPage extends ConsumerStatefulWidget {
   const CoursesListPage({super.key});
 
@@ -203,9 +206,7 @@ class _CoursesListPageState extends ConsumerState<CoursesListPage> {
 
   Widget _buildCoursesGrid(CourseCatalogState catalog) {
     if (catalog.isLoading) {
-      return AppLoadingView(
-        message: AppLocalizations.of(context).loadingCourses,
-      );
+      return const SkeletonList(itemBuilder: _courseSkeleton);
     }
     if (catalog.error != null) {
       return AppErrorView(

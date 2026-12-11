@@ -34,6 +34,16 @@ const Map<String, String> englishStrings = {
   StringKeys.errorTitle: 'Something went wrong',
   StringKeys.errorMessage:
       'We couldn\'t complete that request. Please try again.',
+  StringKeys.badResponse: 'Invalid server response. Please try again.',
+  StringKeys.networkTimeout:
+      'Connection timed out. Check your internet connection.',
+  StringKeys.networkUnreachable:
+      'Cannot reach the server. Your progress is saved on this device.',
+  StringKeys.sessionExpired: 'Your session expired. Please sign in again.',
+  StringKeys.invalidCredentials: 'Invalid email or password.',
+  StringKeys.emailInUse: 'An account with this email already exists.',
+  StringKeys.validationError:
+      'Please check the highlighted fields and try again.',
   StringKeys.emptyTitle: 'Nothing here yet',
   StringKeys.emptyMessage: 'Your learning journey starts here.',
   StringKeys.language: 'Language',

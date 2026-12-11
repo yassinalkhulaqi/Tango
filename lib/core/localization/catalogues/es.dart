@@ -22,6 +22,17 @@ const Map<String, String> spanishStrings = {
   StringKeys.errorTitle: 'Algo salió mal',
   StringKeys.errorMessage:
       'No pudimos completar la solicitud. Inténtalo de nuevo.',
+  StringKeys.badResponse:
+      'Respuesta del servidor no válida. Inténtalo de nuevo.',
+  StringKeys.networkTimeout:
+      'Tiempo de conexión agotado. Revisa tu conexión a internet.',
+  StringKeys.networkUnreachable:
+      'No se puede contactar con el servidor. Tu progreso está guardado en este dispositivo.',
+  StringKeys.sessionExpired: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
+  StringKeys.invalidCredentials: 'Correo o contraseña no válidos.',
+  StringKeys.emailInUse: 'Ya existe una cuenta con este correo.',
+  StringKeys.validationError:
+      'Revisa los campos marcados e inténtalo de nuevo.',
   StringKeys.emptyTitle: 'Aún no hay nada aquí',
   StringKeys.emptyMessage: 'Tu viaje de aprendizaje empieza aquí.',
   StringKeys.language: 'Idioma',
