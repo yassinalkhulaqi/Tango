@@ -29,6 +29,22 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
       - name: Test with coverage
         run: flutter test test lib --coverage
+      - name: Check coverage floor
+        run: |
+          HIT=$(awk -F: '/^LH:/{sum+=$2} END {print sum}' coverage/lcov.info)
+          FOUND=$(awk -F: '/^LF:/{sum+=$2} END {print sum}' coverage/lcov.info)
+          PCT=$((100 * HIT / FOUND))
+          echo "Line coverage: ${PCT}% (${HIT}/${FOUND})"
+          if [ "$PCT" -lt 55 ]; then
+            echo "::error::Line coverage ${PCT}% is below the 55% floor"
+            exit 1
+          fi
+      - name: Upload coverage
+        if: matrix.flavor == 'dev'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage
+          path: coverage/lcov.info
       - name: Build web (${{ matrix.flavor }})
         env:
           API_BASE_URL: >-

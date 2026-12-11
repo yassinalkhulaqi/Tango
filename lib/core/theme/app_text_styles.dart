@@ -228,9 +228,8 @@ extension AppTextStyleX on TextStyle {
   TextStyle withColor(Color color) => copyWith(color: color);
 
   /// Uses tabular figures - ideal for counters that tick.
-  TextStyle get tabular => copyWith(
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  TextStyle get tabular =>
+      copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   /// Turns any style into a monospace code style.
   TextStyle get mono => copyWith(fontFamily: AppTextStyles.monoFontFamily);

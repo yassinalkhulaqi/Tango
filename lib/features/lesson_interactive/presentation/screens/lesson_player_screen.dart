@@ -221,63 +221,61 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
   Widget _buildBody(LessonController controller) {
     final section = controller.currentSection;
 
-    return Expanded(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${controller.currentSectionIndex + 1}',
-                      style: const TextStyle(
-                        color: AppColors.primaryBlue,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                      ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    '${controller.currentSectionIndex + 1}',
+                    style: const TextStyle(
+                      color: AppColors.primaryBlue,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        section.title,
-                        style: AppTextStyles.titleLarge.copyWith(fontSize: 20),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      section.title,
+                      style: AppTextStyles.titleLarge.copyWith(fontSize: 20),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      section.content,
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.7,
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        section.content,
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.7,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            _buildSectionContent(controller, section),
-            const SizedBox(height: AppSpacing.xxl),
-            if (section.explanation.isNotEmpty)
-              _buildExplanationBox(section.explanation),
-            const SizedBox(height: AppSpacing.xxl),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _buildSectionContent(controller, section),
+          const SizedBox(height: AppSpacing.xxl),
+          if (section.explanation.isNotEmpty)
+            _buildExplanationBox(section.explanation),
+          const SizedBox(height: AppSpacing.xxl),
+        ],
       ),
     );
   }
