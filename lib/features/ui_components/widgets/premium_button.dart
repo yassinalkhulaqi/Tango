@@ -92,9 +92,7 @@ class PremiumButton extends StatelessWidget {
     };
 
     final Border? border = switch (variant) {
-      PremiumButtonVariant.secondary => Border.all(
-        color: AppColors.cardBorder,
-      ),
+      PremiumButtonVariant.secondary => Border.all(color: AppColors.cardBorder),
       PremiumButtonVariant.outline => Border.all(
         color: AppColors.cardBorder,
         width: 1.5,
@@ -103,9 +101,7 @@ class PremiumButton extends StatelessWidget {
     };
 
     final List<BoxShadow> shadows = switch (variant) {
-      PremiumButtonVariant.primary => [
-        AppShadows.glow(AppColors.primaryBlue),
-      ],
+      PremiumButtonVariant.primary => [AppShadows.glow(AppColors.primaryBlue)],
       PremiumButtonVariant.danger => [AppShadows.glow(AppColors.danger)],
       _ => AppShadows.none,
     };
@@ -392,7 +388,9 @@ class _PasswordFieldState extends State<PasswordField>
   void didUpdateWidget(PasswordField old) {
     super.didUpdateWidget(old);
     if (old.obscureText != widget.obscureText) {
-      widget.obscureText ? _animController.reverse() : _animController.forward();
+      widget.obscureText
+          ? _animController.reverse()
+          : _animController.forward();
     }
   }
 

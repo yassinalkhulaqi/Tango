@@ -89,8 +89,7 @@ class ResponsiveValue<T> {
     }
   }
 
-  T of(BuildContext context) =>
-      resolve(MediaQuery.sizeOf(context).width);
+  T of(BuildContext context) => resolve(MediaQuery.sizeOf(context).width);
 }
 
 /// Rebuilds its child based on the current width breakpoint.

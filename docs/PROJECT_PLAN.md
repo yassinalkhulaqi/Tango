@@ -3,7 +3,7 @@
 > **Single source of truth for product, frontend, backend, UI/UX and delivery.**
 > Version 1.0 · Baseline `a5e7048` (`main`) · Last updated 2026-11-25
 >
-> **Delivery update (Phases 0–4 complete):** the client compiles (`flutter analyze` clean, 309 tests) and is wired to the API; broken relative imports, the ~10 endpoint mismatches, demo fallbacks, router recreation, and stateless home navigation are fixed. Backend hardening (secret validation, CORS, throttling, idempotent XP, pagination tie-breakers) is in. §2 below is the historical audit that motivated this work; §5 phases 0–4 acceptance criteria are met. Phase 5 (AI chat, sandbox) remains future work.
+> **Delivery update (Phases 0–4 complete):** the client compiles (`flutter analyze` clean, 346 tests) and is wired to the API; broken relative imports, the ~10 endpoint mismatches, demo fallbacks, router recreation, and stateless home navigation are fixed. Backend hardening (secret validation, CORS, throttling, idempotent XP, pagination tie-breakers) is in. §2 below is the historical audit that motivated this work; §5 phases 0–4 acceptance criteria are met. Phase 5 (AI chat, sandbox) remains future work.
 
 ---
 

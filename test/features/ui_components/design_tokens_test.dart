@@ -76,7 +76,10 @@ void main() {
       expect(AppMotion.resolve(true, AppMotion.slow), Duration.zero);
       expect(AppMotion.resolve(false, AppMotion.slow), AppMotion.slow);
       expect(AppMotion.resolveCurve(true, AppMotion.easeOut), Curves.linear);
-      expect(AppMotion.resolveCurve(false, AppMotion.easeOut), AppMotion.easeOut);
+      expect(
+        AppMotion.resolveCurve(false, AppMotion.easeOut),
+        AppMotion.easeOut,
+      );
     });
   });
 
@@ -93,10 +96,7 @@ void main() {
     test('alpha clamps the opacity', () {
       expect(AppColors.alpha(AppColors.primaryBlue, -1).a, 0);
       expect(AppColors.alpha(AppColors.primaryBlue, 2).a, 1);
-      expect(
-        AppColors.alpha(AppColors.primaryBlue, 0.5).a,
-        closeTo(0.5, 0.01),
-      );
+      expect(AppColors.alpha(AppColors.primaryBlue, 0.5).a, closeTo(0.5, 0.01));
     });
 
     test('semantic colors are distinct', () {
@@ -226,26 +226,11 @@ void main() {
 
   group('responsive values', () {
     test('window size classes follow the M3 thresholds', () {
-      expect(
-        Breakpoints.windowSizeClass(400),
-        WindowSizeClass.compact,
-      );
-      expect(
-        Breakpoints.windowSizeClass(700),
-        WindowSizeClass.medium,
-      );
-      expect(
-        Breakpoints.windowSizeClass(900),
-        WindowSizeClass.expanded,
-      );
-      expect(
-        Breakpoints.windowSizeClass(1300),
-        WindowSizeClass.large,
-      );
-      expect(
-        Breakpoints.windowSizeClass(1700),
-        WindowSizeClass.extraLarge,
-      );
+      expect(Breakpoints.windowSizeClass(400), WindowSizeClass.compact);
+      expect(Breakpoints.windowSizeClass(700), WindowSizeClass.medium);
+      expect(Breakpoints.windowSizeClass(900), WindowSizeClass.expanded);
+      expect(Breakpoints.windowSizeClass(1300), WindowSizeClass.large);
+      expect(Breakpoints.windowSizeClass(1700), WindowSizeClass.extraLarge);
     });
 
     test('resolves by window class with fallbacks', () {
