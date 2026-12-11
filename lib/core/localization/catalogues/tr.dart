@@ -21,6 +21,17 @@ const Map<String, String> turkishStrings = {
   StringKeys.unavailable: 'Kullanılamıyor',
   StringKeys.errorTitle: 'Bir sorun oluştu',
   StringKeys.errorMessage: 'İstek tamamlanamadı. Lütfen tekrar deneyin.',
+  StringKeys.badResponse: 'Geçersiz sunucu yanıtı. Lütfen tekrar deneyin.',
+  StringKeys.networkTimeout:
+      'Bağlantı zaman aşımına uğradı. İnternet bağlantınızı kontrol edin.',
+  StringKeys.networkUnreachable:
+      'Sunucuya ulaşılamıyor. İlerlemeniz bu cihazda kayıtlı.',
+  StringKeys.sessionExpired:
+      'Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.',
+  StringKeys.invalidCredentials: 'E-posta veya şifre geçersiz.',
+  StringKeys.emailInUse: 'Bu e-postayla bir hesap zaten var.',
+  StringKeys.validationError:
+      'Vurgulanan alanları kontrol edip tekrar deneyin.',
   StringKeys.emptyTitle: 'Henüz burada bir şey yok',
   StringKeys.emptyMessage: 'Öğrenme yolculuğun burada başlıyor.',
   StringKeys.language: 'Dil',

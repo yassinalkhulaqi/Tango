@@ -22,6 +22,16 @@ const Map<String, String> frenchStrings = {
   StringKeys.errorTitle: 'Une erreur est survenue',
   StringKeys.errorMessage:
       'Impossible de terminer la demande. Veuillez réessayer.',
+  StringKeys.badResponse: 'Réponse du serveur invalide. Veuillez réessayer.',
+  StringKeys.networkTimeout:
+      'Délai de connexion dépassé. Vérifiez votre connexion.',
+  StringKeys.networkUnreachable:
+      'Serveur injoignable. Votre progression est enregistrée sur cet appareil.',
+  StringKeys.sessionExpired:
+      'Votre session a expiré. Veuillez vous reconnecter.',
+  StringKeys.invalidCredentials: 'E-mail ou mot de passe invalide.',
+  StringKeys.emailInUse: 'Un compte existe déjà avec cet e-mail.',
+  StringKeys.validationError: 'Vérifiez les champs surlignés et réessayez.',
   StringKeys.emptyTitle: 'Rien ici pour le moment',
   StringKeys.emptyMessage: 'Votre parcours commence ici.',
   StringKeys.language: 'Langue',
