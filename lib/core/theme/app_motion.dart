@@ -13,6 +13,14 @@ abstract final class AppMotion {
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration smooth = Duration(milliseconds: 350);
   static const Duration slow = Duration(milliseconds: 500);
+  static const Duration hero = Duration(milliseconds: 600);
+  static const Duration indicator = Duration(milliseconds: 300);
+  static const Duration feedback = Duration(milliseconds: 200);
+  static const Duration tap = Duration(milliseconds: 150);
+  static const Duration skeletonSweep = Duration(milliseconds: 1400);
+  static const Duration brandReveal = Duration(milliseconds: 1600);
+  static const Duration splashHold = Duration(milliseconds: 900);
+  static const Duration shimmer = Duration(milliseconds: 1500);
   static const Duration celebration = Duration(milliseconds: 800);
   static const Duration levelUp = Duration(milliseconds: 1200);
   static const Duration pageTransition = Duration(milliseconds: 350);

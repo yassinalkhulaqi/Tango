@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 enum OnboardingButtonType { primary, secondary }
@@ -28,10 +29,7 @@ class _OnboardingButtonState extends State<OnboardingButton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 150),
-    );
+    _controller = AnimationController(vsync: this, duration: AppMotion.tap);
     _scaleAnimation = Tween<double>(
       begin: 1.0,
       end: 0.95,

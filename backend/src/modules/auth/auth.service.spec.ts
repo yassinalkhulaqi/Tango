@@ -134,5 +134,10 @@ describe('AuthService', () => {
       status: HttpStatus.UNAUTHORIZED,
       code: 'INVALID_REFRESH_TOKEN',
     });
+    // Reuse revokes the whole token family, forcing a fresh sign-in.
+    expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
   });
 });

@@ -156,6 +156,32 @@ describe('LeaderboardService', () => {
     );
   });
 
+  it('includes reverse-direction friendships in the friend scope', async () => {
+    const { service, prisma } = buildService();
+    // Only a reverse edge exists: u2 -> u1. u1's friend board must still
+    // contain u2 alongside u1.
+    prisma.friendship.findMany.mockResolvedValue([
+      { userId: 'u2', friendId: 'u1' },
+    ]);
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'u1', xp: 10 },
+      { id: 'u2', xp: 20 },
+    ]);
+
+    await service.list('u1', { period: 'friends' } as LeaderboardQueryDto);
+
+    expect(prisma.friendship.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { OR: [{ userId: 'u1' }, { friendId: 'u1' }] },
+      }),
+    );
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { in: ['u1', 'u2'] } },
+      }),
+    );
+  });
+
   it('computes a rank from stored scores when the cache is cold', async () => {
     const { service, prisma, redis } = buildService();
     prisma.xPTransaction.groupBy.mockResolvedValue([

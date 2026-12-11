@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../a11y/motion_preferences.dart';
 import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -38,7 +39,7 @@ class _SkeletonBlockState extends State<SkeletonBlock>
     if (_controller == null && AppMotionPreferences.animate(context)) {
       _controller = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1400),
+        duration: AppMotion.skeletonSweep,
       )..repeat();
     }
   }
@@ -213,6 +214,112 @@ class AppErrorView extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Repeatable skeleton list for first loads.
+///
+/// Renders [count] placeholder rows built by [itemBuilder] with a localized
+/// "loading" announcement, so list pages keep their shape while data arrives
+/// instead of flashing a bare spinner. Individual blocks stay out of the
+/// semantics tree (see [SkeletonBlock]).
+class SkeletonList extends StatelessWidget {
+  const SkeletonList({
+    super.key,
+    required this.itemBuilder,
+    this.count = 6,
+    this.spacing = AppSpacing.md,
+  });
+
+  final Widget Function(BuildContext context, int index) itemBuilder;
+  final int count;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppLocalizations.of(context).loading,
+      child: ExcludeSemantics(
+        child: ListView.separated(
+          padding: AppSpacing.all(AppSpacing.lg),
+          itemCount: count,
+          separatorBuilder: (context, index) => SizedBox(height: spacing),
+          itemBuilder: itemBuilder,
+        ),
+      ),
+    );
+  }
+}
+
+/// Placeholder shaped like a course card: banner, title and meta lines.
+class CourseCardSkeleton extends StatelessWidget {
+  const CourseCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 180,
+      padding: AppSpacing.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SkeletonBlock(height: 64),
+          AppSpacing.verticalMd,
+          const SkeletonBlock(width: 180, height: 16),
+          AppSpacing.verticalSm,
+          const SkeletonBlock(width: 120, height: 12),
+          const Spacer(),
+          const Row(
+            children: [
+              SkeletonBlock(width: 64, height: 12),
+              Spacer(),
+              SkeletonBlock(width: 48, height: 12),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Placeholder shaped like a leaderboard or notification row.
+class ListRowSkeleton extends StatelessWidget {
+  const ListRowSkeleton({super.key, this.leadingSize = 44});
+
+  final double leadingSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: AppSpacing.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadius.card,
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          SkeletonBlock(width: leadingSize, height: leadingSize, radius: 999),
+          AppSpacing.horizontalMd,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SkeletonBlock(width: 140, height: 14),
+                AppSpacing.verticalSm,
+                const SkeletonBlock(width: 90, height: 12),
+              ],
+            ),
+          ),
+          const SkeletonBlock(width: 48, height: 14),
+        ],
       ),
     );
   }
