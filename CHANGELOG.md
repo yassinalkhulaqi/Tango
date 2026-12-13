@@ -39,6 +39,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   read the stored user role instead of trusting a possibly stale JWT claim.
 
 ### Fixed
+- Backend dependency audit: upgraded NestJS 10 → 11.2 (Express 5 line) and refreshed the
+  lockfile; `npm audit --omit=dev` now reports zero vulnerabilities. Remaining advisories are
+  confined to the dev-only build/lint toolchain and never ship in the production image.
 - `ListTile` ink splashes were hidden inside a decorated container on Profile;
   the row now uses a `Material` surface.
 - The Profile statistics cards overflowed by 1.2px at 360dp width.

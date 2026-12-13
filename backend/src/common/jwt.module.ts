@@ -18,7 +18,8 @@ import { JwtModule } from '@nestjs/jwt';
         return {
           secret,
           signOptions: {
-            expiresIn: config.get<string>('JWT_ACCESS_TTL') ?? '15m',
+            expiresIn: (config.get<string>('JWT_ACCESS_TTL') ??
+              '15m') as never,
           },
         };
       },
