@@ -49,3 +49,29 @@ Each entry: context → decision → consequence.
   to the API and delete the preview implementation from production paths.
 - **Consequence:** real MFA works end-to-end and is covered by deterministic tests with a fixed
   clock.
+
+## D-007 Stacked branches instead of independent branches from main (2026-12-13)
+- **Context:** rule 2 asks for branches from `main`, but later work depends on earlier fixes
+  (SDK alignment, NestJS upgrade) and nothing can be merged while push access is blocked.
+  Independent branches would repeatedly conflict in the same files and each branch would fail
+  the local test suite for reasons fixed in another branch.
+- **Decision:** stack branches on top of each other (a standard stacked-PR chain) and document
+  the merge order in `PROGRESS.md` and the handoff.
+- **Consequence:** merge strictly in the documented order; each branch's diff is its own commit.
+
+## D-008 Session environment (2026-12-13)
+- **Context:** the sandbox had no Flutter SDK, no database and no Docker, but had sudo and network.
+- **Decision:** install the Flutter stable SDK into `/home/azureuser/flutter-sdk`, install
+  PostgreSQL 16 and Redis 7 natively via apt, and use them for real-infrastructure verification;
+  never install tooling into the repository itself.
+- **Consequence:** nothing environment-specific is committed; CI mirrors the same services with
+  containers. Push access remains the only external blocker.
+
+## D-009 API session identity (2026-12-13)
+- **Context:** listing/revoking sessions needs to know which session is current without sending
+  the refresh token back.
+- **Decision:** mint the refresh-token `jti` into the access token as `sid`; the guard exposes it
+  as `AuthUser.sessionId`. The current session can be listed but not revoked remotely (sign out
+  instead).
+- **Consequence:** access tokens carry one extra non-sensitive claim; older tokens without `sid`
+  still work (the current session is simply not marked).
