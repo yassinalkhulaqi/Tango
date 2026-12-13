@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Database backup/restore tooling: `scripts/backup-db.sh` (pg_dump custom format, retention
+  pruning, Prisma URL normalization) and `scripts/restore-db.sh` (destructive restore guarded by
+  `CONFIRM_RESTORE=yes`), exposed as `npm run db:backup` / `db:restore` and documented with a
+  verified restore drill.
 - Account security centre: session inventory (device user-agent, last use, current session),
   single and bulk session revocation, in-app password change that keeps the current session,
   full personal-data export and password-confirmed account deletion. Access tokens now carry a

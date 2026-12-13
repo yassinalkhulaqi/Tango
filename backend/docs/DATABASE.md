@@ -72,6 +72,19 @@ Additional checks (the BOM one is enforced by a unit test):
 - The initial migration is checked into Git, not just generated locally.
 - The seed script contains no raw `create`/`deleteMany` calls for seeded rows.
 
+## Backups and restore
+
+```bash
+# From backend/, with DATABASE_URL exported:
+npm run db:backup -- /var/backups/codebro     # pg_dump custom format, 14-day retention
+CONFIRM_RESTORE=yes npm run db:restore -- /var/backups/codebro/codebro-20261213T140425Z.dump
+```
+
+- `BACKUP_RETENTION` controls how many dumps are kept (default 14, `0` disables pruning).
+- Restore is destructive (`--clean --if-exists`) and refuses to run without `CONFIRM_RESTORE=yes`.
+- Schedule the backup with cron/systemd-timer, copy dumps off-host, and test a restore quarterly.
+- Verified drill: dump the seeded test database, restore into an empty database, row counts match.
+
 ## Rollback
 
 Prisma does not auto-rollback deployed migrations. To undo a change, author a
