@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Contributor documentation: `CONTRIBUTING.md` (setup, gates, style, security-sensitive
+  changes, PR checklist), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and
+  `docs/ARCHITECTURE.md` (system context, layering, request lifecycle, data consistency,
+  deployment topology, extension points). README links the full document set.
 - Client session hardening: a narrow `SessionStore` contract (testable without
   platform channels), single-flight refresh covered by a concurrency test, automatic local
   session expiry when a refresh is rejected, and sign-out that never fails because server
