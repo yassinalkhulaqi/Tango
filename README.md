@@ -57,7 +57,7 @@ flowchart LR
 
 Full details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md), [`docs/API.md`](docs/API.md) and
-[`UX_BLUEPRINT.md`](UX_BLUEPRINT.md).
+[`UX_BLUEPRINT.md`](UX_BLUEPRINT.md). Deploying? See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
