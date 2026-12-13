@@ -6,6 +6,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 - Database backup/restore tooling: `scripts/backup-db.sh` (pg_dump custom format, retention
   pruning, Prisma URL normalization) and `scripts/restore-db.sh` (destructive restore guarded by
