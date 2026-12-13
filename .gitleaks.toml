@@ -1,0 +1,27 @@
+title = "CodeBro (Tango) secret scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentional placeholders and documented test fixtures"
+paths = [
+  '''backend/\.env\.example''',
+]
+regexes = [
+  '''replace-with-''',
+  '''ci-(access|refresh)-secret-not-for-production''',
+  '''test-(access|refresh)-secret''',
+]
+
+[[rules]]
+id = "codebro-jwt-secret-assignment"
+description = "A JWT signing secret assigned to a non-test value"
+regex = '''(?i)(JWT_(ACCESS|REFRESH)_SECRET)\s*[:=]\s*['"]([A-Za-z0-9_\-]{16,})['"]'''
+secretGroup = 3
+keywords = ["jwt_access_secret", "jwt_refresh_secret"]
+[rules.allowlist]
+regexTarget = "secret"
+regexes = [
+  '''(?i)^(replace-with|test-|ci-|change-me|your-)''',
+]

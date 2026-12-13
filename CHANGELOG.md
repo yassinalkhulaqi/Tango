@@ -7,6 +7,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Secret hygiene: `.gitleaks.toml` (default rules + JWT-secret rule), `scripts/scan-secrets.sh`
+  for staged/history scans, full-history gitleaks scan in CI, and hardened `.gitignore` for
+  env files, keys and keystores. The full history scan is clean.
 - Per-account login lockout: five consecutive failures lock the account with exponential
   backoff (1 min → 5 min → 15 min → 1 h), correct passwords are rejected while locked, a
   successful login or password reset clears the counters, and locks are audited.

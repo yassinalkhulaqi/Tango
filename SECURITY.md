@@ -88,6 +88,17 @@ agreed window before publishing details.
 - [ ] Logs shipped somewhere durable, with `LOG_LEVEL=info` in production
 - [ ] Dependency audit gate green (`npm audit --omit=dev`)
 
+## Secret handling
+
+- No secret is committed: `.env*` files, keys, keystores and certificates are git-ignored,
+  and `.env.example` contains placeholders only.
+- `.gitleaks.toml` extends the default gitleaks rules plus a project-specific JWT-secret rule.
+- CI scans the full git history on every change; the current history (155 commits) is clean.
+- Local check before committing: `./scripts/scan-secrets.sh --staged` (falls back to a
+  pattern grep when gitleaks is not installed).
+- If a secret ever lands in a commit, treat it as compromised: rotate it first, then purge the
+  history and notify the maintainer.
+
 ## Dependencies
 
 Production dependency advisories are gated in CI. Development-only advisories in the build/lint
