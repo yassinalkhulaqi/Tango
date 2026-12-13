@@ -4,7 +4,7 @@ export interface JwtPayload {
   sub: string;
   email?: string;
   role?: Role;
-  type: 'access' | 'refresh';
+  type: 'access' | 'refresh' | 'mfa' | 'step_up';
   jti?: string;
   iat?: number;
   exp?: number;

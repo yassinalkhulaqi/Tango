@@ -79,9 +79,6 @@ class AppFocusTraversal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
-      child: child,
-    );
+    return FocusTraversalGroup(policy: OrderedTraversalPolicy(), child: child);
   }
 }

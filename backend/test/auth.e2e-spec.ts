@@ -10,6 +10,8 @@ import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthController } from '../src/modules/auth/auth.controller';
 import { AuthService } from '../src/modules/auth/auth.service';
+import { AuditService } from '../src/modules/audit/audit.service';
+import { MfaService } from '../src/modules/auth/mfa.service';
 
 const config: Record<string, string> = {
   JWT_ACCESS_SECRET: 'test-access-secret',
@@ -42,7 +44,11 @@ describe('Auth (e2e)', () => {
 
   beforeAll(async () => {
     prisma = {
-      user: { findUnique: jest.fn(), create: jest.fn() },
+      user: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn().mockResolvedValue({}),
+      },
       refreshToken: {
         create: jest.fn().mockResolvedValue({ id: 'rt-1' }),
         findUnique: jest.fn(),
@@ -74,6 +80,18 @@ describe('Auth (e2e)', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: jwt },
         { provide: ConfigService, useValue: { get: (key: string) => config[key] } },
+        { provide: AuditService, useValue: { record: jest.fn().mockResolvedValue(undefined) } },
+        {
+          provide: MfaService,
+          useValue: {
+            verify: jest.fn().mockResolvedValue('totp'),
+            status: jest.fn(),
+            enroll: jest.fn(),
+            confirm: jest.fn(),
+            disable: jest.fn(),
+            regenerateRecoveryCodes: jest.fn(),
+          },
+        },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
       ],
     }).compile();

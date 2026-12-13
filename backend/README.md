@@ -1,9 +1,10 @@
 # CodeBro Backend
 
-Production-grade NestJS 10 / TypeScript / Prisma 5 API for the CodeBro Flutter app.
+Production-grade NestJS 11 / TypeScript / Prisma 5 API for the CodeBro Flutter app.
 
 - Node 20, PostgreSQL 16, Redis 7
 - JWT access tokens + rotating refresh tokens (bcrypt hashes at rest)
+- Per-account login lockout (5 failures, then 1 min / 5 min / 15 min / 1 h backoff) + audit trail
 - Global `/api/v1` prefix, Swagger at `/api/docs`
 - Envelopes: lists `{ data, meta: { nextCursor, hasMore, total? } }`, errors `{ error: { code, message, details? } }`, camelCase JSON
 - Global `ValidationPipe` (whitelist + transform), helmet, throttling, guards, exception filter
@@ -34,9 +35,13 @@ If `prisma generate` did not run, run `npm run prisma:generate` manually before 
 | `REDIS_ENABLED` | `true` | Set `false` to force Postgres-only leaderboards |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_DB` / `REDIS_PASSWORD` | `localhost` / `6379` / `0` / `` | ioredis connection |
 | `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | long random strings | Separate signing secrets |
+| `MFA_ENCRYPTION_KEY` | base64 32 bytes | Encrypts TOTP secrets at rest (falls back to HKDF from the access secret) |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | `15m` / `7d` | Token lifetimes |
 | `BCRYPT_ROUNDS` | `12` | Password/token hash cost |
 | `THROTTLE_TTL` / `THROTTLE_LIMIT` | `60000` / `100` | Rate limiting window (ms) / max requests |
+| `BODY_LIMIT` | `1mb` | Max JSON/urlencoded request body size |
+| `TRUST_PROXY` | `false` | Express `trust proxy` value (`true`, hop count, or subnet) |
+| `LOG_LEVEL` | `info` | `error` \| `warn` \| `info` \| `debug` \| `verbose` |
 | `PRISMA_LOG` | `false` | Enable Prisma query logging |
 | `PRISMA_SKIP_CONNECT` | `false` | Skip `$connect()` (unit tests only) |
 | `SEED_DEMO_PASSWORD` | choose one (required to seed) | Password for the 12 seeded demo users |
@@ -55,10 +60,19 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | POST | `/auth/forgot-password` | – | Issue a single-use reset token (generic response) |
 | POST | `/auth/reset-password` | – | Set a new password with that token, revoking sessions |
 | GET | `/auth/me` | 🔒 | Current user |
+| POST | `/auth/mfa/challenge` | – | Exchange an MFA challenge token + TOTP/recovery code for tokens |
+| GET | `/auth/mfa` | 🔒 | MFA status (enabled / pending) |
+| POST | `/auth/mfa/enroll` | 🔒 | Start TOTP enrollment (secret returned once) |
+| POST | `/auth/mfa/confirm` | 🔒 | Confirm TOTP; returns recovery codes once |
+| POST | `/auth/mfa/verify` | 🔒 | Verify a TOTP/recovery code for step-up |
+| POST | `/auth/mfa/disable` | 🔒 | Disable MFA (requires a valid code) |
+| POST | `/auth/mfa/recovery-codes` | 🔒 | Rotate recovery codes (requires a valid code) |
+| POST | `/auth/step-up` | 🔒 | Re-verify the password, returns a short-lived step-up token |
 | GET | `/users/me`, `PATCH /users/me` | 🔒 | Profile read/update |
 | GET/PATCH | `/users/settings` | 🔒 | User settings |
 | GET | `/users/search?q=&limit=&cursor=` | 🔒 | Search users |
 | GET | `/users/admin/overview` | 🔒 admin | Platform counts (role-gated) |
+| GET | `/admin/audit-logs?actorId=&action=&from=&to=&limit=&cursor=` | 🔒 admin | Security audit trail (paginated) |
 | GET | `/users/:id` | 🔒 | Public profile |
 | GET | `/courses`, `/courses/categories` | 🔒 | Filtered/paginated courses and categories |
 | GET | `/courses/:slug`, `/courses/:slug/modules`, `/courses/:slug/lessons` | 🔒 | Course detail, modules, lessons |
@@ -84,7 +98,20 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | DELETE | `/social/comments/:id` | 🔒 | Delete own comment |
 | GET | `/notifications`, `/notifications/unread-count` | 🔒 | Notifications |
 | PATCH | `/notifications/:id/read`, `/notifications/read-all` | 🔒 | Mark read |
-| GET | `/health` | – | Dependency health |
+| GET | `/health` | – | Full dependency health snapshot |
+| GET | `/health/live` | – | Liveness probe (process only) |
+| GET | `/health/ready` | – | Readiness probe (503 when the database is unreachable) |
+
+## OpenAPI
+
+`openapi.json` is committed and generated from the application:
+
+```bash
+npm run openapi:generate   # writes openapi.json (no DB needed)
+```
+
+CI regenerates it and fails on drift; a unit spec checks the contract invariants.
+The human-readable reference is [`docs/API.md`](../docs/API.md).
 
 ## Architecture
 
@@ -110,23 +137,31 @@ test/                     auth.e2e-spec.ts
 
 ```bash
 npm run test       # unit specs (no database, no Redis)
-npm run test:e2e   # supertest with mocked PrismaService/JwtService
+npm run test:e2e   # mocked auth e2e + full-app e2e when DATABASE_URL is set
 npm run test:cov   # coverage
 npm run lint
 npm run build
 ```
 
-The e2e suite builds a minimal Nest application around `AuthController` with mocked providers, so it requires no running services. Demo login password comes from `SEED_DEMO_PASSWORD` (required; the seed refuses to run without it).
+`test/auth.e2e-spec.ts` runs around `AuthController` with mocked providers and
+needs no services. `test/api.e2e-spec.ts` boots the real `AppModule` against
+PostgreSQL and Redis (migrations + seed required) and is skipped when
+`DATABASE_URL` is unset. Demo login password comes from `SEED_DEMO_PASSWORD`
+(required; the seed refuses to run without it).
 
 ## Docker
 
 ```bash
+cp .env.example .env   # fill in POSTGRES_PASSWORD, REDIS_PASSWORD, JWT secrets, CORS_ORIGINS
 docker compose up -d --build
-docker compose exec backend npm run prisma:migrate
-docker compose exec backend npm run prisma:seed
+docker compose exec backend node dist/main.js   # already running; seed only if you need demo data
 ```
 
-`docker-compose.yml` starts PostgreSQL 16, Redis 7 and the backend; the Dockerfile uses a builder stage and a production-only runtime image. Override secrets via the environment (or a root `.env`) before deploying; defaults in the compose file are placeholders, not production values.
+`docker-compose.yml` starts PostgreSQL 16, Redis 7, a one-shot `migrate` service
+(`prisma migrate deploy`) and the backend, which waits for the migration to finish. The Dockerfile
+uses a builder stage and a production-only, non-root runtime image with a healthcheck.
+`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` and `CORS_ORIGINS`
+are required; compose refuses to start with placeholders missing instead of silently falling back.
 
 ## Limitations
 

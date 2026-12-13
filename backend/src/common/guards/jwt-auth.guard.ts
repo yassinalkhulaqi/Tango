@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ApiError } from '../api-error';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { AuthUser, JwtPayload } from '../types';
+import { setContextUser } from '../request-context';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -47,6 +48,7 @@ export class JwtAuthGuard implements CanActivate {
         email: payload.email,
         role: payload.role ?? ('USER' as AuthUser['role']),
       };
+      setContextUser(payload.sub);
       return true;
     } catch {
       throw new ApiError(

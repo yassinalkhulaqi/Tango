@@ -63,6 +63,28 @@ export class ResetPasswordDto {
   password: string;
 }
 
+export class MfaCodeDto {
+  @ApiProperty({ description: 'Six-digit TOTP code or a recovery code' })
+  @IsString()
+  @MinLength(6)
+  @MaxLength(32)
+  code: string;
+}
+
+export class MfaChallengeDto extends MfaCodeDto {
+  @ApiProperty({ description: 'Short-lived token returned by login when MFA is required' })
+  @IsString()
+  @MinLength(20)
+  mfaToken: string;
+}
+
+export class StepUpDto {
+  @ApiProperty({ example: 'StrongPass123!' })
+  @IsString()
+  @MinLength(1)
+  password: string;
+}
+
 export class LogoutDto {
   @ApiPropertyOptional()
   @IsOptional()

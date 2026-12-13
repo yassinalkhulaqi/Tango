@@ -35,11 +35,12 @@ class FakeMfaGateway implements MfaGateway {
   }
 
   @override
-  Future<void> confirmEnrollment(String code) async {
+  Future<List<String>> confirmEnrollment(String code) async {
     calls.add('confirmEnrollment:$code');
     _maybeFail();
     _requireDigits(code);
     enabled = true;
+    return const ['AAAA-BBBB-CCCC', 'DDDD-EEEE-FFFF'];
   }
 
   @override
@@ -59,14 +60,21 @@ class FakeMfaGateway implements MfaGateway {
   }
 
   @override
-  Future<void> disable() async {
-    calls.add('disable');
+  Future<void> verifyStepUpCode(String code) async {
+    calls.add('verifyStepUpCode:$code');
+    _maybeFail();
+    _requireDigits(code);
+  }
+
+  @override
+  Future<void> disable(String code) async {
+    calls.add('disable:$code');
     enabled = false;
   }
 
   @override
-  Future<List<String>> regenerateRecoveryCodes() async {
-    calls.add('regenerateRecoveryCodes');
+  Future<List<String>> regenerateRecoveryCodes(String code) async {
+    calls.add('regenerateRecoveryCodes:$code');
     return const ['4444-4444', '5555-5555'];
   }
 

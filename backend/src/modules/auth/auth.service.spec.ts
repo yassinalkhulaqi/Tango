@@ -29,7 +29,7 @@ const user = {
 
 function buildService() {
   const prisma = {
-    user: { findUnique: jest.fn(), create: jest.fn() },
+    user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn().mockResolvedValue({}) },
     refreshToken: {
       create: jest.fn().mockResolvedValue({ id: 'rt-1' }),
       findUnique: jest.fn(),
@@ -46,8 +46,17 @@ function buildService() {
     verifyAsync: jest.fn(),
   };
   const config = { get: jest.fn((key: string) => configValues[key]) };
-  const service = new AuthService(prisma as never, jwt as never, config as never);
-  return { service, prisma, jwt, config };
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const mfa = { verify: jest.fn().mockResolvedValue('totp') };
+  const service = new AuthService(
+    prisma as never,
+    jwt as never,
+    config as never,
+    audit as never,
+
+    mfa as never,
+  );
+  return { service, prisma, jwt, config, audit };
 }
 
 describe('AuthService', () => {
@@ -58,7 +67,7 @@ describe('AuthService', () => {
   };
 
   it('registers a user and stores only a bcrypt hash of the refresh token', async () => {
-    const { service, prisma } = buildService();
+    const { service, prisma, audit } = buildService();
     prisma.user.findUnique.mockResolvedValue(null);
     prisma.user.create.mockResolvedValue(user);
 
@@ -75,6 +84,9 @@ describe('AuthService', () => {
     const stored = prisma.refreshToken.create.mock.calls[0][0].data;
     expect(stored.tokenHash).not.toBe(result.refreshToken);
     expect(await bcrypt.compare(result.refreshToken, stored.tokenHash)).toBe(true);
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'auth.register', actorId: user.id }),
+    );
   });
 
   it('rejects duplicate emails', async () => {

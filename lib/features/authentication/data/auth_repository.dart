@@ -68,6 +68,23 @@ AuthSession parseAuthSession(Map<String, dynamic> body) {
   );
 }
 
+sealed class LoginOutcome {
+  const LoginOutcome();
+}
+
+class LoginSession extends LoginOutcome {
+  const LoginSession(this.session);
+
+  final AuthSession session;
+}
+
+class LoginMfaChallenge extends LoginOutcome {
+  const LoginMfaChallenge({required this.mfaToken, this.expiresIn = 300});
+
+  final String mfaToken;
+  final int expiresIn;
+}
+
 class AuthRepository {
   AuthRepository(this._api, {this.sessionReader, this.restorer});
 
@@ -75,10 +92,27 @@ class AuthRepository {
   final SessionReader? sessionReader;
   final SessionRestorer? restorer;
 
-  Future<AuthSession> login(String email, String password) => _authenticate(
-    '/auth/login',
-    data: {'email': email, 'password': password},
-  );
+  Future<LoginOutcome> login(String email, String password) async {
+    final body = await _api.post(
+      '/auth/login',
+      data: {'email': email, 'password': password},
+    );
+    final data = _dataOf(body);
+    if (data['mfaRequired'] == true) {
+      final token = data['mfaToken']?.toString();
+      if (token == null || token.isEmpty) {
+        throw const ApiException(
+          code: 'invalid_mfa_challenge',
+          message: 'The server did not return an MFA challenge.',
+        );
+      }
+      return LoginMfaChallenge(
+        mfaToken: token,
+        expiresIn: (data['expiresIn'] as num?)?.toInt() ?? 300,
+      );
+    }
+    return LoginSession(parseAuthSession(body));
+  }
 
   Future<AuthSession> register({
     required String displayName,

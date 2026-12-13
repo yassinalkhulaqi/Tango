@@ -24,7 +24,7 @@
 | Golden tests, release flavors | ✅ |
 | AI assistant chat, code-execution sandbox | ⏳ |
 
-> **Honest note:** the client compiles and is wired to the NestJS API (Riverpod + Dio + go_router shell, secure-storage sessions, 6 locales). Phases 0–4 of [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) are delivered. Still planned: AI chat and a real code-execution sandbox; MFA/security-center screens remain clearly labeled previews. Statuses above track the current implementation, not wishes.
+> **Honest note:** the client compiles and is wired to the NestJS API (Riverpod + Dio + go_router shell, secure-storage sessions, 6 locales). Phases 0–4 of [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) are delivered. Still planned: AI chat and a real code-execution sandbox. Statuses above track the current implementation, not wishes.
 
 ---
 
@@ -55,7 +55,9 @@ flowchart LR
 - `backend/prisma/` — schema, migrations and deterministic seed.
 - `archive/legacy_ui/` — reference-only copies of superseded UI layers; not compiled into the app.
 
-Full details: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) and [`UX_BLUEPRINT.md`](UX_BLUEPRINT.md).
+Full details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
+[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md), [`docs/API.md`](docs/API.md) and
+[`UX_BLUEPRINT.md`](UX_BLUEPRINT.md).
 
 ---
 
@@ -69,7 +71,7 @@ Full details: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) and [`UX_BLUEPRINT.
 | Local storage | shared_preferences, flutter_secure_storage |
 | Backend | Node.js 20, TypeScript, NestJS 10 |
 | Database / cache | PostgreSQL 16 + Prisma 5, Redis 7 |
-| Auth | JWT access + rotating refresh tokens (bcrypt hashed at rest) |
+| Auth | JWT access + rotating refresh tokens (bcrypt hashed at rest), TOTP MFA, login lockout |
 | Docs / quality | Swagger/OpenAPI, flutter_test, Jest, ESLint, GitHub Actions |
 
 ---
@@ -141,7 +143,17 @@ List endpoints return `{ "data": [...], "meta": { "nextCursor": "...", "hasMore"
 
 ---
 
+## Security & privacy
+
+- [`SECURITY.md`](SECURITY.md) — reporting a vulnerability, scope and response targets.
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — assets, trust boundaries, STRIDE analysis,
+  attack scenarios and the residual-risk register.
+- [`docs/PRIVACY.md`](docs/PRIVACY.md) — data inventory, retention, user rights and what is
+  deliberately not collected.
+
 ## Contributing
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) first.
 
 1. Fork the repo and create a branch: `git checkout -b feat/short-name`.
 2. Make your change with tests; keep `flutter analyze` and `npm test` clean.

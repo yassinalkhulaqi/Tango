@@ -1,6 +1,7 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
+import { requestContext } from '../request-context';
 
 export const REQUEST_ID_HEADER = 'x-request-id';
 export const REQUEST_ID_RESPONSE_HEADER = 'X-Request-Id';
@@ -79,6 +80,6 @@ export class RequestContextMiddleware implements NestMiddleware {
       );
     });
 
-    next();
+    requestContext.run({ requestId }, () => next());
   }
 }

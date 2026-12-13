@@ -53,6 +53,19 @@ environment publicly.
 
 ## Validation checklist
 
+Additional checks (the BOM one is enforced by a unit test):
+
+- Migration SQL files are UTF-8 **without** a BOM. PostgreSQL rejects a leading
+  BOM with `syntax error at or near "\u{feff}"`.
+- Migrations and the schema do not drift:
+
+  ```bash
+  npx prisma migrate deploy
+  npx prisma migrate diff \
+    --from-url "$DATABASE_URL" \
+    --to-schema-datamodel prisma/schema.prisma \
+    --exit-code   # exits 0 with "No difference detected."
+  ```
 - `DATABASE_URL` is set (otherwise even `npx prisma validate` fails with P1012).
 - `npx prisma validate` reports the schema is valid.
 - `backend/prisma/migrations/migration_lock.toml` declares `postgresql`.
@@ -65,3 +78,18 @@ Prisma does not auto-rollback deployed migrations. To undo a change, author a
 new forward migration that reverses it and deploy that; do not edit an already
 applied migration file. For local development only, `prisma migrate reset`
 drops the database and re-applies all migrations plus the seed.
+
+## Real-infrastructure tests
+
+`test/api.e2e-spec.ts` boots the full application against a real PostgreSQL and
+Redis and is skipped automatically when `DATABASE_URL` is absent:
+
+```bash
+export DATABASE_URL="postgresql://codebro:codebro-test@localhost:5432/codebro_test?schema=public"
+export SEED_DEMO_PASSWORD="demo-pass-123"
+npm run prisma:migrate:deploy
+npm run prisma:seed
+npm run test:e2e
+```
+
+CI runs the same flow with Postgres 16 and Redis 7 service containers.

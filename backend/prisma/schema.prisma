@@ -123,6 +123,10 @@ model User {
   lastActiveAt   DateTime?
   role           Role      @default(USER)
   settings       Json      @default("{}")
+  failedLoginAttempts Int  @default(0)
+  lockedUntil    DateTime?
+  mfaEnabled     Boolean   @default(false)
+  mfaSecret      String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -143,6 +147,8 @@ model User {
   postComments           PostComment[]
   notifications          Notification[]
   dailyQuests            DailyQuest[]
+  auditLogs              AuditLog[]
+  mfaRecoveryCodes       MfaRecoveryCode[]
 
   @@index([xp])
   @@index([streakCount])
@@ -163,6 +169,38 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Single-use MFA recovery code (SHA-256 hash; codes are high-entropy).
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Append-only security event trail. `action` is a namespaced string
+/// (see AuditActions in the backend) so new events need no migration.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json     @default("{}")
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
 }
 
 /// Single-use password reset token. The lookupHash is a fast indexed lookup

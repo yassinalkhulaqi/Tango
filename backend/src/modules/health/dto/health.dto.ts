@@ -16,3 +16,14 @@ export class HealthResponseDto {
   @ApiProperty()
   timestamp!: string;
 }
+
+export class LivenessResponseDto {
+  @ApiProperty({ enum: ['ok'] })
+  status!: 'ok';
+
+  @ApiProperty()
+  uptimeSeconds!: number;
+
+  @ApiProperty()
+  timestamp!: string;
+}

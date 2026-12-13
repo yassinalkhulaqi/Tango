@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/state/app_providers.dart';
 import '../../data/auth_repository.dart';
+import '../../data/mfa_repository.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -49,18 +50,25 @@ class _LoginPageState extends ConsumerState<LoginPage>
   Future<void> _login() async {
     setState(() => _isLoading = true);
     try {
-      final session = await ref
+      final outcome = await ref
           .read(authRepositoryProvider)
           .login(_emailController.text.trim(), _passwordController.text);
-      await ref
-          .read(sessionProvider.notifier)
-          .signIn(
-            accessToken: session.accessToken!,
-            refreshToken: session.refreshToken ?? '',
-            userId: session.userId,
-          );
-      if (!mounted) return;
-      GoRouter.of(context).go('/home');
+      switch (outcome) {
+        case LoginSession(:final session):
+          await ref
+              .read(sessionProvider.notifier)
+              .signIn(
+                accessToken: session.accessToken!,
+                refreshToken: session.refreshToken ?? '',
+                userId: session.userId,
+              );
+          if (!mounted) return;
+          GoRouter.of(context).go('/home');
+        case LoginMfaChallenge(:final mfaToken):
+          ref.read(pendingMfaTokenProvider.notifier).state = mfaToken;
+          if (!mounted) return;
+          GoRouter.of(context).go('/verify-2fa?returnTo=/home');
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

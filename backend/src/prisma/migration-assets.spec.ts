@@ -27,6 +27,39 @@ describe('Prisma migration and seed assets', () => {
     }
   });
 
+  it('ships the audit-log migration with its indexes and foreign key', () => {
+    const sql = read('prisma/migrations/20261213000000_audit_log/migration.sql');
+    expect(sql).toContain('CREATE TABLE "AuditLog"');
+    expect(sql).toContain('"AuditLog_actorId_createdAt_idx"');
+    expect(sql).toContain('"AuditLog_action_createdAt_idx"');
+    expect(sql).toContain('FOREIGN KEY ("actorId") REFERENCES "User"("id")');
+    expect(sql).toContain('ON DELETE SET NULL');
+  });
+
+  it('ships the login-lockout migration', () => {
+    const sql = read('prisma/migrations/20261213010000_login_lockout/migration.sql');
+    expect(sql).toContain('"failedLoginAttempts" INTEGER NOT NULL DEFAULT 0');
+    expect(sql).toContain('"lockedUntil" TIMESTAMP(3)');
+  });
+
+  it('ships the MFA migration', () => {
+    const sql = read('prisma/migrations/20261213020000_mfa/migration.sql');
+    expect(sql).toContain('"mfaEnabled" BOOLEAN NOT NULL DEFAULT false');
+    expect(sql).toContain('"mfaSecret" TEXT');
+    expect(sql).toContain('CREATE TABLE "MfaRecoveryCode"');
+    expect(sql).toContain('ON DELETE CASCADE');
+  });
+
+  it('ships BOM-free migration SQL', () => {
+    const root = path.join(backendRoot, 'prisma/migrations');
+    for (const entry of fs.readdirSync(root)) {
+      const file = path.join(root, entry, 'migration.sql');
+      if (!fs.existsSync(file)) continue;
+      const bytes = fs.readFileSync(file);
+      expect(bytes[0] === 0xef && bytes[1] === 0xbb).toBe(false);
+    }
+  });
+
   it('declares a PostgreSQL datasource driven by DATABASE_URL', () => {
     const schema = read('prisma/schema.prisma');
     expect(schema).toContain('provider = "postgresql"');

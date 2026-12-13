@@ -7,6 +7,53 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Contributor documentation: `CONTRIBUTING.md` (setup, gates, style, security-sensitive
+  changes, PR checklist), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and
+  `docs/ARCHITECTURE.md` (system context, layering, request lifecycle, data consistency,
+  deployment topology, extension points). README links the full document set.
+- Client session hardening: a narrow `SessionStore` contract (testable without
+  platform channels), single-flight refresh covered by a concurrency test, automatic local
+  session expiry when a refresh is rejected, and sign-out that never fails because server
+  revocation failed.
+- Committed OpenAPI contract (`backend/openapi.json`) with a deterministic generator, a CI
+  drift gate, invariant tests, and a human-readable `docs/API.md` reference.
+- Real-infrastructure backend e2e suite (`test/api.e2e-spec.ts`) that boots the full app against
+  PostgreSQL 16 and Redis 7: health probes, registration/login, course catalogue, enrollment and
+  lesson XP, leaderboards, refresh-token rotation with reuse detection, password reset and the
+  complete MFA challenge flow. CI runs it with service containers.
+- Database validation tooling: migration/schema drift check, BOM-free migration guard and a
+  documented local e2e setup in `backend/docs/DATABASE.md`.
+
+### Fixed
+- The initial Prisma migration started with a UTF-8 BOM, which PostgreSQL rejects, so
+  `prisma migrate deploy` could never apply on a fresh database. The BOM is removed and guarded
+  by a unit test.
+- Real TOTP two-factor authentication end to end: RFC 6238 TOTP (±1 step window), AES-256-GCM
+  encrypted secrets at rest, 10 single-use SHA-256 recovery codes, enroll/confirm/challenge/
+  verify/disable/rotate endpoints, a short-lived MFA challenge token on login and a step-up
+  password re-verification endpoint. The client gateway now talks to the API (preview gateway
+  removed), login handles the MFA challenge, and every MFA operation is audited.
+- Secret hygiene: `.gitleaks.toml` (default rules + JWT-secret rule), `scripts/scan-secrets.sh`
+  for staged/history scans, full-history gitleaks scan in CI, and hardened `.gitignore` for
+  env files, keys and keystores. The full history scan is clean.
+- Per-account login lockout: five consecutive failures lock the account with exponential
+  backoff (1 min → 5 min → 15 min → 1 h), correct passwords are rejected while locked, a
+  successful login or password reset clears the counters, and locks are audited.
+- Security audit trail: append-only `AuditLog` model with a migration, a globally available
+  `AuditService` (best-effort writes that never break a request), request-id correlation via
+  AsyncLocalStorage, events for register/login/login-failed/logout/refresh-reuse/password-reset,
+  and an admin-only paginated `GET /admin/audit-logs`.
+- Security documentation: `SECURITY.md` (disclosure policy, architecture summary, deployment
+  checklist), `docs/THREAT_MODEL.md` (STRIDE, attack scenarios, residual-risk register) and
+  `docs/PRIVACY.md` (data inventory, retention, user rights, minimization review).
+- Backend production hardening: graceful shutdown hooks, configurable request body limit,
+  `trust proxy` support, `LOG_LEVEL` wiring, split `/health/live` and `/health/ready` probes,
+  a non-root Docker runtime with healthcheck and `dumb-init`, and a compose stack that runs
+  `prisma migrate deploy` before the API and refuses to start without real secrets.
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - `GET /lessons/:id` backend endpoint for single-lesson fetches.
 - `SkeletonBlock` loading placeholders in the canonical async-state views.
 - Flutter API-contract and shell-navigation tests.
@@ -39,6 +86,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   read the stored user role instead of trusting a possibly stale JWT claim.
 
 ### Fixed
+- Backend dependency audit: upgraded NestJS 10 → 11.2 (Express 5 line) and refreshed the
+  lockfile; `npm audit --omit=dev` now reports zero vulnerabilities. Remaining advisories are
+  confined to the dev-only build/lint toolchain and never ship in the production image.
 - `ListTile` ink splashes were hidden inside a decorated container on Profile;
   the row now uses a `Material` surface.
 - The Profile statistics cards overflowed by 1.2px at 360dp width.
@@ -52,6 +102,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - Quiz, playground and lesson screens fully localized in all six locales (17 more keys).
 - Accessible semantic labels/tooltips on navigation and icon-only actions; RTL tab and nav order fixed.
 - Premium splash is now the app's first route; connected screens import one canonical UI barrel.
@@ -70,6 +124,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [1.0.0] - 2026-11-25
 
 ### Added
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - Flutter client: Riverpod + go_router shell, typed routes and auth redirect, Dio client
   with token refresh/retry, six-locale i18n with RTL support, tokenized design system.
 - NestJS REST API with Prisma/PostgreSQL/Redis, twelve feature modules, deterministic seed,

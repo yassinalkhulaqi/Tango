@@ -8,18 +8,35 @@ import { ApiError } from '../../common/api-error';
 import { toPublicUser } from '../../common/mappers';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtPayload } from '../../common/types';
+import { AuditActions } from '../audit/audit.constants';
+import { AuditService } from '../audit/audit.service';
 import {
   ForgotPasswordDto,
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
 } from './dto/auth.dto';
+import { isLocked, lockoutDurationMs } from './lockout';
+import { MfaService } from './mfa.service';
 
 export interface AuthResult {
   user: ReturnType<typeof toPublicUser>;
   accessToken: string;
   refreshToken: string;
   tokenType: 'Bearer';
+  expiresIn: number;
+}
+
+export interface MfaChallengeResult {
+  mfaRequired: true;
+  mfaToken: string;
+  expiresIn: number;
+}
+
+export type LoginResult = AuthResult | MfaChallengeResult;
+
+export interface StepUpResult {
+  stepUpToken: string;
   expiresIn: number;
 }
 
@@ -37,6 +54,8 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly audit: AuditService,
+    private readonly mfa: MfaService,
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
@@ -69,20 +88,149 @@ export class AuthService {
         locale: dto.locale ?? Locale.en,
       },
     });
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authRegister,
+      targetType: 'user',
+      targetId: user.id,
+    });
     return this.issueTokens(user);
   }
 
-  async login(dto: LoginDto): Promise<AuthResult> {
+  async login(dto: LoginDto): Promise<LoginResult> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    if (!user) {
+      await this.audit.record({ action: AuditActions.authLoginFailed });
+      throw this.invalidCredentials();
+    }
+
+    const now = new Date();
+    const locked = isLocked(user.lockedUntil, now);
+    // Always run bcrypt so a locked account is not distinguishable by timing.
+    const passwordOk = await bcrypt.compare(dto.password, user.passwordHash);
+    if (locked || !passwordOk) {
+      if (!locked) {
+        await this.registerFailedAttempt(user.id, user.failedLoginAttempts, now);
+      }
+      await this.audit.record({
+        actorId: user.id,
+        action: AuditActions.authLoginFailed,
+      });
+      throw this.invalidCredentials();
+    }
+
+    if ((user.failedLoginAttempts ?? 0) > 0 || user.lockedUntil) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, lockedUntil: null },
+      });
+    }
+
+    if (user.mfaEnabled) {
+      return this.issueMfaChallenge(user.id);
+    }
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authLogin,
+      targetType: 'user',
+      targetId: user.id,
+    });
+    return this.issueTokens(user);
+  }
+
+  async issueMfaChallenge(userId: string): Promise<MfaChallengeResult> {
+    const mfaToken = await this.jwt.signAsync(
+      { sub: userId, type: 'mfa' },
+      { secret: this.accessSecret, expiresIn: '5m' as never },
+    );
+    return { mfaRequired: true, mfaToken, expiresIn: 300 };
+  }
+
+  async completeMfaChallenge(mfaToken: string, code: string): Promise<AuthResult> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwt.verifyAsync<JwtPayload>(mfaToken, {
+        secret: this.accessSecret,
+      });
+    } catch {
       throw new ApiError(
         HttpStatus.UNAUTHORIZED,
-        'INVALID_CREDENTIALS',
-        'Invalid email or password',
+        'INVALID_MFA_TOKEN',
+        'The MFA challenge is invalid or expired',
       );
     }
+    if (payload.type !== 'mfa' || !payload.sub) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_MFA_TOKEN',
+        'The MFA challenge is invalid or expired',
+      );
+    }
+    await this.mfa.verify(payload.sub, code);
+    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+    if (!user) {
+      throw new ApiError(HttpStatus.UNAUTHORIZED, 'INVALID_MFA_TOKEN', 'User not found');
+    }
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authLogin,
+      targetType: 'user',
+      targetId: user.id,
+      metadata: { factor: 'mfa' },
+    });
     return this.issueTokens(user);
+  }
+
+  async stepUp(userId: string, password: string): Promise<StepUpResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      throw this.invalidCredentials();
+    }
+    const stepUpToken = await this.jwt.signAsync(
+      { sub: user.id, type: 'step_up' },
+      { secret: this.accessSecret, expiresIn: '5m' as never },
+    );
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authStepUp,
+      targetType: 'user',
+      targetId: user.id,
+    });
+    return { stepUpToken, expiresIn: 300 };
+  }
+
+  private invalidCredentials(): ApiError {
+    return new ApiError(
+      HttpStatus.UNAUTHORIZED,
+      'INVALID_CREDENTIALS',
+      'Invalid email or password',
+    );
+  }
+
+  private async registerFailedAttempt(
+    userId: string,
+    previousAttempts: number,
+    now: Date,
+  ): Promise<void> {
+    const attempts = (previousAttempts ?? 0) + 1;
+    const durationMs = lockoutDurationMs(attempts);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        failedLoginAttempts: attempts,
+        ...(durationMs > 0 ? { lockedUntil: new Date(now.getTime() + durationMs) } : {}),
+      },
+    });
+    if (durationMs > 0) {
+      await this.audit.record({
+        actorId: userId,
+        action: AuditActions.authAccountLocked,
+        targetType: 'user',
+        targetId: userId,
+        metadata: { failedAttempts: attempts, lockedForMs: durationMs },
+      });
+    }
   }
 
   async refresh(refreshToken: string): Promise<AuthResult> {
@@ -118,6 +266,12 @@ export class AuthService {
         where: { userId: payload.sub, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      await this.audit.record({
+        actorId: payload.sub,
+        action: AuditActions.authRefreshReuse,
+        targetType: 'user',
+        targetId: payload.sub,
+      });
       throw new ApiError(
         HttpStatus.UNAUTHORIZED,
         'INVALID_REFRESH_TOKEN',
@@ -152,6 +306,12 @@ export class AuthService {
   }
 
   async logout(userId: string, refreshToken?: string): Promise<{ revoked: boolean }> {
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.authLogout,
+      targetType: 'user',
+      targetId: userId,
+    });
     if (refreshToken) {
       try {
         const payload = await this.jwt.verifyAsync<JwtPayload>(refreshToken, {
@@ -189,6 +349,12 @@ export class AuthService {
     });
     if (!user) return generic;
 
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.passwordResetRequested,
+      targetType: 'user',
+      targetId: user.id,
+    });
     const token = randomBytes(32).toString('hex');
     await this.prisma.passwordResetToken.create({
       data: {
@@ -223,7 +389,7 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: record.userId },
-        data: { passwordHash },
+        data: { passwordHash, failedLoginAttempts: 0, lockedUntil: null },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: record.id },
@@ -238,6 +404,12 @@ export class AuthService {
         data: { revokedAt: new Date() },
       }),
     ]);
+    await this.audit.record({
+      actorId: record.userId,
+      action: AuditActions.passwordResetCompleted,
+      targetType: 'user',
+      targetId: record.userId,
+    });
     return { reset: true };
   }
 
