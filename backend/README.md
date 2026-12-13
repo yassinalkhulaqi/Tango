@@ -102,6 +102,17 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | GET | `/health/live` | – | Liveness probe (process only) |
 | GET | `/health/ready` | – | Readiness probe (503 when the database is unreachable) |
 
+## OpenAPI
+
+`openapi.json` is committed and generated from the application:
+
+```bash
+npm run openapi:generate   # writes openapi.json (no DB needed)
+```
+
+CI regenerates it and fails on drift; a unit spec checks the contract invariants.
+The human-readable reference is [`docs/API.md`](../docs/API.md).
+
 ## Architecture
 
 ```

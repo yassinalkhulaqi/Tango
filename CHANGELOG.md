@@ -7,6 +7,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Committed OpenAPI contract (`backend/openapi.json`) with a deterministic generator, a CI
+  drift gate, invariant tests, and a human-readable `docs/API.md` reference.
 - Real-infrastructure backend e2e suite (`test/api.e2e-spec.ts`) that boots the full app against
   PostgreSQL 16 and Redis 7: health probes, registration/login, course catalogue, enrollment and
   lesson XP, leaderboards, refresh-token rotation with reuse detection, password reset and the

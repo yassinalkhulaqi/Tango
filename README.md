@@ -55,7 +55,7 @@ flowchart LR
 - `backend/prisma/` — schema, migrations and deterministic seed.
 - `archive/legacy_ui/` — reference-only copies of superseded UI layers; not compiled into the app.
 
-Full details: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) and [`UX_BLUEPRINT.md`](UX_BLUEPRINT.md).
+Full details: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md), [`docs/API.md`](docs/API.md) and [`UX_BLUEPRINT.md`](UX_BLUEPRINT.md).
 
 ---
 
