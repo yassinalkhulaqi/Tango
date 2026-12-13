@@ -24,7 +24,7 @@
 | Golden tests, release flavors | ✅ |
 | AI assistant chat, code-execution sandbox | ⏳ |
 
-> **Honest note:** the client compiles and is wired to the NestJS API (Riverpod + Dio + go_router shell, secure-storage sessions, 6 locales). Phases 0–4 of [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) are delivered. Still planned: AI chat and a real code-execution sandbox; MFA/security-center screens remain clearly labeled previews. Statuses above track the current implementation, not wishes.
+> **Honest note:** the client compiles and is wired to the NestJS API (Riverpod + Dio + go_router shell, secure-storage sessions, 6 locales). Phases 0–4 of [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) are delivered. Still planned: AI chat and a real code-execution sandbox. Statuses above track the current implementation, not wishes.
 
 ---
 
@@ -69,7 +69,7 @@ Full details: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) and [`UX_BLUEPRINT.
 | Local storage | shared_preferences, flutter_secure_storage |
 | Backend | Node.js 20, TypeScript, NestJS 10 |
 | Database / cache | PostgreSQL 16 + Prisma 5, Redis 7 |
-| Auth | JWT access + rotating refresh tokens (bcrypt hashed at rest) |
+| Auth | JWT access + rotating refresh tokens (bcrypt hashed at rest), TOTP MFA, login lockout |
 | Docs / quality | Swagger/OpenAPI, flutter_test, Jest, ESLint, GitHub Actions |
 
 ---

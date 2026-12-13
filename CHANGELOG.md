@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Real TOTP two-factor authentication end to end: RFC 6238 TOTP (±1 step window), AES-256-GCM
+  encrypted secrets at rest, 10 single-use SHA-256 recovery codes, enroll/confirm/challenge/
+  verify/disable/rotate endpoints, a short-lived MFA challenge token on login and a step-up
+  password re-verification endpoint. The client gateway now talks to the API (preview gateway
+  removed), login handles the MFA challenge, and every MFA operation is audited.
 - Secret hygiene: `.gitleaks.toml` (default rules + JWT-secret rule), `scripts/scan-secrets.sh`
   for staged/history scans, full-history gitleaks scan in CI, and hardened `.gitignore` for
   env files, keys and keystores. The full history scan is clean.

@@ -94,7 +94,7 @@ flowchart LR
 | Info disclosure | Token leaked via logs | Bodies/tokens are never logged; only method/path/status/userId | Mitigated |
 | **D**oS | Password-spray across many accounts | Per-IP throttle plus per-account exponential lockout (5 failures → 1 min → 5 min → 15 min → 1 h) | Mitigated |
 | **E**levation | JWT role claim tampered to admin | RolesGuard reads the stored user role, not the JWT claim | Mitigated |
-| Elevation | Second factor bypass | MFA is not enforced server-side yet (client preview) | **Open** (planned) |
+| Elevation | Second factor bypass | Server-side TOTP MFA with encrypted secrets, single-use recovery codes, MFA challenge JWTs | Mitigated |
 
 ### 5.2 API surface (all modules)
 
@@ -154,7 +154,7 @@ flowchart LR
 
 | Id | Risk | Likelihood | Impact | Treatment |
 | --- | --- | --- | --- | --- |
-| R1 | No server-side MFA enforcement | Medium | High | Deliver TOTP MFA end-to-end (`feat/auth-mfa-totp`) |
+| R1 | ~~No server-side MFA enforcement~~ | Medium | High | **Resolved**: TOTP MFA enforced server-side |
 | R2 | ~~No per-account lockout~~ | Medium | Medium | **Resolved**: exponential lockout with audit events |
 | R3 | No security audit ledger | Medium | Medium | Deliver `AuditLog` (`feat/backend-audit-log`) |
 | R4 | Access token valid after logout | Low | Medium | Short TTL; optional denylist in a later branch |

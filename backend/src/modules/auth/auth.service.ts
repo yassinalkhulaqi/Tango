@@ -17,12 +17,26 @@ import {
   ResetPasswordDto,
 } from './dto/auth.dto';
 import { isLocked, lockoutDurationMs } from './lockout';
+import { MfaService } from './mfa.service';
 
 export interface AuthResult {
   user: ReturnType<typeof toPublicUser>;
   accessToken: string;
   refreshToken: string;
   tokenType: 'Bearer';
+  expiresIn: number;
+}
+
+export interface MfaChallengeResult {
+  mfaRequired: true;
+  mfaToken: string;
+  expiresIn: number;
+}
+
+export type LoginResult = AuthResult | MfaChallengeResult;
+
+export interface StepUpResult {
+  stepUpToken: string;
   expiresIn: number;
 }
 
@@ -41,6 +55,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
+    private readonly mfa: MfaService,
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
@@ -82,7 +97,7 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
-  async login(dto: LoginDto): Promise<AuthResult> {
+  async login(dto: LoginDto): Promise<LoginResult> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -111,6 +126,10 @@ export class AuthService {
         data: { failedLoginAttempts: 0, lockedUntil: null },
       });
     }
+
+    if (user.mfaEnabled) {
+      return this.issueMfaChallenge(user.id);
+    }
     await this.audit.record({
       actorId: user.id,
       action: AuditActions.authLogin,
@@ -118,6 +137,67 @@ export class AuthService {
       targetId: user.id,
     });
     return this.issueTokens(user);
+  }
+
+  async issueMfaChallenge(userId: string): Promise<MfaChallengeResult> {
+    const mfaToken = await this.jwt.signAsync(
+      { sub: userId, type: 'mfa' },
+      { secret: this.accessSecret, expiresIn: '5m' as never },
+    );
+    return { mfaRequired: true, mfaToken, expiresIn: 300 };
+  }
+
+  async completeMfaChallenge(mfaToken: string, code: string): Promise<AuthResult> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwt.verifyAsync<JwtPayload>(mfaToken, {
+        secret: this.accessSecret,
+      });
+    } catch {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_MFA_TOKEN',
+        'The MFA challenge is invalid or expired',
+      );
+    }
+    if (payload.type !== 'mfa' || !payload.sub) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_MFA_TOKEN',
+        'The MFA challenge is invalid or expired',
+      );
+    }
+    await this.mfa.verify(payload.sub, code);
+    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+    if (!user) {
+      throw new ApiError(HttpStatus.UNAUTHORIZED, 'INVALID_MFA_TOKEN', 'User not found');
+    }
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authLogin,
+      targetType: 'user',
+      targetId: user.id,
+      metadata: { factor: 'mfa' },
+    });
+    return this.issueTokens(user);
+  }
+
+  async stepUp(userId: string, password: string): Promise<StepUpResult> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      throw this.invalidCredentials();
+    }
+    const stepUpToken = await this.jwt.signAsync(
+      { sub: user.id, type: 'step_up' },
+      { secret: this.accessSecret, expiresIn: '5m' as never },
+    );
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authStepUp,
+      targetType: 'user',
+      targetId: user.id,
+    });
+    return { stepUpToken, expiresIn: 300 };
   }
 
   private invalidCredentials(): ApiError {

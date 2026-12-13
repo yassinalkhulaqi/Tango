@@ -60,7 +60,8 @@ agreed window before publishing details.
 - **Authentication** – short-lived JWT access tokens (default 15 min) plus rotating refresh
   tokens (default 7 d). Refresh tokens are stored as bcrypt hashes in PostgreSQL, rotated on every
   use, and a reused token revokes the whole family. Passwords use bcrypt with a configurable cost
-  (default 12).
+  (default 12). TOTP MFA (RFC 6238, encrypted secrets at rest, single-use hashed recovery codes)
+  and per-account exponential login lockout are enforced server-side.
 - **Password reset** – 256-bit random tokens, indexed SHA-256 lookup hash + bcrypt verification,
   single use, 30 min TTL, generic responses (no account enumeration), sessions revoked on reset.
 - **Authorization** – global JWT guard with `@Public()` opt-outs, role guard for admin routes,
@@ -107,6 +108,6 @@ toolchain are reviewed but do not block releases because they never ship in the 
 ## Known limitations
 
 Tracked in `docs/THREAT_MODEL.md` §7 and `BLOCKERS.md`: email verification is not yet enforced,
-MFA is being delivered, and access tokens remain valid until expiry after a logout (refresh
-tokens are revoked immediately). Per-account login lockout is implemented with exponential
-backoff.
+and access tokens remain valid until expiry after a logout (refresh tokens are revoked
+immediately). Per-account login lockout and TOTP MFA (with hashed single-use recovery codes)
+are implemented.

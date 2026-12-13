@@ -19,6 +19,20 @@ export const AuditActions = {
   passwordResetRequested: 'auth.password_reset_requested',
   /** The password was changed through the reset flow. */
   passwordResetCompleted: 'auth.password_reset_completed',
+  /** A short-lived step-up token was issued after password re-verification. */
+  authStepUp: 'auth.step_up',
+  /** A TOTP enrollment was started (secret generated, not yet confirmed). */
+  mfaEnrollmentStarted: 'mfa.enrollment_started',
+  /** TOTP was confirmed and enabled for the account. */
+  mfaEnabled: 'mfa.enabled',
+  /** TOTP was disabled (requires a valid code). */
+  mfaDisabled: 'mfa.disabled',
+  /** A TOTP or recovery code was rejected. */
+  mfaChallengeFailed: 'mfa.challenge_failed',
+  /** A single-use recovery code was consumed. */
+  mfaRecoveryUsed: 'mfa.recovery_used',
+  /** The recovery-code set was rotated. */
+  mfaRecoveryCodesRegenerated: 'mfa.recovery_codes_regenerated',
 } as const;
 
 export type AuditAction = (typeof AuditActions)[keyof typeof AuditActions];

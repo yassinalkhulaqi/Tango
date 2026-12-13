@@ -47,11 +47,14 @@ function buildService() {
   };
   const config = { get: jest.fn((key: string) => configValues[key]) };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const mfa = { verify: jest.fn().mockResolvedValue('totp') };
   const service = new AuthService(
     prisma as never,
     jwt as never,
     config as never,
     audit as never,
+
+    mfa as never,
   );
   return { service, prisma, jwt, config, audit };
 }

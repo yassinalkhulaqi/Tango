@@ -42,6 +42,14 @@ describe('Prisma migration and seed assets', () => {
     expect(sql).toContain('"lockedUntil" TIMESTAMP(3)');
   });
 
+  it('ships the MFA migration', () => {
+    const sql = read('prisma/migrations/20261213020000_mfa/migration.sql');
+    expect(sql).toContain('"mfaEnabled" BOOLEAN NOT NULL DEFAULT false');
+    expect(sql).toContain('"mfaSecret" TEXT');
+    expect(sql).toContain('CREATE TABLE "MfaRecoveryCode"');
+    expect(sql).toContain('ON DELETE CASCADE');
+  });
+
   it('declares a PostgreSQL datasource driven by DATABASE_URL', () => {
     const schema = read('prisma/schema.prisma');
     expect(schema).toContain('provider = "postgresql"');

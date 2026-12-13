@@ -47,11 +47,14 @@ async function buildService(overrides: Record<string, unknown> = {}) {
   };
   const config = { get: jest.fn((key: string) => configValues[key]) };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const mfa = { verify: jest.fn().mockResolvedValue('totp') };
   const service = new AuthService(
     prisma as never,
     jwt as never,
     config as never,
     audit as never,
+
+    mfa as never,
   );
   return { service, prisma, audit, user };
 }
@@ -111,7 +114,7 @@ describe('AuthService login lockout', () => {
       password: 'CorrectPass123!',
     });
 
-    expect(result.accessToken).toBe('signed.token');
+    expect(result).toEqual(expect.objectContaining({ accessToken: 'signed.token' }));
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
       data: { failedLoginAttempts: 0, lockedUntil: null },

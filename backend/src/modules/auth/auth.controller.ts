@@ -15,13 +15,17 @@ import { Public } from '../../common/decorators/public.decorator';
 import { toPublicUser } from '../../common/mappers';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from './auth.service';
+import { MfaService } from './mfa.service';
 import {
   ForgotPasswordDto,
   LoginDto,
   LogoutDto,
+  MfaChallengeDto,
+  MfaCodeDto,
   RefreshDto,
   RegisterDto,
   ResetPasswordDto,
+  StepUpDto,
 } from './dto/auth.dto';
 
 @ApiTags('auth')
@@ -29,6 +33,7 @@ import {
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly mfa: MfaService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -44,9 +49,20 @@ export class AuthController {
   @Throttle({ auth: { limit: 5, ttl: 60000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Authenticate with email and password' })
+  @ApiOperation({
+    summary: 'Authenticate with email and password (may return an MFA challenge)',
+  })
   async login(@Body() dto: LoginDto) {
     return { data: await this.auth.login(dto) };
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 10, ttl: 60000 } })
+  @Post('mfa/challenge')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Complete an MFA challenge with a TOTP or recovery code' })
+  async mfaChallenge(@Body() dto: MfaChallengeDto) {
+    return { data: await this.auth.completeMfaChallenge(dto.mfaToken, dto.code) };
   }
 
   @Public()
@@ -82,6 +98,72 @@ export class AuthController {
   @ApiOperation({ summary: 'Set a new password with a single-use reset token' })
   async resetPassword(@Body() dto: ResetPasswordDto) {
     return { data: await this.auth.resetPassword(dto) };
+  }
+
+  @Get('mfa')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Two-factor status for the current user' })
+  async mfaStatus(@CurrentUser() user: AuthUser) {
+    return { data: await this.mfa.status(user.id) };
+  }
+
+  @Post('mfa/enroll')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Start TOTP enrollment and return the secret once' })
+  async mfaEnroll(@CurrentUser() user: AuthUser) {
+    return { data: await this.mfa.enroll(user.id) };
+  }
+
+  @Post('mfa/confirm')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Confirm TOTP enrollment and return recovery codes once' })
+  async mfaConfirm(@CurrentUser() user: AuthUser, @Body() dto: MfaCodeDto) {
+    return { data: await this.mfa.confirm(user.id, dto.code) };
+  }
+
+  @Post('mfa/disable')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Disable two-factor authentication (requires a valid code)' })
+  async mfaDisable(@CurrentUser() user: AuthUser, @Body() dto: MfaCodeDto) {
+    await this.mfa.disable(user.id, dto.code);
+    return { data: { disabled: true } };
+  }
+
+  @Post('mfa/verify')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Verify a TOTP or recovery code for step-up' })
+  async mfaVerify(@CurrentUser() user: AuthUser, @Body() dto: MfaCodeDto) {
+    const factor = await this.mfa.verify(user.id, dto.code);
+    return { data: { verified: true, factor } };
+  }
+
+  @Post('mfa/recovery-codes')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Rotate recovery codes (requires a valid code)' })
+  async mfaRegenerateRecoveryCodes(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: MfaCodeDto,
+  ) {
+    return { data: await this.mfa.regenerateRecoveryCodes(user.id, dto.code) };
+  }
+
+  @Post('step-up')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Re-verify the password and issue a short-lived step-up token' })
+  async stepUp(@CurrentUser() user: AuthUser, @Body() dto: StepUpDto) {
+    return { data: await this.auth.stepUp(user.id, dto.password) };
   }
 
   @Get('me')

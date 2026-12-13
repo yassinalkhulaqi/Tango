@@ -120,7 +120,7 @@ void main() {
     await controller.beginEnrollment();
     await controller.submitCode('654321', flow: MfaFlow.enrollment);
 
-    await controller.disable();
+    await controller.disable("123456");
 
     expect(controller.state.enabled, isFalse);
     expect(controller.state.enrollment, isNull);

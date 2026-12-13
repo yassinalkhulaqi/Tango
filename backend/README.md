@@ -35,6 +35,7 @@ If `prisma generate` did not run, run `npm run prisma:generate` manually before 
 | `REDIS_ENABLED` | `true` | Set `false` to force Postgres-only leaderboards |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_DB` / `REDIS_PASSWORD` | `localhost` / `6379` / `0` / `` | ioredis connection |
 | `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | long random strings | Separate signing secrets |
+| `MFA_ENCRYPTION_KEY` | base64 32 bytes | Encrypts TOTP secrets at rest (falls back to HKDF from the access secret) |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | `15m` / `7d` | Token lifetimes |
 | `BCRYPT_ROUNDS` | `12` | Password/token hash cost |
 | `THROTTLE_TTL` / `THROTTLE_LIMIT` | `60000` / `100` | Rate limiting window (ms) / max requests |
@@ -59,6 +60,14 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | POST | `/auth/forgot-password` | – | Issue a single-use reset token (generic response) |
 | POST | `/auth/reset-password` | – | Set a new password with that token, revoking sessions |
 | GET | `/auth/me` | 🔒 | Current user |
+| POST | `/auth/mfa/challenge` | – | Exchange an MFA challenge token + TOTP/recovery code for tokens |
+| GET | `/auth/mfa` | 🔒 | MFA status (enabled / pending) |
+| POST | `/auth/mfa/enroll` | 🔒 | Start TOTP enrollment (secret returned once) |
+| POST | `/auth/mfa/confirm` | 🔒 | Confirm TOTP; returns recovery codes once |
+| POST | `/auth/mfa/verify` | 🔒 | Verify a TOTP/recovery code for step-up |
+| POST | `/auth/mfa/disable` | 🔒 | Disable MFA (requires a valid code) |
+| POST | `/auth/mfa/recovery-codes` | 🔒 | Rotate recovery codes (requires a valid code) |
+| POST | `/auth/step-up` | 🔒 | Re-verify the password, returns a short-lived step-up token |
 | GET | `/users/me`, `PATCH /users/me` | 🔒 | Profile read/update |
 | GET/PATCH | `/users/settings` | 🔒 | User settings |
 | GET | `/users/search?q=&limit=&cursor=` | 🔒 | Search users |

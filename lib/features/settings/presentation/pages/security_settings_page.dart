@@ -34,31 +34,51 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
       return;
     }
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final codeController = TextEditingController();
+    final code = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: Text(l10n.disableTwoFactor),
-        content: Text(
-          l10n.stepUpMessage,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.verificationInstructions,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: codeController,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: InputDecoration(
+                labelText: l10n.verificationCode,
+                counterText: '',
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(codeController.text.trim()),
             child: Text(l10n.confirm),
           ),
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    await ref.read(mfaControllerProvider.notifier).disable();
+    codeController.dispose();
+    if (code == null || code.isEmpty || !mounted) return;
+    await ref.read(mfaControllerProvider.notifier).disable(code);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

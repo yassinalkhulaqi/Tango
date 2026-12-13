@@ -125,6 +125,8 @@ model User {
   settings       Json      @default("{}")
   failedLoginAttempts Int  @default(0)
   lockedUntil    DateTime?
+  mfaEnabled     Boolean   @default(false)
+  mfaSecret      String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -146,6 +148,7 @@ model User {
   notifications          Notification[]
   dailyQuests            DailyQuest[]
   auditLogs              AuditLog[]
+  mfaRecoveryCodes       MfaRecoveryCode[]
 
   @@index([xp])
   @@index([streakCount])
@@ -166,6 +169,19 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Single-use MFA recovery code (SHA-256 hash; codes are high-entropy).
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// Append-only security event trail. `action` is a namespaced string

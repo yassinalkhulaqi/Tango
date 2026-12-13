@@ -112,10 +112,17 @@ class MfaController extends StateNotifier<MfaState> {
     return _run(flow, () async {
       switch (flow) {
         case MfaFlow.enrollment:
-          await _gateway.confirmEnrollment(code);
+          final codes = await _gateway.confirmEnrollment(code);
+          final enrollment = state.enrollment;
+          if (mounted && enrollment != null) {
+            state = state.copyWith(
+              enrollment: enrollment.copyWith(recoveryCodes: codes),
+            );
+          }
         case MfaFlow.challenge:
-        case MfaFlow.stepUp:
           await _gateway.verifyChallenge(code);
+        case MfaFlow.stepUp:
+          await _gateway.verifyStepUpCode(code);
       }
     }, enabled: flow == MfaFlow.enrollment);
   }
@@ -146,8 +153,8 @@ class MfaController extends StateNotifier<MfaState> {
     return _run(MfaFlow.stepUp, () => _gateway.stepUpWithPassword(password));
   }
 
-  Future<List<String>> regenerateCodes() async {
-    final codes = await _gateway.regenerateRecoveryCodes();
+  Future<List<String>> regenerateCodes(String code) async {
+    final codes = await _gateway.regenerateRecoveryCodes(code);
     if (mounted) {
       state = state.copyWith(
         enrollment: MfaEnrollment(
@@ -160,8 +167,8 @@ class MfaController extends StateNotifier<MfaState> {
     return codes;
   }
 
-  Future<void> disable() async {
-    await _gateway.disable();
+  Future<void> disable(String code) async {
+    await _gateway.disable(code);
     if (mounted) {
       state = state.copyWith(
         enabled: false,
