@@ -57,9 +57,9 @@ typedef SessionRevoker =
     Future<void> Function(String accessToken, String? refreshToken);
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
-  return const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  // flutter_secure_storage 11 already uses AES-GCM with RSA-OAEP key wrapping
+  // on Android; the old encryptedSharedPreferences flag no longer exists.
+  return const FlutterSecureStorage();
 });
 
 /// Narrow storage contract so session lifecycle is testable without the
