@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `docs/DEPLOYMENT.md`: topology, secret generation, full environment matrix, database
+  migration/backup procedure, Docker Compose and native deployment, reverse-proxy example,
+  client release steps (web/Android/iOS), operations runbook, verification, troubleshooting and a
+  go-live security checklist.
 - Contributor documentation: `CONTRIBUTING.md` (setup, gates, style, security-sensitive
   changes, PR checklist), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and
   `docs/ARCHITECTURE.md` (system context, layering, request lifecycle, data consistency,
