@@ -96,5 +96,6 @@ toolchain are reviewed but do not block releases because they never ship in the 
 ## Known limitations
 
 Tracked in `docs/THREAT_MODEL.md` §7 and `BLOCKERS.md`: email verification is not yet enforced,
-MFA and account lockout are being delivered, and access tokens remain valid until expiry after a
-logout (refresh tokens are revoked immediately).
+MFA is being delivered, and access tokens remain valid until expiry after a logout (refresh
+tokens are revoked immediately). Per-account login lockout is implemented with exponential
+backoff.

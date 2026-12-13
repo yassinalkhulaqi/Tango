@@ -9,6 +9,8 @@ export const AuditActions = {
   authLogin: 'auth.login',
   /** Failed password authentication (actor known only when the email exists). */
   authLoginFailed: 'auth.login_failed',
+  /** Too many consecutive failures: the account is temporarily locked. */
+  authAccountLocked: 'auth.account_locked',
   /** Explicit sign-out. */
   authLogout: 'auth.logout',
   /** A rotated refresh token was replayed: every session was revoked. */

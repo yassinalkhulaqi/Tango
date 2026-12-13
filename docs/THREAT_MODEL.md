@@ -92,7 +92,7 @@ flowchart LR
 | **R**epudiation | User denies a login/password change | Structured request logs; no security audit ledger yet | **Partial** (audit log planned) |
 | **I**nfo disclosure | Reset endpoint reveals whether an email exists | Always returns the same generic response | Mitigated |
 | Info disclosure | Token leaked via logs | Bodies/tokens are never logged; only method/path/status/userId | Mitigated |
-| **D**oS | Password-spray across many accounts | Per-IP throttle only; no per-account lockout yet | **Partial** (planned) |
+| **D**oS | Password-spray across many accounts | Per-IP throttle plus per-account exponential lockout (5 failures → 1 min → 5 min → 15 min → 1 h) | Mitigated |
 | **E**levation | JWT role claim tampered to admin | RolesGuard reads the stored user role, not the JWT claim | Mitigated |
 | Elevation | Second factor bypass | MFA is not enforced server-side yet (client preview) | **Open** (planned) |
 
@@ -155,7 +155,7 @@ flowchart LR
 | Id | Risk | Likelihood | Impact | Treatment |
 | --- | --- | --- | --- | --- |
 | R1 | No server-side MFA enforcement | Medium | High | Deliver TOTP MFA end-to-end (`feat/auth-mfa-totp`) |
-| R2 | No per-account lockout | Medium | Medium | Deliver exponential lockout (`sec/auth-account-lockout`) |
+| R2 | ~~No per-account lockout~~ | Medium | Medium | **Resolved**: exponential lockout with audit events |
 | R3 | No security audit ledger | Medium | Medium | Deliver `AuditLog` (`feat/backend-audit-log`) |
 | R4 | Access token valid after logout | Low | Medium | Short TTL; optional denylist in a later branch |
 | R5 | Email ownership unverified | Medium | Medium | Deliver email verification (`feat/auth-email-verification`) |

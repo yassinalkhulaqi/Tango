@@ -7,6 +7,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Per-account login lockout: five consecutive failures lock the account with exponential
+  backoff (1 min → 5 min → 15 min → 1 h), correct passwords are rejected while locked, a
+  successful login or password reset clears the counters, and locks are audited.
 - Security audit trail: append-only `AuditLog` model with a migration, a globally available
   `AuditService` (best-effort writes that never break a request), request-id correlation via
   AsyncLocalStorage, events for register/login/login-failed/logout/refresh-reuse/password-reset,

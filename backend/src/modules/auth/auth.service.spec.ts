@@ -29,7 +29,7 @@ const user = {
 
 function buildService() {
   const prisma = {
-    user: { findUnique: jest.fn(), create: jest.fn() },
+    user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn().mockResolvedValue({}) },
     refreshToken: {
       create: jest.fn().mockResolvedValue({ id: 'rt-1' }),
       findUnique: jest.fn(),

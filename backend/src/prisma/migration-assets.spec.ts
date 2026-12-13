@@ -36,6 +36,12 @@ describe('Prisma migration and seed assets', () => {
     expect(sql).toContain('ON DELETE SET NULL');
   });
 
+  it('ships the login-lockout migration', () => {
+    const sql = read('prisma/migrations/20261213010000_login_lockout/migration.sql');
+    expect(sql).toContain('"failedLoginAttempts" INTEGER NOT NULL DEFAULT 0');
+    expect(sql).toContain('"lockedUntil" TIMESTAMP(3)');
+  });
+
   it('declares a PostgreSQL datasource driven by DATABASE_URL', () => {
     const schema = read('prisma/schema.prisma');
     expect(schema).toContain('provider = "postgresql"');

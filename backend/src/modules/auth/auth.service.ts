@@ -16,6 +16,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
 } from './dto/auth.dto';
+import { isLocked, lockoutDurationMs } from './lockout';
 
 export interface AuthResult {
   user: ReturnType<typeof toPublicUser>;
@@ -84,16 +85,31 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthResult> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+    if (!user) {
+      await this.audit.record({ action: AuditActions.authLoginFailed });
+      throw this.invalidCredentials();
+    }
+
+    const now = new Date();
+    const locked = isLocked(user.lockedUntil, now);
+    // Always run bcrypt so a locked account is not distinguishable by timing.
+    const passwordOk = await bcrypt.compare(dto.password, user.passwordHash);
+    if (locked || !passwordOk) {
+      if (!locked) {
+        await this.registerFailedAttempt(user.id, user.failedLoginAttempts, now);
+      }
       await this.audit.record({
-        actorId: user?.id ?? null,
+        actorId: user.id,
         action: AuditActions.authLoginFailed,
       });
-      throw new ApiError(
-        HttpStatus.UNAUTHORIZED,
-        'INVALID_CREDENTIALS',
-        'Invalid email or password',
-      );
+      throw this.invalidCredentials();
+    }
+
+    if ((user.failedLoginAttempts ?? 0) > 0 || user.lockedUntil) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, lockedUntil: null },
+      });
     }
     await this.audit.record({
       actorId: user.id,
@@ -102,6 +118,39 @@ export class AuthService {
       targetId: user.id,
     });
     return this.issueTokens(user);
+  }
+
+  private invalidCredentials(): ApiError {
+    return new ApiError(
+      HttpStatus.UNAUTHORIZED,
+      'INVALID_CREDENTIALS',
+      'Invalid email or password',
+    );
+  }
+
+  private async registerFailedAttempt(
+    userId: string,
+    previousAttempts: number,
+    now: Date,
+  ): Promise<void> {
+    const attempts = (previousAttempts ?? 0) + 1;
+    const durationMs = lockoutDurationMs(attempts);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        failedLoginAttempts: attempts,
+        ...(durationMs > 0 ? { lockedUntil: new Date(now.getTime() + durationMs) } : {}),
+      },
+    });
+    if (durationMs > 0) {
+      await this.audit.record({
+        actorId: userId,
+        action: AuditActions.authAccountLocked,
+        targetType: 'user',
+        targetId: userId,
+        metadata: { failedAttempts: attempts, lockedForMs: durationMs },
+      });
+    }
   }
 
   async refresh(refreshToken: string): Promise<AuthResult> {
@@ -260,7 +309,7 @@ export class AuthService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: record.userId },
-        data: { passwordHash },
+        data: { passwordHash, failedLoginAttempts: 0, lockedUntil: null },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: record.id },

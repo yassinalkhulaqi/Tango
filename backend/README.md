@@ -4,6 +4,7 @@ Production-grade NestJS 11 / TypeScript / Prisma 5 API for the CodeBro Flutter a
 
 - Node 20, PostgreSQL 16, Redis 7
 - JWT access tokens + rotating refresh tokens (bcrypt hashes at rest)
+- Per-account login lockout (5 failures, then 1 min / 5 min / 15 min / 1 h backoff) + audit trail
 - Global `/api/v1` prefix, Swagger at `/api/docs`
 - Envelopes: lists `{ data, meta: { nextCursor, hasMore, total? } }`, errors `{ error: { code, message, details? } }`, camelCase JSON
 - Global `ValidationPipe` (whitelist + transform), helmet, throttling, guards, exception filter

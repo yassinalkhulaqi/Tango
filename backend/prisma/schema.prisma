@@ -123,6 +123,8 @@ model User {
   lastActiveAt   DateTime?
   role           Role      @default(USER)
   settings       Json      @default("{}")
+  failedLoginAttempts Int  @default(0)
+  lockedUntil    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
