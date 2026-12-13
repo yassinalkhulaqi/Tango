@@ -169,6 +169,8 @@ Release builds must point at an `https://` origin.
 
 Monitoring checklist:
 
+- Scrape `GET /api/v1/metrics` (Prometheus format) and alert on 5xx rate, p95 latency and
+  `auth_failures_total`; set `METRICS_TOKEN` if the endpoint is reachable outside a private network.
 - Alert on `/health/ready` failing for > 2 min.
 - Alert on 5xx rate and p95 latency at the proxy.
 - Watch PostgreSQL connections/disk and Redis memory.

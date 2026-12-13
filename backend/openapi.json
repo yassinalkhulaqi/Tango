@@ -1754,6 +1754,30 @@
         ]
       }
     },
+    "/api/v1/metrics": {
+      "get": {
+        "operationId": "MetricsController_render",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Prometheus metrics (optionally bearer-protected)",
+        "tags": [
+          "metrics"
+        ]
+      }
+    },
     "/api/v1/social/friend-requests": {
       "post": {
         "operationId": "SocialController_sendRequest",

@@ -42,6 +42,7 @@ If `prisma generate` did not run, run `npm run prisma:generate` manually before 
 | `BODY_LIMIT` | `1mb` | Max JSON/urlencoded request body size |
 | `TRUST_PROXY` | `false` | Express `trust proxy` value (`true`, hop count, or subnet) |
 | `LOG_LEVEL` | `info` | `error` \| `warn` \| `info` \| `debug` \| `verbose` |
+| `METRICS_TOKEN` | unset | When set, `/metrics` requires `Authorization: Bearer <token>` |
 | `PRISMA_LOG` | `false` | Enable Prisma query logging |
 | `PRISMA_SKIP_CONNECT` | `false` | Skip `$connect()` (unit tests only) |
 | `SEED_DEMO_PASSWORD` | choose one (required to seed) | Password for the 12 seeded demo users |
@@ -105,6 +106,7 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | GET | `/notifications`, `/notifications/unread-count` | 🔒 | Notifications |
 | PATCH | `/notifications/:id/read`, `/notifications/read-all` | 🔒 | Mark read |
 | GET | `/health` | – | Full dependency health snapshot |
+| GET | `/metrics` | – | Prometheus metrics (optional `METRICS_TOKEN` bearer) |
 | GET | `/health/live` | – | Liveness probe (process only) |
 | GET | `/health/ready` | – | Readiness probe (503 when the database is unreachable) |
 
