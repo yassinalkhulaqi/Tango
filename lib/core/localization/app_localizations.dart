@@ -294,6 +294,12 @@ class AppLocalizations {
   String get stepUpWithPassword => _t(StringKeys.stepUpWithPassword);
   String get mfaRequiredMessage => _t(StringKeys.mfaRequiredMessage);
   String get changePasswordSubtitle => _t(StringKeys.changePasswordSubtitle);
+  String get exportData => _t(StringKeys.exportData);
+  String get exportDataSubtitle => _t(StringKeys.exportDataSubtitle);
+  String get deleteAccount => _t(StringKeys.deleteAccount);
+  String get deleteAccountSubtitle => _t(StringKeys.deleteAccountSubtitle);
+  String get dataExported => _t(StringKeys.dataExported);
+  String get accountDeleted => _t(StringKeys.accountDeleted);
   String get confirmNewPassword => _t(StringKeys.confirmNewPassword);
   String get passwordsMismatch => _t(StringKeys.passwordsMismatch);
   String get passwordUpdated => _t(StringKeys.passwordUpdated);

@@ -114,7 +114,8 @@ void main() {
     expect(find.text('Recovery codes'), findsOneWidget);
     expect(find.text('Trusted devices'), findsWidgets);
     expect(find.text('Choose a new password'), findsWidgets);
-    expect(find.text('Preview mode'), findsOneWidget);
+    expect(find.text('Export my data'), findsOneWidget);
+    expect(find.text('Delete account'), findsOneWidget);
   });
 
   testWidgets('trusted devices page loads sessions from the repository', (

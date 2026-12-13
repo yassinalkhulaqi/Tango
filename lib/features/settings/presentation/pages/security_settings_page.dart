@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +11,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/state/app_providers.dart';
 import '../../../../core/ui/design_system.dart';
 import '../../../authentication/presentation/controllers/mfa_controller.dart';
+import '../../data/security_repository.dart';
 
 class SecuritySettingsPage extends ConsumerStatefulWidget {
   const SecuritySettingsPage({super.key});
@@ -94,6 +100,74 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
     GoRouter.of(context).go('/change-password');
   }
 
+  Future<void> _exportData() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final data = await ref.read(securityRepositoryProvider).exportData();
+      await Clipboard.setData(
+        ClipboardData(text: const JsonEncoder.withIndent('  ').convert(data)),
+      );
+      if (mounted) _showSnack(l10n.dataExported);
+    } on ApiException catch (error) {
+      if (mounted) _showSnack(error.message);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final passwordController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(l10n.deleteAccount),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.deleteAccountSubtitle,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: InputDecoration(labelText: l10n.password),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    final password = passwordController.text;
+    passwordController.dispose();
+    if (confirmed != true || password.isEmpty || !mounted) return;
+    try {
+      await ref
+          .read(securityRepositoryProvider)
+          .deleteAccount(password: password);
+      await ref.read(sessionProvider.notifier).signOut();
+      if (mounted) {
+        _showSnack(l10n.accountDeleted);
+        GoRouter.of(context).go('/login');
+      }
+    } on ApiException catch (error) {
+      if (mounted) _showSnack(error.message);
+    }
+  }
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: AppColors.primaryBlue),
@@ -156,8 +230,6 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              SecurityPreviewBadge(label: l10n.previewMode),
               const SizedBox(height: AppSpacing.xl),
               _SecurityTile(
                 icon: Icons.verified_user_rounded,
@@ -166,13 +238,7 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                     ? l10n.twoFactorEnabled
                     : l10n.twoFactorDisabled,
                 trailing: SecurityStatusChip(enabled: state.enabled),
-                onTap: () {
-                  if (state.enabled && state.enrollment == null) {
-                    _showSnack(l10n.securityUnavailable);
-                    return;
-                  }
-                  _toggleTwoFactor(state.enabled);
-                },
+                onTap: () => _toggleTwoFactor(state.enabled),
               ),
               _SecurityTile(
                 icon: Icons.key_rounded,
@@ -191,6 +257,18 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                 title: l10n.changePassword,
                 subtitle: l10n.changePasswordSubtitle,
                 onTap: _stepUpBeforePassword,
+              ),
+              _SecurityTile(
+                icon: Icons.download_rounded,
+                title: l10n.exportData,
+                subtitle: l10n.exportDataSubtitle,
+                onTap: _exportData,
+              ),
+              _SecurityTile(
+                icon: Icons.delete_forever_rounded,
+                title: l10n.deleteAccount,
+                subtitle: l10n.deleteAccountSubtitle,
+                onTap: _deleteAccount,
               ),
               _SecurityTile(
                 icon: Icons.language_rounded,

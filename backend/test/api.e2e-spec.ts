@@ -229,4 +229,66 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
       .expect(400);
     expect(rejected.body.error.code).toBe('INVALID_MFA_CODE');
   });
+
+  it('manages sessions, exports data and changes the password', async () => {
+    const sessions = await http()
+      .get(api('/auth/sessions'))
+      .set(authed())
+      .expect(200);
+    expect(sessions.body.data.length).toBeGreaterThanOrEqual(1);
+    const current = sessions.body.data.find(
+      (session: { current: boolean }) => session.current,
+    );
+    expect(current).toBeDefined();
+
+    await http()
+      .delete(api(`/auth/sessions/${current.id}`))
+      .set(authed())
+      .expect(400);
+
+    const other = sessions.body.data.find(
+      (session: { current: boolean }) => !session.current,
+    );
+    if (other) {
+      await http()
+        .delete(api(`/auth/sessions/${other.id}`))
+        .set(authed())
+        .expect(200);
+    }
+
+    const exported = await http()
+      .get(api('/users/me/export'))
+      .set(authed())
+      .expect(200);
+    expect(exported.body.data.email).toBe(email);
+    expect(exported.body.data).not.toHaveProperty('passwordHash');
+    expect(exported.body.data).not.toHaveProperty('mfaSecret');
+
+    await http()
+      .post(api('/auth/change-password'))
+      .set(authed())
+      .send({ currentPassword: 'EvenStronger456!', newPassword: 'FinalPass789!' })
+      .expect(200);
+    await http()
+      .post(api('/auth/login'))
+      .send({ email, password: 'EvenStronger456!' })
+      .expect(401);
+  });
+
+  it('deletes the account and its data on request', async () => {
+    await http()
+      .delete(api('/users/me'))
+      .set(authed())
+      .send({ password: 'wrong' })
+      .expect(401);
+
+    await http()
+      .delete(api('/users/me'))
+      .set(authed())
+      .send({ password: 'FinalPass789!' })
+      .expect(200);
+
+    const remaining = await prisma.user.count({ where: { email } });
+    expect(remaining).toBe(0);
+  });
 });

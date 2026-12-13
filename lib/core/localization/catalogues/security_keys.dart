@@ -65,6 +65,12 @@ const Map<String, String> securityEnglish = {
   StringKeys.confirmNewPassword: 'Confirm new password',
   StringKeys.passwordsMismatch: 'The passwords do not match.',
   StringKeys.passwordUpdated: 'Password updated',
+  StringKeys.exportData: 'Export my data',
+  StringKeys.exportDataSubtitle: 'Get a copy of your account data',
+  StringKeys.deleteAccount: 'Delete account',
+  StringKeys.deleteAccountSubtitle: 'Permanently remove your account and data',
+  StringKeys.dataExported: 'Your data was copied to the clipboard',
+  StringKeys.accountDeleted: 'Your account was deleted',
 };
 
 const Map<String, String> securityArabic = {
@@ -128,6 +134,12 @@ const Map<String, String> securityArabic = {
   StringKeys.confirmNewPassword: 'تأكيد كلمة المرور الجديدة',
   StringKeys.passwordsMismatch: 'كلمتا المرور غير متطابقتين.',
   StringKeys.passwordUpdated: 'تم تحديث كلمة المرور',
+  StringKeys.exportData: 'تصدير بياناتي',
+  StringKeys.exportDataSubtitle: 'احصل على نسخة من بيانات حسابك',
+  StringKeys.deleteAccount: 'حذف الحساب',
+  StringKeys.deleteAccountSubtitle: 'إزالة حسابك وبياناتك نهائيًا',
+  StringKeys.dataExported: 'تم نسخ بياناتك إلى الحافظة',
+  StringKeys.accountDeleted: 'تم حذف حسابك',
 };
 
 const Map<String, String> securityFrench = {
@@ -195,6 +207,14 @@ const Map<String, String> securityFrench = {
   StringKeys.confirmNewPassword: 'Confirmer le nouveau mot de passe',
   StringKeys.passwordsMismatch: 'Les mots de passe ne correspondent pas.',
   StringKeys.passwordUpdated: 'Mot de passe mis à jour',
+  StringKeys.exportData: 'Exporter mes données',
+  StringKeys.exportDataSubtitle:
+      'Obtenez une copie des données de votre compte',
+  StringKeys.deleteAccount: 'Supprimer le compte',
+  StringKeys.deleteAccountSubtitle:
+      'Supprimez définitivement votre compte et vos données',
+  StringKeys.dataExported: 'Vos données ont été copiées dans le presse-papiers',
+  StringKeys.accountDeleted: 'Votre compte a été supprimé',
 };
 
 const Map<String, String> securitySpanish = {
@@ -260,6 +280,13 @@ const Map<String, String> securitySpanish = {
   StringKeys.confirmNewPassword: 'Confirmar nueva contraseña',
   StringKeys.passwordsMismatch: 'Las contraseñas no coinciden.',
   StringKeys.passwordUpdated: 'Contraseña actualizada',
+  StringKeys.exportData: 'Exportar mis datos',
+  StringKeys.exportDataSubtitle: 'Obtén una copia de los datos de tu cuenta',
+  StringKeys.deleteAccount: 'Eliminar cuenta',
+  StringKeys.deleteAccountSubtitle:
+      'Elimina permanentemente tu cuenta y tus datos',
+  StringKeys.dataExported: 'Tus datos se copiaron al portapapeles',
+  StringKeys.accountDeleted: 'Tu cuenta fue eliminada',
 };
 
 const Map<String, String> securityTurkish = {
@@ -323,6 +350,13 @@ const Map<String, String> securityTurkish = {
   StringKeys.confirmNewPassword: 'Yeni şifreyi onayla',
   StringKeys.passwordsMismatch: 'Şifreler eşleşmiyor.',
   StringKeys.passwordUpdated: 'Şifre güncellendi',
+  StringKeys.exportData: 'Verilerimi dışa aktar',
+  StringKeys.exportDataSubtitle: 'Hesap verilerinizin bir kopyasını alın',
+  StringKeys.deleteAccount: 'Hesabı sil',
+  StringKeys.deleteAccountSubtitle:
+      'Hesabınızı ve verilerinizi kalıcı olarak silin',
+  StringKeys.dataExported: 'Verileriniz panoya kopyalandı',
+  StringKeys.accountDeleted: 'Hesabınız silindi',
 };
 
 const Map<String, String> securityUrdu = {
@@ -386,4 +420,10 @@ const Map<String, String> securityUrdu = {
   StringKeys.confirmNewPassword: 'نیا پاس ورڈ تصدیق کریں',
   StringKeys.passwordsMismatch: 'پاس ورڈز میل نہیں کھاتے۔',
   StringKeys.passwordUpdated: 'پاس ورڈ اپ ڈیٹ ہو گیا',
+  StringKeys.exportData: 'میرا ڈیٹا برآمد کریں',
+  StringKeys.exportDataSubtitle: 'اپنے اکاؤنٹ کے ڈیٹا کی کاپی حاصل کریں',
+  StringKeys.deleteAccount: 'اکاؤنٹ حذف کریں',
+  StringKeys.deleteAccountSubtitle: 'اپنا اکاؤنٹ اور ڈیٹا مستقل طور پر ہٹائیں',
+  StringKeys.dataExported: 'آپ کا ڈیٹا کلپ بورڈ پر کاپی ہو گیا',
+  StringKeys.accountDeleted: 'آپ کا اکاؤنٹ حذف ہو گیا',
 };

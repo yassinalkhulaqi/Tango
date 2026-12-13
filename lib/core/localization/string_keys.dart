@@ -258,6 +258,12 @@ abstract final class StringKeys {
   static const String stepUpWithPassword = 'stepUpWithPassword';
   static const String mfaRequiredMessage = 'mfaRequiredMessage';
   static const String changePasswordSubtitle = 'changePasswordSubtitle';
+  static const String exportData = 'exportData';
+  static const String exportDataSubtitle = 'exportDataSubtitle';
+  static const String deleteAccount = 'deleteAccount';
+  static const String deleteAccountSubtitle = 'deleteAccountSubtitle';
+  static const String dataExported = 'dataExported';
+  static const String accountDeleted = 'accountDeleted';
   static const String confirmNewPassword = 'confirmNewPassword';
   static const String passwordsMismatch = 'passwordsMismatch';
   static const String passwordUpdated = 'passwordUpdated';
@@ -516,6 +522,12 @@ abstract final class StringKeys {
     stepUpWithPassword,
     mfaRequiredMessage,
     changePasswordSubtitle,
+    exportData,
+    exportDataSubtitle,
+    deleteAccount,
+    deleteAccountSubtitle,
+    dataExported,
+    accountDeleted,
     confirmNewPassword,
     passwordsMismatch,
     passwordUpdated,

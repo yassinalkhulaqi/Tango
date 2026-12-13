@@ -1,10 +1,15 @@
-import { Body, Controller, Get, Patch, Param, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Param, Query } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { SearchUsersDto, UpdateProfileDto, UpdateSettingsDto } from './dto/users.dto';
+import {
+  DeleteAccountDto,
+  SearchUsersDto,
+  UpdateProfileDto,
+  UpdateSettingsDto,
+} from './dto/users.dto';
 import { UsersService } from './users.service';
 
 @ApiTags('users')
@@ -23,6 +28,22 @@ export class UsersController {
   @ApiOperation({ summary: 'Update display name, avatar, bio or locale' })
   async updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
     return { data: await this.users.updateProfile(user.id, dto) };
+  }
+
+  @Get('me/export')
+  @ApiOperation({ summary: 'Export all personal data as JSON' })
+  async exportData(@CurrentUser() user: AuthUser) {
+    return { data: await this.users.exportData(user.id) };
+  }
+
+  @Delete('me')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Permanently delete the account and its data' })
+  async deleteAccount(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: DeleteAccountDto,
+  ) {
+    return { data: await this.users.deleteAccount(user.id, dto) };
   }
 
   @Get('settings')

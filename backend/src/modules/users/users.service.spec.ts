@@ -16,6 +16,7 @@ const user = {
 };
 
 function buildService() {
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
   const prisma = {
     user: {
       count: jest.fn().mockResolvedValue(4),
@@ -27,7 +28,7 @@ function buildService() {
     enrollment: { count: jest.fn().mockResolvedValue(6) },
     userBadge: { count: jest.fn().mockResolvedValue(2) },
   };
-  return { service: new UsersService(prisma as never), prisma };
+  return { service: new UsersService(prisma as never, audit as never), prisma, audit };
 }
 
 describe('UsersService', () => {

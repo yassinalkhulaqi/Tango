@@ -72,7 +72,7 @@ export class AuthService {
     this.rounds = Number.isFinite(rounds) && rounds >= 4 && rounds <= 16 ? rounds : 12;
   }
 
-  async register(dto: RegisterDto): Promise<AuthResult> {
+  async register(dto: RegisterDto, userAgent?: string): Promise<AuthResult> {
     const email = dto.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -94,10 +94,10 @@ export class AuthService {
       targetType: 'user',
       targetId: user.id,
     });
-    return this.issueTokens(user);
+    return this.issueTokens(user, userAgent);
   }
 
-  async login(dto: LoginDto): Promise<LoginResult> {
+  async login(dto: LoginDto, userAgent?: string): Promise<LoginResult> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -136,7 +136,7 @@ export class AuthService {
       targetType: 'user',
       targetId: user.id,
     });
-    return this.issueTokens(user);
+    return this.issueTokens(user, userAgent);
   }
 
   async issueMfaChallenge(userId: string): Promise<MfaChallengeResult> {
@@ -147,7 +147,11 @@ export class AuthService {
     return { mfaRequired: true, mfaToken, expiresIn: 300 };
   }
 
-  async completeMfaChallenge(mfaToken: string, code: string): Promise<AuthResult> {
+  async completeMfaChallenge(
+    mfaToken: string,
+    code: string,
+    userAgent?: string,
+  ): Promise<AuthResult> {
     let payload: JwtPayload;
     try {
       payload = await this.jwt.verifyAsync<JwtPayload>(mfaToken, {
@@ -179,7 +183,7 @@ export class AuthService {
       targetId: user.id,
       metadata: { factor: 'mfa' },
     });
-    return this.issueTokens(user);
+    return this.issueTokens(user, userAgent);
   }
 
   async stepUp(userId: string, password: string): Promise<StepUpResult> {
@@ -302,7 +306,130 @@ export class AuthService {
       where: { id: stored.id },
       data: { revokedAt: new Date() },
     });
-    return this.issueTokens(user);
+    return this.issueTokens(user, stored.userAgent ?? undefined);
+  }
+
+  async listSessions(
+    userId: string,
+    currentSessionId?: string,
+  ): Promise<
+    Array<{
+      id: string;
+      userAgent: string | null;
+      createdAt: Date;
+      lastUsedAt: Date;
+      expiresAt: Date;
+      current: boolean;
+    }>
+  > {
+    const sessions = await this.prisma.refreshToken.findMany({
+      where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: [{ lastUsedAt: 'desc' }, { createdAt: 'desc' }],
+    });
+    return sessions.map((session) => ({
+      id: session.id,
+      userAgent: session.userAgent,
+      createdAt: session.createdAt,
+      lastUsedAt: session.lastUsedAt,
+      expiresAt: session.expiresAt,
+      current: session.jti === currentSessionId,
+    }));
+  }
+
+  async revokeSession(
+    userId: string,
+    sessionId: string,
+    currentSessionId?: string,
+  ): Promise<{ revoked: boolean }> {
+    const session = await this.prisma.refreshToken.findFirst({
+      where: { id: sessionId, userId, revokedAt: null },
+      select: { id: true, jti: true },
+    });
+    if (!session) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'SESSION_NOT_FOUND', 'Session not found');
+    }
+    if (session.jti === currentSessionId) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'SESSION_CURRENT',
+        'The current session cannot be revoked; sign out instead',
+      );
+    }
+    await this.prisma.refreshToken.update({
+      where: { id: session.id },
+      data: { revokedAt: new Date() },
+    });
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.authSessionRevoked,
+      targetType: 'session',
+      targetId: session.id,
+    });
+    return { revoked: true };
+  }
+
+  async revokeOtherSessions(
+    userId: string,
+    currentSessionId?: string,
+  ): Promise<{ revoked: number }> {
+    const result = await this.prisma.refreshToken.updateMany({
+      where: {
+        userId,
+        revokedAt: null,
+        ...(currentSessionId ? { jti: { not: currentSessionId } } : {}),
+      },
+      data: { revokedAt: new Date() },
+    });
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.authSessionsRevokedAll,
+      targetType: 'user',
+      targetId: userId,
+      metadata: { revoked: result.count },
+    });
+    return { revoked: result.count };
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    currentSessionId?: string,
+  ): Promise<{ changed: boolean }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_CREDENTIALS',
+        'The current password is incorrect',
+      );
+    }
+    if (currentPassword === newPassword) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'PASSWORD_UNCHANGED',
+        'Choose a password different from the current one',
+      );
+    }
+    const passwordHash = await bcrypt.hash(newPassword, this.rounds);
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+      this.prisma.refreshToken.updateMany({
+        where: {
+          userId,
+          revokedAt: null,
+          ...(currentSessionId ? { jti: { not: currentSessionId } } : {}),
+        },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.authPasswordChanged,
+      targetType: 'user',
+      targetId: userId,
+    });
+    return { changed: true };
   }
 
   async logout(userId: string, refreshToken?: string): Promise<{ revoked: boolean }> {
@@ -413,18 +540,19 @@ export class AuthService {
     return { reset: true };
   }
 
-  private async issueTokens(user: User): Promise<AuthResult> {
+  private async issueTokens(user: User, userAgent?: string): Promise<AuthResult> {
+    const jti = randomUUID();
     const accessToken = await this.jwt.signAsync(
       {
         sub: user.id,
         email: user.email,
         role: user.role,
         type: 'access',
+        sid: jti,
       },
       { secret: this.accessSecret, expiresIn: this.accessTtl as never },
     );
 
-    const jti = randomUUID();
     const refreshToken = await this.jwt.signAsync(
       { sub: user.id, jti, type: 'refresh' },
       { secret: this.refreshSecret, expiresIn: this.refreshTtl as never },
@@ -435,6 +563,7 @@ export class AuthService {
         userId: user.id,
         jti,
         tokenHash: await bcrypt.hash(refreshToken, this.rounds),
+        userAgent: userAgent?.slice(0, 255),
         expiresAt: new Date(Date.now() + this.ttlToMs(this.refreshTtl)),
       },
     });
