@@ -1,17 +1,30 @@
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { CamelCaseInterceptor } from './common/interceptors/camel-case.interceptor';
+import { resolveLoggerLevels } from './common/logging';
+import { trustProxyValue } from './common/trust-proxy';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
 
+  app.useLogger(resolveLoggerLevels(config.get<string>('LOG_LEVEL')));
   app.use(helmet());
+  app.set('trust proxy', trustProxyValue(config.get<string>('TRUST_PROXY')));
+  app.useBodyParser('json', {
+    limit: config.get<string>('BODY_LIMIT') ?? '1mb',
+  });
+  app.useBodyParser('urlencoded', {
+    limit: config.get<string>('BODY_LIMIT') ?? '1mb',
+    extended: true,
+  });
+
   const origins = (config.get<string>('CORS_ORIGINS') ?? '')
     .split(',')
     .map((origin) => origin.trim())
@@ -30,6 +43,7 @@ async function bootstrap(): Promise<void> {
   );
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new CamelCaseInterceptor());
+  app.enableShutdownHooks();
 
   if (config.get<string>('NODE_ENV') !== 'production') {
     const swagger = new DocumentBuilder()

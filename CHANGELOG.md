@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Backend production hardening: graceful shutdown hooks, configurable request body limit,
+  `trust proxy` support, `LOG_LEVEL` wiring, split `/health/live` and `/health/ready` probes,
+  a non-root Docker runtime with healthcheck and `dumb-init`, and a compose stack that runs
+  `prisma migrate deploy` before the API and refuses to start without real secrets.
 - CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
   backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
   dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,

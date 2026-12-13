@@ -1,6 +1,6 @@
 # CodeBro Backend
 
-Production-grade NestJS 10 / TypeScript / Prisma 5 API for the CodeBro Flutter app.
+Production-grade NestJS 11 / TypeScript / Prisma 5 API for the CodeBro Flutter app.
 
 - Node 20, PostgreSQL 16, Redis 7
 - JWT access tokens + rotating refresh tokens (bcrypt hashes at rest)
@@ -37,6 +37,9 @@ If `prisma generate` did not run, run `npm run prisma:generate` manually before 
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | `15m` / `7d` | Token lifetimes |
 | `BCRYPT_ROUNDS` | `12` | Password/token hash cost |
 | `THROTTLE_TTL` / `THROTTLE_LIMIT` | `60000` / `100` | Rate limiting window (ms) / max requests |
+| `BODY_LIMIT` | `1mb` | Max JSON/urlencoded request body size |
+| `TRUST_PROXY` | `false` | Express `trust proxy` value (`true`, hop count, or subnet) |
+| `LOG_LEVEL` | `info` | `error` \| `warn` \| `info` \| `debug` \| `verbose` |
 | `PRISMA_LOG` | `false` | Enable Prisma query logging |
 | `PRISMA_SKIP_CONNECT` | `false` | Skip `$connect()` (unit tests only) |
 | `SEED_DEMO_PASSWORD` | choose one (required to seed) | Password for the 12 seeded demo users |
@@ -84,7 +87,9 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | DELETE | `/social/comments/:id` | 🔒 | Delete own comment |
 | GET | `/notifications`, `/notifications/unread-count` | 🔒 | Notifications |
 | PATCH | `/notifications/:id/read`, `/notifications/read-all` | 🔒 | Mark read |
-| GET | `/health` | – | Dependency health |
+| GET | `/health` | – | Full dependency health snapshot |
+| GET | `/health/live` | – | Liveness probe (process only) |
+| GET | `/health/ready` | – | Readiness probe (503 when the database is unreachable) |
 
 ## Architecture
 
@@ -121,12 +126,16 @@ The e2e suite builds a minimal Nest application around `AuthController` with moc
 ## Docker
 
 ```bash
+cp .env.example .env   # fill in POSTGRES_PASSWORD, REDIS_PASSWORD, JWT secrets, CORS_ORIGINS
 docker compose up -d --build
-docker compose exec backend npm run prisma:migrate
-docker compose exec backend npm run prisma:seed
+docker compose exec backend node dist/main.js   # already running; seed only if you need demo data
 ```
 
-`docker-compose.yml` starts PostgreSQL 16, Redis 7 and the backend; the Dockerfile uses a builder stage and a production-only runtime image. Override secrets via the environment (or a root `.env`) before deploying; defaults in the compose file are placeholders, not production values.
+`docker-compose.yml` starts PostgreSQL 16, Redis 7, a one-shot `migrate` service
+(`prisma migrate deploy`) and the backend, which waits for the migration to finish. The Dockerfile
+uses a builder stage and a production-only, non-root runtime image with a healthcheck.
+`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` and `CORS_ORIGINS`
+are required; compose refuses to start with placeholders missing instead of silently falling back.
 
 ## Limitations
 

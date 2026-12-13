@@ -52,4 +52,34 @@ describe('HealthService', () => {
     const result = await service.check();
     expect(result).toMatchObject({ status: 'degraded', database: false, redis: false });
   });
+
+  it('liveness never touches dependencies', () => {
+    const { service, prisma, redis } = buildService();
+    const result = service.live();
+
+    expect(result.status).toBe('ok');
+    expect(result.uptimeSeconds).toBeGreaterThanOrEqual(0);
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+    expect(redis.ping).not.toHaveBeenCalled();
+  });
+
+  it('is ready when the database answers, even if Redis is down', async () => {
+    const { service, redis } = buildService();
+    redis.ping.mockRejectedValueOnce(new Error('redis down'));
+
+    await expect(service.ready()).resolves.toMatchObject({
+      ready: true,
+      details: { database: true, redis: false },
+    });
+  });
+
+  it('is not ready when the database is down', async () => {
+    const { service, prisma } = buildService();
+    prisma.$queryRaw.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(service.ready()).resolves.toMatchObject({
+      ready: false,
+      details: { database: false },
+    });
+  });
 });
