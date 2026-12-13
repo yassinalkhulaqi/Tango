@@ -7,6 +7,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- In-app privacy policy and terms of service screens (routes `/privacy`, `/terms`), reachable
+  from the Security centre with localized titles in all six locales. Legal copy is English.
 - Database backup/restore tooling: `scripts/backup-db.sh` (pg_dump custom format, retention
   pruning, Prisma URL normalization) and `scripts/restore-db.sh` (destructive restore guarded by
   `CONFIRM_RESTORE=yes`), exposed as `npm run db:backup` / `db:restore` and documented with a

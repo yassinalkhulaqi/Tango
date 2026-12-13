@@ -117,6 +117,10 @@ class AppLocalizations {
   String get verificationCode => _t(StringKeys.verificationCode);
   String get digitsAccepted => _t(StringKeys.digitsAccepted);
   String get changePassword => _t(StringKeys.changePassword);
+  String get privacyPolicy => _t(StringKeys.privacyPolicy);
+  String get privacyPolicySubtitle => _t(StringKeys.privacyPolicySubtitle);
+  String get termsOfService => _t(StringKeys.termsOfService);
+  String get termsOfServiceSubtitle => _t(StringKeys.termsOfServiceSubtitle);
   String get currentPassword => _t(StringKeys.currentPassword);
   String get newPassword => _t(StringKeys.newPassword);
   String get sessions => _t(StringKeys.sessions);

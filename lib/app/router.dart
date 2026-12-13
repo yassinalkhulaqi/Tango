@@ -29,6 +29,7 @@ import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
 import '../features/settings/presentation/pages/change_password_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
+import '../features/settings/presentation/pages/legal_page.dart';
 import '../features/settings/presentation/pages/security_settings_page.dart';
 import '../features/settings/presentation/pages/trusted_devices_page.dart';
 import '../features/splash/presentation/pages/premium_splash_screen.dart';
@@ -220,6 +221,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/security',
         builder: (context, state) => const SecuritySettingsPage(),
       ),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => LegalPage.privacy(),
+      ),
+      GoRoute(path: '/terms', builder: (context, state) => LegalPage.terms()),
       GoRoute(
         path: '/change-password',
         builder: (context, state) => const ChangePasswordPage(),
