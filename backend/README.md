@@ -68,6 +68,12 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | POST | `/auth/mfa/disable` | 🔒 | Disable MFA (requires a valid code) |
 | POST | `/auth/mfa/recovery-codes` | 🔒 | Rotate recovery codes (requires a valid code) |
 | POST | `/auth/step-up` | 🔒 | Re-verify the password, returns a short-lived step-up token |
+| GET | `/auth/sessions` | 🔒 | Active sessions (device, last use, current) |
+| DELETE | `/auth/sessions/:id` | 🔒 | Revoke one remote session |
+| POST | `/auth/sessions/revoke-others` | 🔒 | Revoke every other session |
+| POST | `/auth/change-password` | 🔒 | Change the password, keep the current session |
+| GET | `/users/me/export` | 🔒 | Machine-readable export of all personal data |
+| DELETE | `/users/me` | 🔒 | Permanently delete the account (password required) |
 | GET | `/users/me`, `PATCH /users/me` | 🔒 | Profile read/update |
 | GET/PATCH | `/users/settings` | 🔒 | User settings |
 | GET | `/users/search?q=&limit=&cursor=` | 🔒 | Search users |

@@ -36,6 +36,14 @@ export class UpdateProfileDto {
   locale?: Locale;
 }
 
+export class DeleteAccountDto {
+  @ApiPropertyOptional({ description: 'Current password, required to confirm' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(72)
+  password!: string;
+}
+
 export class UpdateSettingsDto {
   @ApiPropertyOptional({ example: { pushNotifications: true, theme: 'dark' } })
   @IsObject()

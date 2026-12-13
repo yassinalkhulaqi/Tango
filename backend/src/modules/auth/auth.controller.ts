@@ -1,9 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -17,6 +20,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { MfaService } from './mfa.service';
 import {
+  ChangePasswordDto,
   ForgotPasswordDto,
   LoginDto,
   LogoutDto,
@@ -41,8 +45,11 @@ export class AuthController {
   @Throttle({ auth: { limit: 5, ttl: 60000 } })
   @Post('register')
   @ApiOperation({ summary: 'Create a new learner account' })
-  async register(@Body() dto: RegisterDto) {
-    return { data: await this.auth.register(dto) };
+  async register(
+    @Body() dto: RegisterDto,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return { data: await this.auth.register(dto, userAgent) };
   }
 
   @Public()
@@ -52,8 +59,8 @@ export class AuthController {
   @ApiOperation({
     summary: 'Authenticate with email and password (may return an MFA challenge)',
   })
-  async login(@Body() dto: LoginDto) {
-    return { data: await this.auth.login(dto) };
+  async login(@Body() dto: LoginDto, @Headers('user-agent') userAgent?: string) {
+    return { data: await this.auth.login(dto, userAgent) };
   }
 
   @Public()
@@ -61,8 +68,13 @@ export class AuthController {
   @Post('mfa/challenge')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Complete an MFA challenge with a TOTP or recovery code' })
-  async mfaChallenge(@Body() dto: MfaChallengeDto) {
-    return { data: await this.auth.completeMfaChallenge(dto.mfaToken, dto.code) };
+  async mfaChallenge(
+    @Body() dto: MfaChallengeDto,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return {
+      data: await this.auth.completeMfaChallenge(dto.mfaToken, dto.code, userAgent),
+    };
   }
 
   @Public()
@@ -155,6 +167,54 @@ export class AuthController {
     @Body() dto: MfaCodeDto,
   ) {
     return { data: await this.mfa.regenerateRecoveryCodes(user.id, dto.code) };
+  }
+
+  @Get('sessions')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List active sessions for the current user' })
+  async sessions(@CurrentUser() user: AuthUser) {
+    return { data: await this.auth.listSessions(user.id, user.sessionId) };
+  }
+
+  @Delete('sessions/:id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Revoke one remote session' })
+  async revokeSession(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ) {
+    return {
+      data: await this.auth.revokeSession(user.id, id, user.sessionId),
+    };
+  }
+
+  @Post('sessions/revoke-others')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Revoke every session except the current one' })
+  async revokeOtherSessions(@CurrentUser() user: AuthUser) {
+    return {
+      data: await this.auth.revokeOtherSessions(user.id, user.sessionId),
+    };
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Change the password and sign out other sessions' })
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return {
+      data: await this.auth.changePassword(
+        user.id,
+        dto.currentPassword,
+        dto.newPassword,
+        user.sessionId,
+      ),
+    };
   }
 
   @Post('step-up')

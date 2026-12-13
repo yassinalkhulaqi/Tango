@@ -78,6 +78,20 @@ export class MfaChallengeDto extends MfaCodeDto {
   mfaToken: string;
 }
 
+export class ChangePasswordDto {
+  @ApiProperty({ example: 'StrongPass123!' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(72)
+  currentPassword: string;
+
+  @ApiProperty({ minLength: 8, maxLength: 72, example: 'EvenStronger456!' })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(72)
+  newPassword: string;
+}
+
 export class StepUpDto {
   @ApiProperty({ example: 'StrongPass123!' })
   @IsString()

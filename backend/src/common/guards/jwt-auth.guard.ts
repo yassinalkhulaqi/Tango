@@ -47,6 +47,7 @@ export class JwtAuthGuard implements CanActivate {
         id: payload.sub,
         email: payload.email,
         role: payload.role ?? ('USER' as AuthUser['role']),
+        sessionId: payload.sid,
       };
       setContextUser(payload.sub);
       return true;

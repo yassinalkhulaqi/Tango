@@ -21,6 +21,16 @@ export const AuditActions = {
   passwordResetCompleted: 'auth.password_reset_completed',
   /** A short-lived step-up token was issued after password re-verification. */
   authStepUp: 'auth.step_up',
+  /** One remote session (refresh token) was revoked. */
+  authSessionRevoked: 'auth.session_revoked',
+  /** Every other session was revoked at once. */
+  authSessionsRevokedAll: 'auth.sessions_revoked_all',
+  /** The account password was changed from a signed-in session. */
+  authPasswordChanged: 'auth.password_changed',
+  /** The account and its personal data were deleted. */
+  accountDeleted: 'account.deleted',
+  /** A machine-readable export of the account data was produced. */
+  accountExported: 'account.exported',
   /** A TOTP enrollment was started (secret generated, not yet confirmed). */
   mfaEnrollmentStarted: 'mfa.enrollment_started',
   /** TOTP was confirmed and enabled for the account. */

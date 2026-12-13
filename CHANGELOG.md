@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Account security centre: session inventory (device user-agent, last use, current session),
+  single and bulk session revocation, in-app password change that keeps the current session,
+  full personal-data export and password-confirmed account deletion. Access tokens now carry a
+  session id (`sid`), and the client's security repository talks to the real API instead of
+  preview data. Covered by unit tests and a real-infrastructure e2e flow.
 - `docs/DEPLOYMENT.md`: topology, secret generation, full environment matrix, database
   migration/backup procedure, Docker Compose and native deployment, reverse-proxy example,
   client release steps (web/Android/iOS), operations runbook, verification, troubleshooting and a

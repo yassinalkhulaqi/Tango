@@ -161,4 +161,15 @@ class FakeSecurityRepository implements SecurityRepository {
   }) async {
     calls.add('changePassword');
   }
+
+  @override
+  Future<Map<String, dynamic>> exportData() async {
+    calls.add('exportData');
+    return const {'id': 'user-1', 'email': 'dev@example.com'};
+  }
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    calls.add('deleteAccount');
+  }
 }

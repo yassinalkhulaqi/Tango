@@ -190,7 +190,8 @@ class ApiClient {
   Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
       _request('PATCH', path, data: data);
 
-  Future<Map<String, dynamic>> delete(String path) => _request('DELETE', path);
+  Future<Map<String, dynamic>> delete(String path, {Object? data}) =>
+      _request('DELETE', path, data: data);
 
   Future<ListEnvelope<T>> getList<T>(
     String path, {
