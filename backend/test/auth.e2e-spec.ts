@@ -10,6 +10,7 @@ import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthController } from '../src/modules/auth/auth.controller';
 import { AuthService } from '../src/modules/auth/auth.service';
+import { AuditService } from '../src/modules/audit/audit.service';
 
 const config: Record<string, string> = {
   JWT_ACCESS_SECRET: 'test-access-secret',
@@ -74,6 +75,7 @@ describe('Auth (e2e)', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: jwt },
         { provide: ConfigService, useValue: { get: (key: string) => config[key] } },
+        { provide: AuditService, useValue: { record: jest.fn().mockResolvedValue(undefined) } },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
       ],
     }).compile();

@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Security audit trail: append-only `AuditLog` model with a migration, a globally available
+  `AuditService` (best-effort writes that never break a request), request-id correlation via
+  AsyncLocalStorage, events for register/login/login-failed/logout/refresh-reuse/password-reset,
+  and an admin-only paginated `GET /admin/audit-logs`.
 - Security documentation: `SECURITY.md` (disclosure policy, architecture summary, deployment
   checklist), `docs/THREAT_MODEL.md` (STRIDE, attack scenarios, residual-risk register) and
   `docs/PRIVACY.md` (data inventory, retention, user rights, minimization review).

@@ -27,6 +27,15 @@ describe('Prisma migration and seed assets', () => {
     }
   });
 
+  it('ships the audit-log migration with its indexes and foreign key', () => {
+    const sql = read('prisma/migrations/20261213000000_audit_log/migration.sql');
+    expect(sql).toContain('CREATE TABLE "AuditLog"');
+    expect(sql).toContain('"AuditLog_actorId_createdAt_idx"');
+    expect(sql).toContain('"AuditLog_action_createdAt_idx"');
+    expect(sql).toContain('FOREIGN KEY ("actorId") REFERENCES "User"("id")');
+    expect(sql).toContain('ON DELETE SET NULL');
+  });
+
   it('declares a PostgreSQL datasource driven by DATABASE_URL', () => {
     const schema = read('prisma/schema.prisma');
     expect(schema).toContain('provider = "postgresql"');

@@ -62,6 +62,7 @@ All paths are relative to `/api/v1`. `🔒` requires `Authorization: Bearer <acc
 | GET/PATCH | `/users/settings` | 🔒 | User settings |
 | GET | `/users/search?q=&limit=&cursor=` | 🔒 | Search users |
 | GET | `/users/admin/overview` | 🔒 admin | Platform counts (role-gated) |
+| GET | `/admin/audit-logs?actorId=&action=&from=&to=&limit=&cursor=` | 🔒 admin | Security audit trail (paginated) |
 | GET | `/users/:id` | 🔒 | Public profile |
 | GET | `/courses`, `/courses/categories` | 🔒 | Filtered/paginated courses and categories |
 | GET | `/courses/:slug`, `/courses/:slug/modules`, `/courses/:slug/lessons` | 🔒 | Course detail, modules, lessons |

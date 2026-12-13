@@ -29,8 +29,14 @@ function buildService(returnToken = false) {
     PASSWORD_RESET_RETURN_TOKEN: returnToken ? 'true' : 'false',
   };
   const config = { get: jest.fn((key: string) => values[key]) };
-  const service = new AuthService(prisma as never, jwt as never, config as never);
-  return { service, prisma };
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const service = new AuthService(
+    prisma as never,
+    jwt as never,
+    config as never,
+    audit as never,
+  );
+  return { service, prisma, audit };
 }
 
 describe('password reset', () => {

@@ -8,6 +8,8 @@ import { ApiError } from '../../common/api-error';
 import { toPublicUser } from '../../common/mappers';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtPayload } from '../../common/types';
+import { AuditActions } from '../audit/audit.constants';
+import { AuditService } from '../audit/audit.service';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -37,6 +39,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly audit: AuditService,
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
@@ -69,6 +72,12 @@ export class AuthService {
         locale: dto.locale ?? Locale.en,
       },
     });
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authRegister,
+      targetType: 'user',
+      targetId: user.id,
+    });
     return this.issueTokens(user);
   }
 
@@ -76,12 +85,22 @@ export class AuthService {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+      await this.audit.record({
+        actorId: user?.id ?? null,
+        action: AuditActions.authLoginFailed,
+      });
       throw new ApiError(
         HttpStatus.UNAUTHORIZED,
         'INVALID_CREDENTIALS',
         'Invalid email or password',
       );
     }
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authLogin,
+      targetType: 'user',
+      targetId: user.id,
+    });
     return this.issueTokens(user);
   }
 
@@ -118,6 +137,12 @@ export class AuthService {
         where: { userId: payload.sub, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      await this.audit.record({
+        actorId: payload.sub,
+        action: AuditActions.authRefreshReuse,
+        targetType: 'user',
+        targetId: payload.sub,
+      });
       throw new ApiError(
         HttpStatus.UNAUTHORIZED,
         'INVALID_REFRESH_TOKEN',
@@ -152,6 +177,12 @@ export class AuthService {
   }
 
   async logout(userId: string, refreshToken?: string): Promise<{ revoked: boolean }> {
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.authLogout,
+      targetType: 'user',
+      targetId: userId,
+    });
     if (refreshToken) {
       try {
         const payload = await this.jwt.verifyAsync<JwtPayload>(refreshToken, {
@@ -189,6 +220,12 @@ export class AuthService {
     });
     if (!user) return generic;
 
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.passwordResetRequested,
+      targetType: 'user',
+      targetId: user.id,
+    });
     const token = randomBytes(32).toString('hex');
     await this.prisma.passwordResetToken.create({
       data: {
@@ -238,6 +275,12 @@ export class AuthService {
         data: { revokedAt: new Date() },
       }),
     ]);
+    await this.audit.record({
+      actorId: record.userId,
+      action: AuditActions.passwordResetCompleted,
+      targetType: 'user',
+      targetId: record.userId,
+    });
     return { reset: true };
   }
 

@@ -143,6 +143,7 @@ model User {
   postComments           PostComment[]
   notifications          Notification[]
   dailyQuests            DailyQuest[]
+  auditLogs              AuditLog[]
 
   @@index([xp])
   @@index([streakCount])
@@ -163,6 +164,25 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Append-only security event trail. `action` is a namespaced string
+/// (see AuditActions in the backend) so new events need no migration.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json     @default("{}")
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
 }
 
 /// Single-use password reset token. The lookupHash is a fast indexed lookup
