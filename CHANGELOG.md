@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - `GET /lessons/:id` backend endpoint for single-lesson fetches.
 - `SkeletonBlock` loading placeholders in the canonical async-state views.
 - Flutter API-contract and shell-navigation tests.
@@ -55,6 +59,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
   test matcher helper) and the deprecation/lint warnings that made `flutter analyze` fail.
 
 ### Added
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - Quiz, playground and lesson screens fully localized in all six locales (17 more keys).
 - Accessible semantic labels/tooltips on navigation and icon-only actions; RTL tab and nav order fixed.
 - Premium splash is now the app's first route; connected screens import one canonical UI barrel.
@@ -73,6 +81,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [1.0.0] - 2026-11-25
 
 ### Added
+- CI hardening: least-privilege permissions, run concurrency, job timeouts, a real-infra
+  backend e2e job (Postgres 16 + Redis 7 services, migrations and seed), a production
+  dependency-audit gate, workflow linting, CodeQL for the backend and Dependabot for npm,
+  pub and GitHub Actions.
 - Flutter client: Riverpod + go_router shell, typed routes and auth redirect, Dio client
   with token refresh/retry, six-locale i18n with RTL support, tokenized design system.
 - NestJS REST API with Prisma/PostgreSQL/Redis, twelve feature modules, deterministic seed,
