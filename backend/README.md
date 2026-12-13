@@ -126,13 +126,17 @@ test/                     auth.e2e-spec.ts
 
 ```bash
 npm run test       # unit specs (no database, no Redis)
-npm run test:e2e   # supertest with mocked PrismaService/JwtService
+npm run test:e2e   # mocked auth e2e + full-app e2e when DATABASE_URL is set
 npm run test:cov   # coverage
 npm run lint
 npm run build
 ```
 
-The e2e suite builds a minimal Nest application around `AuthController` with mocked providers, so it requires no running services. Demo login password comes from `SEED_DEMO_PASSWORD` (required; the seed refuses to run without it).
+`test/auth.e2e-spec.ts` runs around `AuthController` with mocked providers and
+needs no services. `test/api.e2e-spec.ts` boots the real `AppModule` against
+PostgreSQL and Redis (migrations + seed required) and is skipped when
+`DATABASE_URL` is unset. Demo login password comes from `SEED_DEMO_PASSWORD`
+(required; the seed refuses to run without it).
 
 ## Docker
 

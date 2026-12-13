@@ -50,6 +50,16 @@ describe('Prisma migration and seed assets', () => {
     expect(sql).toContain('ON DELETE CASCADE');
   });
 
+  it('ships BOM-free migration SQL', () => {
+    const root = path.join(backendRoot, 'prisma/migrations');
+    for (const entry of fs.readdirSync(root)) {
+      const file = path.join(root, entry, 'migration.sql');
+      if (!fs.existsSync(file)) continue;
+      const bytes = fs.readFileSync(file);
+      expect(bytes[0] === 0xef && bytes[1] === 0xbb).toBe(false);
+    }
+  });
+
   it('declares a PostgreSQL datasource driven by DATABASE_URL', () => {
     const schema = read('prisma/schema.prisma');
     expect(schema).toContain('provider = "postgresql"');

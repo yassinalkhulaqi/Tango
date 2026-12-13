@@ -7,6 +7,17 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Real-infrastructure backend e2e suite (`test/api.e2e-spec.ts`) that boots the full app against
+  PostgreSQL 16 and Redis 7: health probes, registration/login, course catalogue, enrollment and
+  lesson XP, leaderboards, refresh-token rotation with reuse detection, password reset and the
+  complete MFA challenge flow. CI runs it with service containers.
+- Database validation tooling: migration/schema drift check, BOM-free migration guard and a
+  documented local e2e setup in `backend/docs/DATABASE.md`.
+
+### Fixed
+- The initial Prisma migration started with a UTF-8 BOM, which PostgreSQL rejects, so
+  `prisma migrate deploy` could never apply on a fresh database. The BOM is removed and guarded
+  by a unit test.
 - Real TOTP two-factor authentication end to end: RFC 6238 TOTP (±1 step window), AES-256-GCM
   encrypted secrets at rest, 10 single-use SHA-256 recovery codes, enroll/confirm/challenge/
   verify/disable/rotate endpoints, a short-lived MFA challenge token on login and a step-up

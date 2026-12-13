@@ -1,0 +1,232 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { AllExceptionsFilter } from '../src/common/filters/all-exceptions.filter';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { base32Decode, totpCode } from '../src/modules/auth/totp';
+
+// Real-infrastructure e2e: PostgreSQL + Redis must be reachable.
+// Skipped automatically when no database URL is provided.
+if (process.env.DATABASE_URL) {
+  process.env.NODE_ENV = 'test';
+  process.env.JWT_ACCESS_SECRET ??= 'e2e-access-secret-not-for-production';
+  process.env.JWT_REFRESH_SECRET ??= 'e2e-refresh-secret-not-for-production';
+  process.env.CORS_ORIGINS ??= 'http://localhost:3000';
+  process.env.BCRYPT_ROUNDS ??= '4';
+  process.env.REDIS_ENABLED ??= 'true';
+  process.env.REDIS_HOST ??= 'localhost';
+  process.env.REDIS_PORT ??= '6379';
+  process.env.PASSWORD_RESET_RETURN_TOKEN = 'true';
+  process.env.MFA_ENCRYPTION_KEY ??=
+    'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
+}
+
+const describeInfra = process.env.DATABASE_URL ? describe : describe.skip;
+
+describeInfra('API e2e (real PostgreSQL + Redis)', () => {
+  const email = `e2e-${Date.now()}@codebro.test`;
+  const password = 'StrongPass123!';
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let accessToken = '';
+  let refreshToken = '';
+  let mfaSecret = '';
+  let mfaToken = '';
+
+  const http = () => request(app.getHttpServer());
+  const api = (path: string) => `/api/v1${path}`;
+  const authed = () => ({ Authorization: `Bearer ${accessToken}` });
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    app.useGlobalFilters(new AllExceptionsFilter());
+    await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    if (prisma) {
+      await prisma.user.deleteMany({ where: { email } });
+    }
+    await app?.close();
+  });
+
+  it('serves liveness and readiness probes', async () => {
+    await http().get(api('/health/live')).expect(200);
+    const ready = await http().get(api('/health/ready')).expect(200);
+    expect(ready.body.data.database).toBe(true);
+    const full = await http().get(api('/health')).expect(200);
+    expect(full.body.data).toMatchObject({ status: 'ok', database: true });
+  });
+
+  it('registers a user against the real database', async () => {
+    const response = await http()
+      .post(api('/auth/register'))
+      .send({ email, password, displayName: 'E2E Learner' })
+      .expect(201);
+    accessToken = response.body.data.accessToken;
+    refreshToken = response.body.data.refreshToken;
+    expect(accessToken).toEqual(expect.any(String));
+    expect(response.body.data.user.email).toBe(email);
+    expect(response.body.data.user).not.toHaveProperty('passwordHash');
+  });
+
+  it('returns the authenticated user', async () => {
+    const response = await http().get(api('/auth/me')).set(authed()).expect(200);
+    expect(response.body.data.email).toBe(email);
+  });
+
+  it('rejects anonymous access with the error envelope', async () => {
+    const response = await http().get(api('/auth/me')).expect(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('lists the seeded course catalogue', async () => {
+    const response = await http().get(api('/courses')).set(authed()).expect(200);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.length).toBeGreaterThan(0);
+    expect(response.body.meta).toEqual(expect.objectContaining({ hasMore: expect.any(Boolean) }));
+  });
+
+  it('enrolls, completes a lesson and awards XP', async () => {
+    const course = await prisma.course.findFirstOrThrow({
+      where: { published: true },
+      include: { modules: { include: { lessons: true } } },
+    });
+    const lesson = course.modules.flatMap((module) => module.lessons)[0];
+    expect(lesson).toBeDefined();
+
+    await http()
+      .post(api('/progress/enroll'))
+      .set(authed())
+      .send({ slug: course.slug })
+      .expect(200);
+
+    const completed = await http()
+      .post(api(`/progress/lessons/${lesson.id}/complete`))
+      .set(authed())
+      .send({})
+      .expect(200);
+    expect(completed.body.data).toBeDefined();
+
+    const summary = await http().get(api('/xp/summary')).set(authed()).expect(200);
+    expect(summary.body.data).toBeDefined();
+
+    const overall = await http()
+      .get(api('/progress/overall'))
+      .set(authed())
+      .expect(200);
+    expect(overall.body.data).toBeDefined();
+  });
+
+  it('serves leaderboards from PostgreSQL/Redis', async () => {
+    const response = await http()
+      .get(api('/leaderboard?period=allTime'))
+      .set(authed())
+      .expect(200);
+    expect(response.body.data).toBeDefined();
+    await http().get(api('/leaderboard/me')).set(authed()).expect(200);
+  });
+
+  it('rotates refresh tokens and detects reuse', async () => {
+    const rotated = await http()
+      .post(api('/auth/refresh'))
+      .send({ refreshToken })
+      .expect(200);
+    const nextRefresh = rotated.body.data.refreshToken;
+    expect(nextRefresh).not.toBe(refreshToken);
+
+    const reused = await http()
+      .post(api('/auth/refresh'))
+      .send({ refreshToken })
+      .expect(401);
+    expect(reused.body.error.code).toBe('INVALID_REFRESH_TOKEN');
+
+    // Reuse revoked the family, including the newly rotated token.
+    await http()
+      .post(api('/auth/refresh'))
+      .send({ refreshToken: nextRefresh })
+      .expect(401);
+
+    const login = await http()
+      .post(api('/auth/login'))
+      .send({ email, password })
+      .expect(200);
+    accessToken = login.body.data.accessToken;
+    refreshToken = login.body.data.refreshToken;
+  });
+
+  it('resets a password with a single-use token', async () => {
+    const forgot = await http()
+      .post(api('/auth/forgot-password'))
+      .send({ email })
+      .expect(200);
+    const resetToken = forgot.body.data.resetToken;
+    expect(resetToken).toEqual(expect.any(String));
+
+    const newPassword = 'EvenStronger456!';
+    await http()
+      .post(api('/auth/reset-password'))
+      .send({ token: resetToken, password: newPassword })
+      .expect(200);
+    await http()
+      .post(api('/auth/reset-password'))
+      .send({ token: resetToken, password: 'Another789!' })
+      .expect(400);
+
+    const login = await http()
+      .post(api('/auth/login'))
+      .send({ email, password: newPassword })
+      .expect(200);
+    accessToken = login.body.data.accessToken;
+    refreshToken = login.body.data.refreshToken;
+  });
+
+  it('enrolls MFA, then requires and completes a challenge at login', async () => {
+    const enrolled = await http()
+      .post(api('/auth/mfa/enroll'))
+      .set(authed())
+      .expect(200);
+    mfaSecret = enrolled.body.data.secret;
+
+    const code = totpCode(base32Decode(mfaSecret), Date.now());
+    const confirmed = await http()
+      .post(api('/auth/mfa/confirm'))
+      .set(authed())
+      .send({ code })
+      .expect(200);
+    expect(confirmed.body.data).toHaveLength(10);
+
+    const login = await http()
+      .post(api('/auth/login'))
+      .send({ email, password: 'EvenStronger456!' })
+      .expect(200);
+    expect(login.body.data.mfaRequired).toBe(true);
+    mfaToken = login.body.data.mfaToken;
+
+    const challengeCode = totpCode(base32Decode(mfaSecret), Date.now());
+    const completed = await http()
+      .post(api('/auth/mfa/challenge'))
+      .send({ mfaToken, code: challengeCode })
+      .expect(200);
+    expect(completed.body.data.accessToken).toEqual(expect.any(String));
+
+    const rejected = await http()
+      .post(api('/auth/mfa/challenge'))
+      .send({ mfaToken, code: '000000' })
+      .expect(400);
+    expect(rejected.body.error.code).toBe('INVALID_MFA_CODE');
+  });
+});
