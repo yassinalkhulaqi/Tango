@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Client session hardening: a narrow `SessionStore` contract (testable without
+  platform channels), single-flight refresh covered by a concurrency test, automatic local
+  session expiry when a refresh is rejected, and sign-out that never fails because server
+  revocation failed.
 - Committed OpenAPI contract (`backend/openapi.json`) with a deterministic generator, a CI
   drift gate, invariant tests, and a human-readable `docs/API.md` reference.
 - Real-infrastructure backend e2e suite (`test/api.e2e-spec.ts`) that boots the full app against

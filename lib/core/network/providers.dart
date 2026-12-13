@@ -46,8 +46,10 @@ final apiClientProvider = Provider<ApiClient>((ref) {
           );
       return tokens.accessToken;
     } on DioException {
+      await ref.read(sessionProvider.notifier).expire();
       return null;
     } on ApiException {
+      await ref.read(sessionProvider.notifier).expire();
       return null;
     }
   });

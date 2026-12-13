@@ -62,10 +62,38 @@ final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
   );
 });
 
+/// Narrow storage contract so session lifecycle is testable without the
+/// platform channel. Implemented by [SecureSessionStore] in the app.
+abstract interface class SessionStore {
+  Future<Map<String, String>> readAll();
+  Future<void> write(String key, String value);
+  Future<void> delete(String key);
+}
+
+class SecureSessionStore implements SessionStore {
+  const SecureSessionStore(this._storage);
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<Map<String, String>> readAll() => _storage.readAll();
+
+  @override
+  Future<void> write(String key, String value) =>
+      _storage.write(key: key, value: value);
+
+  @override
+  Future<void> delete(String key) => _storage.delete(key: key);
+}
+
+final sessionStoreProvider = Provider<SessionStore>((ref) {
+  return SecureSessionStore(ref.watch(secureStorageProvider));
+});
+
 final sessionProvider = StateNotifierProvider<SessionNotifier, AuthSession>((
   ref,
 ) {
-  final notifier = SessionNotifier(ref.watch(secureStorageProvider));
+  final notifier = SessionNotifier(ref.watch(sessionStoreProvider));
   unawaited(notifier.restore());
   return notifier;
 });
@@ -78,7 +106,7 @@ class SessionNotifier extends StateNotifier<AuthSession> {
   static const String refreshTokenKey = 'refreshToken';
   static const String userIdKey = 'userId';
 
-  final FlutterSecureStorage _storage;
+  final SessionStore _storage;
   SessionRevoker? _revoker;
   Future<void>? _restoreFuture;
   bool _isRestoring = false;
@@ -129,12 +157,12 @@ class SessionNotifier extends StateNotifier<AuthSession> {
       userId: userId,
       status: AuthStatus.authenticated,
     );
-    await _storage.write(key: accessTokenKey, value: accessToken);
+    await _storage.write(accessTokenKey, accessToken);
     if (refreshToken != null) {
-      await _storage.write(key: refreshTokenKey, value: refreshToken);
+      await _storage.write(refreshTokenKey, refreshToken);
     }
     if (userId != null) {
-      await _storage.write(key: userIdKey, value: userId);
+      await _storage.write(userIdKey, userId);
     }
   }
 
@@ -152,18 +180,31 @@ class SessionNotifier extends StateNotifier<AuthSession> {
     final token = state.accessToken;
     final refreshToken = state.refreshToken;
     final revoker = _revoker;
+    await _clearStorage();
+    if (revoker != null && token != null && token.isNotEmpty) {
+      try {
+        await revoker(token, refreshToken);
+      } catch (_) {
+        // The local session is already gone; a failed server revocation must
+        // never block sign-out (the refresh token expires server-side).
+      }
+    }
+  }
+
+  /// Drops the local session without contacting the server. Used when the
+  /// refresh token is rejected: the family is already revoked server-side.
+  Future<void> expire() => _clearStorage();
+
+  Future<void> _clearStorage() async {
     state = const AuthSession(status: AuthStatus.anonymous);
     try {
       await Future.wait([
-        _storage.delete(key: accessTokenKey),
-        _storage.delete(key: refreshTokenKey),
-        _storage.delete(key: userIdKey),
+        _storage.delete(accessTokenKey),
+        _storage.delete(refreshTokenKey),
+        _storage.delete(userIdKey),
       ]);
     } catch (_) {
       state = const AuthSession(status: AuthStatus.anonymous);
-    }
-    if (revoker != null && token != null && token.isNotEmpty) {
-      await revoker(token, refreshToken);
     }
   }
 }
