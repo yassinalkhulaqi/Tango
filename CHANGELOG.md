@@ -7,6 +7,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Security documentation: `SECURITY.md` (disclosure policy, architecture summary, deployment
+  checklist), `docs/THREAT_MODEL.md` (STRIDE, attack scenarios, residual-risk register) and
+  `docs/PRIVACY.md` (data inventory, retention, user rights, minimization review).
 - Backend production hardening: graceful shutdown hooks, configurable request body limit,
   `trust proxy` support, `LOG_LEVEL` wiring, split `/health/live` and `/health/ready` probes,
   a non-root Docker runtime with healthcheck and `dumb-init`, and a compose stack that runs

@@ -141,6 +141,14 @@ List endpoints return `{ "data": [...], "meta": { "nextCursor": "...", "hasMore"
 
 ---
 
+## Security & privacy
+
+- [`SECURITY.md`](SECURITY.md) — reporting a vulnerability, scope and response targets.
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — assets, trust boundaries, STRIDE analysis,
+  attack scenarios and the residual-risk register.
+- [`docs/PRIVACY.md`](docs/PRIVACY.md) — data inventory, retention, user rights and what is
+  deliberately not collected.
+
 ## Contributing
 
 1. Fork the repo and create a branch: `git checkout -b feat/short-name`.
