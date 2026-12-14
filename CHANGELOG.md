@@ -6,6 +6,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 - Prometheus metrics: bounded-cardinality HTTP request counters and duration histograms by
   matched route, authentication failure counters, Redis cache hit/miss/unavailable counters, and
