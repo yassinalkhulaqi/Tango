@@ -6,6 +6,8 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 - In-app privacy policy and terms of service screens (routes `/privacy`, `/terms`), reachable
   from the Security centre with localized titles in all six locales. Legal copy is English.
