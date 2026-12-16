@@ -71,6 +71,10 @@ const Map<String, String> securityEnglish = {
   StringKeys.deleteAccountSubtitle: 'Permanently remove your account and data',
   StringKeys.dataExported: 'Your data was copied to the clipboard',
   StringKeys.accountDeleted: 'Your account was deleted',
+  StringKeys.privacyPolicy: 'Privacy policy',
+  StringKeys.privacyPolicySubtitle: 'How your data is handled',
+  StringKeys.termsOfService: 'Terms of service',
+  StringKeys.termsOfServiceSubtitle: 'Rules for using CodeBro',
 };
 
 const Map<String, String> securityArabic = {
@@ -140,6 +144,10 @@ const Map<String, String> securityArabic = {
   StringKeys.deleteAccountSubtitle: 'إزالة حسابك وبياناتك نهائيًا',
   StringKeys.dataExported: 'تم نسخ بياناتك إلى الحافظة',
   StringKeys.accountDeleted: 'تم حذف حسابك',
+  StringKeys.privacyPolicy: 'سياسة الخصوصية',
+  StringKeys.privacyPolicySubtitle: 'كيف يتم التعامل مع بياناتك',
+  StringKeys.termsOfService: 'شروط الخدمة',
+  StringKeys.termsOfServiceSubtitle: 'قواعد استخدام CodeBro',
 };
 
 const Map<String, String> securityFrench = {
@@ -215,6 +223,10 @@ const Map<String, String> securityFrench = {
       'Supprimez définitivement votre compte et vos données',
   StringKeys.dataExported: 'Vos données ont été copiées dans le presse-papiers',
   StringKeys.accountDeleted: 'Votre compte a été supprimé',
+  StringKeys.privacyPolicy: 'Politique de confidentialité',
+  StringKeys.privacyPolicySubtitle: 'Comment vos données sont traitées',
+  StringKeys.termsOfService: 'Conditions d\'utilisation',
+  StringKeys.termsOfServiceSubtitle: 'Règles d\'utilisation de CodeBro',
 };
 
 const Map<String, String> securitySpanish = {
@@ -287,6 +299,10 @@ const Map<String, String> securitySpanish = {
       'Elimina permanentemente tu cuenta y tus datos',
   StringKeys.dataExported: 'Tus datos se copiaron al portapapeles',
   StringKeys.accountDeleted: 'Tu cuenta fue eliminada',
+  StringKeys.privacyPolicy: 'Política de privacidad',
+  StringKeys.privacyPolicySubtitle: 'Cómo se tratan tus datos',
+  StringKeys.termsOfService: 'Términos del servicio',
+  StringKeys.termsOfServiceSubtitle: 'Reglas para usar CodeBro',
 };
 
 const Map<String, String> securityTurkish = {
@@ -357,6 +373,10 @@ const Map<String, String> securityTurkish = {
       'Hesabınızı ve verilerinizi kalıcı olarak silin',
   StringKeys.dataExported: 'Verileriniz panoya kopyalandı',
   StringKeys.accountDeleted: 'Hesabınız silindi',
+  StringKeys.privacyPolicy: 'Gizlilik politikası',
+  StringKeys.privacyPolicySubtitle: 'Verilerinizin nasıl işlendiği',
+  StringKeys.termsOfService: 'Hizmet şartları',
+  StringKeys.termsOfServiceSubtitle: 'CodeBro kullanım kuralları',
 };
 
 const Map<String, String> securityUrdu = {
@@ -426,4 +446,8 @@ const Map<String, String> securityUrdu = {
   StringKeys.deleteAccountSubtitle: 'اپنا اکاؤنٹ اور ڈیٹا مستقل طور پر ہٹائیں',
   StringKeys.dataExported: 'آپ کا ڈیٹا کلپ بورڈ پر کاپی ہو گیا',
   StringKeys.accountDeleted: 'آپ کا اکاؤنٹ حذف ہو گیا',
+  StringKeys.privacyPolicy: 'رازداری کی پالیسی',
+  StringKeys.privacyPolicySubtitle: 'آپ کے ڈیٹا کا استعمال کیسے ہوتا ہے',
+  StringKeys.termsOfService: 'سروس کی شرائط',
+  StringKeys.termsOfServiceSubtitle: 'CodeBro استعمال کرنے کے قواعد',
 };

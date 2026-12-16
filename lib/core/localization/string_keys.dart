@@ -85,6 +85,10 @@ abstract final class StringKeys {
   static const String verificationCode = 'verificationCode';
   static const String digitsAccepted = 'digitsAccepted';
   static const String changePassword = 'changePassword';
+  static const String privacyPolicy = 'privacyPolicy';
+  static const String privacyPolicySubtitle = 'privacyPolicySubtitle';
+  static const String termsOfService = 'termsOfService';
+  static const String termsOfServiceSubtitle = 'termsOfServiceSubtitle';
   static const String currentPassword = 'currentPassword';
   static const String newPassword = 'newPassword';
   static const String sessions = 'sessions';
@@ -350,6 +354,10 @@ abstract final class StringKeys {
     verificationCode,
     digitsAccepted,
     changePassword,
+    privacyPolicy,
+    privacyPolicySubtitle,
+    termsOfService,
+    termsOfServiceSubtitle,
     currentPassword,
     newPassword,
     sessions,

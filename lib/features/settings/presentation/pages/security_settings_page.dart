@@ -271,6 +271,18 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                 onTap: _deleteAccount,
               ),
               _SecurityTile(
+                icon: Icons.privacy_tip_rounded,
+                title: l10n.privacyPolicy,
+                subtitle: l10n.privacyPolicySubtitle,
+                onTap: () => GoRouter.of(context).go('/privacy'),
+              ),
+              _SecurityTile(
+                icon: Icons.description_rounded,
+                title: l10n.termsOfService,
+                subtitle: l10n.termsOfServiceSubtitle,
+                onTap: () => GoRouter.of(context).go('/terms'),
+              ),
+              _SecurityTile(
                 icon: Icons.language_rounded,
                 title: l10n.languageSettings,
                 subtitle: l10n.languageNativeName,
