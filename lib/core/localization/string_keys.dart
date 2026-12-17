@@ -271,6 +271,15 @@ abstract final class StringKeys {
   static const String confirmNewPassword = 'confirmNewPassword';
   static const String passwordsMismatch = 'passwordsMismatch';
   static const String passwordUpdated = 'passwordUpdated';
+  static const String verifyEmailTitle = 'verifyEmailTitle';
+  static const String verifyEmailBanner = 'verifyEmailBanner';
+  static const String verifyEmailDescription = 'verifyEmailDescription';
+  static const String verifyEmailCodeLabel = 'verifyEmailCodeLabel';
+  static const String verifyEmailSubmit = 'verifyEmailSubmit';
+  static const String verifyEmailResend = 'verifyEmailResend';
+  static const String verifyEmailSentMessage = 'verifyEmailSentMessage';
+  static const String emailVerifiedMessage = 'emailVerifiedMessage';
+  static const String emailNotVerified = 'emailNotVerified';
 
   static const List<String> allKeys = [
     appName,
@@ -539,6 +548,15 @@ abstract final class StringKeys {
     confirmNewPassword,
     passwordsMismatch,
     passwordUpdated,
+    verifyEmailTitle,
+    verifyEmailBanner,
+    verifyEmailDescription,
+    verifyEmailCodeLabel,
+    verifyEmailSubmit,
+    verifyEmailResend,
+    verifyEmailSentMessage,
+    emailVerifiedMessage,
+    emailNotVerified,
   ];
 }
 

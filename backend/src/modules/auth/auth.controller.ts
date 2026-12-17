@@ -30,6 +30,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   StepUpDto,
+  VerifyEmailDto,
 } from './dto/auth.dto';
 
 @ApiTags('auth')
@@ -226,6 +227,31 @@ export class AuthController {
   @ApiOperation({ summary: 'Re-verify the password and issue a short-lived step-up token' })
   async stepUp(@CurrentUser() user: AuthUser, @Body() dto: StepUpDto) {
     return { data: await this.auth.stepUp(user.id, dto.password) };
+  }
+
+  @Get('email/status')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Email verification status for the current user' })
+  async emailStatus(@CurrentUser() user: AuthUser) {
+    return { data: await this.auth.emailStatus(user.id) };
+  }
+
+  @Post('email/verification/request')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @Throttle({ auth: { limit: 3, ttl: 60000 } })
+  @ApiOperation({ summary: 'Issue a single-use email verification token' })
+  async requestEmailVerification(@CurrentUser() user: AuthUser) {
+    return { data: await this.auth.requestEmailVerification(user.id) };
+  }
+
+  @Public()
+  @Throttle({ auth: { limit: 5, ttl: 60000 } })
+  @Post('email/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Confirm the email address with a single-use token' })
+  async verifyEmail(@Body() dto: VerifyEmailDto) {
+    return { data: await this.auth.verifyEmail(dto.token) };
   }
 
   @Get('me')

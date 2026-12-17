@@ -15,6 +15,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/state/app_providers.dart';
 import '../../../../core/ui/design_system.dart';
 import '../../../authentication/presentation/controllers/mfa_controller.dart';
+import '../../../authentication/presentation/controllers/email_verification_controller.dart';
 import '../../data/security_repository.dart';
 
 class SecuritySettingsPage extends ConsumerStatefulWidget {
@@ -30,7 +31,10 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(mfaControllerProvider.notifier).refresh();
+      if (mounted) {
+        ref.read(mfaControllerProvider.notifier).refresh();
+        ref.read(emailVerificationControllerProvider.notifier).load();
+      }
     });
   }
 
@@ -178,6 +182,7 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(mfaControllerProvider);
+    final emailState = ref.watch(emailVerificationControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -245,6 +250,22 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                 title: l10n.recoveryCodesTitle,
                 subtitle: l10n.recoveryCodesInstructions,
                 onTap: () => GoRouter.of(context).go('/mfa/recovery'),
+              ),
+              _SecurityTile(
+                icon: Icons.mark_email_read_rounded,
+                title: l10n.verifyEmailTitle,
+                subtitle: emailState.verified == true
+                    ? l10n.emailVerifiedMessage
+                    : l10n.emailNotVerified,
+                trailing: Icon(
+                  emailState.verified == true
+                      ? Icons.verified_rounded
+                      : Icons.error_outline_rounded,
+                  color: emailState.verified == true
+                      ? AppColors.primaryGreen
+                      : AppColors.primaryYellow,
+                ),
+                onTap: () => GoRouter.of(context).go('/verify-email'),
               ),
               _SecurityTile(
                 icon: Icons.devices_rounded,

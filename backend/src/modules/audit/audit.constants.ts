@@ -15,6 +15,10 @@ export const AuditActions = {
   authLogout: 'auth.logout',
   /** A rotated refresh token was replayed: every session was revoked. */
   authRefreshReuse: 'auth.refresh_reuse',
+  /** An email-verification token was issued. */
+  emailVerificationRequested: 'auth.email_verification_requested',
+  /** The email address was confirmed with a single-use token. */
+  emailVerified: 'auth.email_verified',
   /** A password-reset token was issued. */
   passwordResetRequested: 'auth.password_reset_requested',
   /** The password was changed through the reset flow. */

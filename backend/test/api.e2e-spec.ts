@@ -18,6 +18,7 @@ if (process.env.DATABASE_URL) {
   process.env.REDIS_HOST ??= 'localhost';
   process.env.REDIS_PORT ??= '6379';
   process.env.PASSWORD_RESET_RETURN_TOKEN = 'true';
+  process.env.EMAIL_VERIFICATION_RETURN_TOKEN = 'true';
   process.env.MFA_ENCRYPTION_KEY ??=
     'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
 }
@@ -86,6 +87,43 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
   it('returns the authenticated user', async () => {
     const response = await http().get(api('/auth/me')).set(authed()).expect(200);
     expect(response.body.data.email).toBe(email);
+  });
+
+  it('verifies the email with a single-use token', async () => {
+    const before = await http()
+      .get(api('/auth/email/status'))
+      .set(authed())
+      .expect(200);
+    expect(before.body.data).toEqual({ email, verified: false });
+
+    const requested = await http()
+      .post(api('/auth/email/verification/request'))
+      .set(authed())
+      .expect(200);
+    const token = requested.body.data.verificationToken;
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+
+    await http()
+      .post(api('/auth/email/verify'))
+      .send({ token })
+      .expect(200);
+
+    await http()
+      .post(api('/auth/email/verify'))
+      .send({ token })
+      .expect(400);
+
+    const after = await http()
+      .get(api('/auth/email/status'))
+      .set(authed())
+      .expect(200);
+    expect(after.body.data.verified).toBe(true);
+
+    const again = await http()
+      .post(api('/auth/email/verification/request'))
+      .set(authed())
+      .expect(200);
+    expect(again.body.data.alreadyVerified).toBe(true);
   });
 
   it('rejects anonymous access with the error envelope', async () => {

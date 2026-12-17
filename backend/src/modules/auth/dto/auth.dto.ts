@@ -105,3 +105,11 @@ export class LogoutDto {
   @IsString()
   refreshToken?: string;
 }
+
+export class VerifyEmailDto {
+  @ApiProperty({ description: 'Single-use token from the verification request' })
+  @IsString()
+  @MinLength(32)
+  @MaxLength(128)
+  token: string;
+}

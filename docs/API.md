@@ -42,6 +42,9 @@ sequenceDiagram
   refresh token revokes every session for that user.
 - Password reset: `POST /auth/forgot-password` (generic response) then `POST /auth/reset-password`
   with the single-use token; all sessions are revoked.
+- Email verification: `GET /auth/email/status`, `POST /auth/email/verification/request`
+  (authenticated, single-use hashed token) then `POST /auth/email/verify { token }`. No email
+  provider is bundled; in development `EMAIL_VERIFICATION_RETURN_TOKEN=true` returns the token.
 - MFA: `POST /auth/mfa/enroll` → `POST /auth/mfa/confirm` (returns recovery codes once). Login then
   returns a challenge, completed with a TOTP or recovery code via `POST /auth/mfa/challenge`.
   `POST /auth/mfa/verify` checks a code for step-up, `POST /auth/step-up` re-verifies the password.

@@ -50,6 +50,8 @@ export class AuthService {
   private readonly refreshTtl: string;
   private readonly resetTtl: string;
   private readonly returnResetToken: boolean;
+  private readonly verificationTtl: string;
+  private readonly returnVerificationToken: boolean;
   private readonly rounds: number;
 
   constructor(
@@ -71,6 +73,11 @@ export class AuthService {
     this.returnResetToken =
       this.config.get<string>('NODE_ENV') !== 'production' &&
       this.config.get<string>('PASSWORD_RESET_RETURN_TOKEN') === 'true';
+    this.verificationTtl =
+      this.config.get<string>('EMAIL_VERIFICATION_TTL') ?? '24h';
+    this.returnVerificationToken =
+      this.config.get<string>('NODE_ENV') !== 'production' &&
+      this.config.get<string>('EMAIL_VERIFICATION_RETURN_TOKEN') === 'true';
     const rounds = Number(this.config.get<string>('BCRYPT_ROUNDS') ?? 12);
     this.rounds = Number.isFinite(rounds) && rounds >= 4 && rounds <= 16 ? rounds : 12;
   }
@@ -475,6 +482,103 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
     return { revoked: true };
+  }
+
+  async emailStatus(
+    userId: string,
+  ): Promise<{ email: string; verified: boolean }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, emailVerifiedAt: true },
+    });
+    if (!user) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');
+    }
+    return { email: user.email, verified: user.emailVerifiedAt != null };
+  }
+
+  async requestEmailVerification(userId: string): Promise<{
+    accepted: boolean;
+    alreadyVerified: boolean;
+    verificationToken?: string;
+  }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, emailVerifiedAt: true },
+    });
+    if (!user) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'USER_NOT_FOUND', 'User not found');
+    }
+    if (user.emailVerifiedAt) {
+      return { accepted: true, alreadyVerified: true };
+    }
+
+    const token = randomBytes(32).toString('hex');
+    await this.prisma.emailVerificationToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    await this.prisma.emailVerificationToken.create({
+      data: {
+        userId,
+        lookupHash: createHash('sha256').update(token).digest('hex'),
+        tokenHash: await bcrypt.hash(token, this.rounds),
+        expiresAt: new Date(Date.now() + this.ttlToMs(this.verificationTtl)),
+      },
+    });
+    await this.audit.record({
+      actorId: userId,
+      action: AuditActions.emailVerificationRequested,
+      targetType: 'user',
+      targetId: userId,
+    });
+    return {
+      accepted: true,
+      alreadyVerified: false,
+      ...(this.returnVerificationToken ? { verificationToken: token } : {}),
+    };
+  }
+
+  async verifyEmail(token: string): Promise<{ verified: boolean }> {
+    const lookupHash = createHash('sha256').update(token).digest('hex');
+    const record = await this.prisma.emailVerificationToken.findUnique({
+      where: { lookupHash },
+    });
+    if (
+      !record ||
+      record.usedAt ||
+      record.expiresAt.getTime() <= Date.now() ||
+      !(await bcrypt.compare(token, record.tokenHash))
+    ) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'INVALID_VERIFICATION_TOKEN',
+        'Verification token is invalid or expired',
+      );
+    }
+
+    const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { emailVerifiedAt: now },
+      }),
+      this.prisma.emailVerificationToken.update({
+        where: { id: record.id },
+        data: { usedAt: now },
+      }),
+      this.prisma.emailVerificationToken.updateMany({
+        where: { userId: record.userId, id: { not: record.id }, usedAt: null },
+        data: { usedAt: now },
+      }),
+    ]);
+    await this.audit.record({
+      actorId: record.userId,
+      action: AuditActions.emailVerified,
+      targetType: 'user',
+      targetId: record.userId,
+    });
+    return { verified: true };
   }
 
   async forgotPassword(

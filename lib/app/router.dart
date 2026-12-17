@@ -16,6 +16,7 @@ import '../features/authentication/presentation/pages/recovery_codes_page.dart';
 import '../features/authentication/presentation/pages/register_page.dart';
 import '../features/authentication/presentation/pages/step_up_page.dart';
 import '../features/authentication/presentation/pages/verify_2fa_page.dart';
+import '../features/authentication/presentation/pages/verify_email_page.dart';
 import '../features/courses/domain/course_model.dart';
 import '../features/courses/presentation/pages/course_detail_page.dart';
 import '../features/courses/presentation/pages/courses_list_page.dart';
@@ -212,6 +213,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/mfa/setup',
         builder: (context, state) => const MfaSetupPage(),
+      ),
+      GoRoute(
+        path: '/verify-email',
+        builder: (context, state) => const VerifyEmailPage(),
       ),
       GoRoute(
         path: '/mfa/recovery',

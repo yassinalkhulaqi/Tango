@@ -6,6 +6,13 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Email verification: `EmailVerificationToken` model (single-use, SHA-256 lookup + bcrypt
+  verify), `emailVerifiedAt` on the user, `GET /auth/email/status`,
+  `POST /auth/email/verification/request` and public `POST /auth/email/verify`. The client shows a
+  dashboard banner, a Security-centre entry and a `/verify-email` screen; `emailVerified` is part
+  of the public user payload. Audited and covered by unit and real-infrastructure e2e tests.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../courses/data/course_catalog_repository.dart';
 import '../../../progress/data/progress_repository.dart';
+import '../../../authentication/presentation/widgets/email_verification_banner.dart';
 import '../widgets/user_header.dart';
 import '../widgets/live_progress_header.dart';
 import '../widgets/xp_progress_card.dart';
@@ -63,7 +64,8 @@ class HomePage extends ConsumerWidget {
               _buildStreakBar(context, ref),
               const SizedBox(height: 16),
               const UserHeader(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              const EmailVerificationBanner(),
               const XPProgressCard(),
               const SizedBox(height: 24),
               // Section: Learning Path
