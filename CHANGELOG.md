@@ -7,6 +7,12 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Performance audit (`docs/PERFORMANCE.md`): a repeatable query benchmark (`npm run bench:queries`),
+  EXPLAIN-driven index review, and fixes - the badge evaluation N+1 became a fixed set of five
+  parallel counters, and `SocialPost[createdAt]` / `Course[published, createdAt]` indexes now
+  serve the feed and catalogue orderings without a sort.
+
+### Changed
 - Avatar upload: `POST /users/me/avatar` (multipart, 2 MB cap) with magic-byte image sniffing
   (PNG/JPEG/WebP - a spoofed MIME type is rejected), a `FileStorage` abstraction with a
   traversal-safe local-disk implementation and public serving via `GET /media/avatars/:key`.

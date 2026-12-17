@@ -58,11 +58,13 @@ export class AchievementsService {
 
     const alreadyUnlocked = new Set(unlocked.map((item) => item.badgeId));
     const newlyUnlocked: Badge[] = [];
+    const locked = badges.filter((badge) => !alreadyUnlocked.has(badge.id));
+    // One round of counts for the whole evaluation instead of one query per
+    // badge (the counts do not change while badges are being unlocked).
+    const counters = await this.counters(userId);
 
-    for (const badge of badges) {
-      if (alreadyUnlocked.has(badge.id)) continue;
-      const qualifies = await this.qualifies(badge, userId, user.xp, user.longestStreak);
-      if (!qualifies) continue;
+    for (const badge of locked) {
+      if (!this.qualifies(badge, counters, user.xp, user.longestStreak)) continue;
 
       await this.prisma.userBadge.create({
         data: { userId, badgeId: badge.id },
@@ -87,44 +89,40 @@ export class AchievementsService {
     return { evaluated: badges.length, unlocked: newlyUnlocked };
   }
 
-  private async qualifies(
+  private async counters(userId: string) {
+    const [lessons, quizzes, courses, friends, posts] = await Promise.all([
+      this.prisma.lessonProgress.count({ where: { userId, completed: true } }),
+      this.prisma.quizAttempt.count({ where: { userId, passed: true } }),
+      this.prisma.enrollment.count({
+        where: { userId, status: EnrollmentStatus.COMPLETED },
+      }),
+      this.prisma.friendship.count({ where: { userId } }),
+      this.prisma.socialPost.count({ where: { authorId: userId } }),
+    ]);
+    return { lessons, quizzes, courses, friends, posts };
+  }
+
+  private qualifies(
     badge: Badge,
-    userId: string,
+    counters: Awaited<ReturnType<AchievementsService['counters']>>,
     xp: number,
     longestStreak: number,
-  ): Promise<boolean> {
+  ): boolean {
     switch (badge.criteriaType) {
       case BadgeCriteriaType.XP_THRESHOLD:
         return xp >= badge.criteriaValue;
       case BadgeCriteriaType.STREAK_DAYS:
         return longestStreak >= badge.criteriaValue;
       case BadgeCriteriaType.LESSON_COUNT:
-        return (
-          (await this.prisma.lessonProgress.count({
-            where: { userId, completed: true },
-          })) >= badge.criteriaValue
-        );
+        return counters.lessons >= badge.criteriaValue;
       case BadgeCriteriaType.QUIZ_COUNT:
-        return (
-          (await this.prisma.quizAttempt.count({
-            where: { userId, passed: true },
-          })) >= badge.criteriaValue
-        );
+        return counters.quizzes >= badge.criteriaValue;
       case BadgeCriteriaType.COURSE_COUNT:
-        return (
-          (await this.prisma.enrollment.count({
-            where: { userId, status: EnrollmentStatus.COMPLETED },
-          })) >= badge.criteriaValue
-        );
+        return counters.courses >= badge.criteriaValue;
       case BadgeCriteriaType.FRIEND_COUNT:
-        return (
-          (await this.prisma.friendship.count({ where: { userId } })) >= badge.criteriaValue
-        );
+        return counters.friends >= badge.criteriaValue;
       case BadgeCriteriaType.POST_COUNT:
-        return (
-          (await this.prisma.socialPost.count({ where: { authorId: userId } })) >=
-          badge.criteriaValue
-        );
+        return counters.posts >= badge.criteriaValue;
       default:
         return false;
     }

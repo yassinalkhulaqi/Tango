@@ -311,6 +311,7 @@ model Course {
   @@index([categoryId])
   @@index([level])
   @@index([published])
+  @@index([published, createdAt])
 }
 
 model Module {
@@ -561,6 +562,7 @@ model SocialPost {
 
   @@index([authorId, createdAt])
   @@index([courseId])
+  @@index([createdAt])
 }
 
 model PostLike {
