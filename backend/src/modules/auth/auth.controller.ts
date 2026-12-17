@@ -92,7 +92,9 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Revoke refresh token(s)' })
   async logout(@CurrentUser() user: AuthUser, @Body() dto: LogoutDto) {
-    return { data: await this.auth.logout(user.id, dto.refreshToken) };
+    return {
+      data: await this.auth.logout(user.id, dto.refreshToken, user.sessionId),
+    };
   }
 
   @Public()

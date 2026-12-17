@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   HttpStatus,
   Injectable,
+  Optional,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -10,12 +11,18 @@ import { ApiError } from '../api-error';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { AuthUser, JwtPayload } from '../types';
 import { setContextUser } from '../request-context';
+import { RedisService } from '../../redis/redis.service';
+
+export function denylistKey(sessionId: string): string {
+  return `denylist:access:${sessionId}`;
+}
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -42,6 +49,13 @@ export class JwtAuthGuard implements CanActivate {
       const payload = await this.jwt.verifyAsync<JwtPayload>(header.slice(7));
       if (payload.type !== 'access' || !payload.sub) {
         throw new Error('Invalid token type');
+      }
+      if (
+        payload.sid &&
+        this.redis &&
+        (await this.redis.exists(denylistKey(payload.sid)))
+      ) {
+        throw new Error('Session revoked');
       }
       request.user = {
         id: payload.sub,

@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Locale, User } from '@prisma/client';
@@ -19,6 +19,8 @@ import {
 import { isLocked, lockoutDurationMs } from './lockout';
 import { MfaService } from './mfa.service';
 import { isSuspended } from '../../common/suspension';
+import { RedisService } from '../../redis/redis.service';
+import { denylistKey } from '../../common/guards/jwt-auth.guard';
 
 export interface AuthResult {
   user: ReturnType<typeof toPublicUser>;
@@ -59,6 +61,7 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly audit: AuditService,
     private readonly mfa: MfaService,
+    @Optional() private readonly redis?: RedisService,
   ) {
     this.accessSecret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
     this.refreshSecret = this.config.get<string>('JWT_REFRESH_SECRET') ?? '';
@@ -459,7 +462,19 @@ export class AuthService {
     return { changed: true };
   }
 
-  async logout(userId: string, refreshToken?: string): Promise<{ revoked: boolean }> {
+  async logout(
+    userId: string,
+    refreshToken?: string,
+    sessionId?: string,
+  ): Promise<{ revoked: boolean }> {
+    if (sessionId && this.redis) {
+      // The access token stays cryptographically valid until it expires; a
+      // Redis denylist entry makes logout immediate. Best effort: if Redis is
+      // unavailable the token simply expires (fail-open, max access TTL).
+      await this.redis
+        .set(denylistKey(sessionId), '1', Math.ceil(this.ttlToMs(this.accessTtl) / 1000))
+        .catch(() => undefined);
+    }
     await this.audit.record({
       actorId: userId,
       action: AuditActions.authLogout,
