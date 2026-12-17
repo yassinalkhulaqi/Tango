@@ -2836,6 +2836,95 @@
         ]
       }
     },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "operationId": "NotificationsController_preferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Per-type delivery matrix and quiet hours",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/preferences/{type}": {
+      "patch": {
+        "operationId": "NotificationsController_updatePreference",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update one notification type",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/quiet-hours": {
+      "put": {
+        "operationId": "NotificationsController_updateQuietHours",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuietHoursDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Configure or clear quiet hours",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/notifications/{id}/read": {
       "patch": {
         "operationId": "NotificationsController_markRead",
@@ -3344,6 +3433,45 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "UpdateNotificationPreferenceDto": {
+        "type": "object",
+        "properties": {
+          "inApp": {
+            "type": "boolean",
+            "description": "Keep this type in the in-app inbox"
+          },
+          "push": {
+            "type": "boolean",
+            "description": "Allow push delivery for this type"
+          }
+        }
+      },
+      "QuietHoursDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "startHour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "endHour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone",
+            "default": "UTC"
+          }
+        },
+        "required": [
+          "enabled"
         ]
       }
     }

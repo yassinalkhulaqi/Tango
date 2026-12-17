@@ -57,6 +57,12 @@ sequenceDiagram
   and blocks login/refresh with `403 ACCOUNT_SUSPENDED`; existing access tokens lapse within
   their 15-minute lifetime.
 
+- Notification preferences: `GET /notifications/preferences`,
+  `PATCH /notifications/preferences/:type { inApp?, push? }` and
+  `PUT /notifications/quiet-hours { enabled, startHour?, endHour?, timezone? }`. Quiet hours
+  suppress push only; the in-app inbox follows the per-type matrix. SYSTEM notifications always
+  deliver.
+
 ## Response envelopes
 
 ```jsonc

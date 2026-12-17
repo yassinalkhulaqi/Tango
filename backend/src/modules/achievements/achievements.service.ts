@@ -9,6 +9,7 @@ import {
 import { ApiError } from '../../common/api-error';
 import { paginate } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { XpService } from '../xp/xp.service';
 import { AchievementsQueryDto } from './dto/achievements.dto';
 
@@ -17,6 +18,7 @@ export class AchievementsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly xp: XpService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async listBadges(query: AchievementsQueryDto) {
@@ -72,15 +74,13 @@ export class AchievementsService {
         badge.id,
         `Badge unlocked: ${badge.name}`,
       );
-      await this.prisma.notification.create({
-        data: {
-          userId,
-          type: NotificationType.ACHIEVEMENT_UNLOCKED,
-          title: `Badge unlocked: ${badge.name}`,
-          body: badge.description,
-          data: { badgeId: badge.id, code: badge.code },
-        },
-      });
+      await this.notifications.create(
+        userId,
+        NotificationType.ACHIEVEMENT_UNLOCKED,
+        `Badge unlocked: ${badge.name}`,
+        badge.description,
+        { badgeId: badge.id, code: badge.code },
+      );
       newlyUnlocked.push(badge);
     }
 

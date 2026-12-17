@@ -7,6 +7,12 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Notification preferences: per-type in-app/push matrix (`NotificationPreference`), quiet hours
+  with an IANA timezone, `GET /notifications/preferences`, `PATCH /notifications/preferences/:type`
+  and `PUT /notifications/quiet-hours`. Every notification producer (achievements, streaks,
+  progress, social) now dispatches through `NotificationsService`, which applies the matrix and
+  silences push during quiet hours (SYSTEM notifications always deliver). The delivery decision
+  is a pure, matrix-tested function.
 - Admin moderation API: `GET /admin/users` (filter by suspension state),
   `POST /admin/users/:id/suspend` (reason, optional duration, session revocation) and
   `POST /admin/users/:id/unsuspend`, restricted to ADMIN. Suspended accounts cannot log in or

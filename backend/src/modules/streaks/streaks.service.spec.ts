@@ -29,8 +29,9 @@ function buildService(userOverrides: Record<string, unknown> = {}) {
     $transaction: jest.fn(async (operations: Array<Promise<unknown>>) => Promise.all(operations)),
   };
   const xp = { award: jest.fn().mockResolvedValue({ xp: 10, level: 1, leveledUp: false }) };
-  const service = new StreaksService(prisma as never, xp as never);
-  return { service, prisma, xp };
+  const notifications = { create: jest.fn().mockResolvedValue({}) };
+  const service = new StreaksService(prisma as never, xp as never, notifications as never);
+  return { service, prisma, xp, notifications };
 }
 
 describe('StreaksService', () => {
@@ -81,16 +82,17 @@ describe('StreaksService', () => {
   });
 
   it('notifies on a seven-day milestone', async () => {
-    const { service, prisma } = buildService({
+    const { service, notifications } = buildService({
       lastActiveAt: new Date('2026-05-09T09:00:00.000Z'),
       streakCount: 6,
       longestStreak: 6,
     });
     await service.checkIn('user-1', now);
-    expect(prisma.notification.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ type: NotificationType.STREAK_MILESTONE }),
-      }),
+    expect(notifications.create).toHaveBeenCalledWith(
+      'user-1',
+      NotificationType.STREAK_MILESTONE,
+      expect.stringContaining('7-day'),
+      expect.any(String),
     );
   });
 

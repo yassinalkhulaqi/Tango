@@ -1,4 +1,4 @@
-import { isSuspended } from '../../common/suspension';
+import { isSuspended } from './suspension';
 
 describe('isSuspended', () => {
   const now = new Date('2026-12-17T12:00:00.000Z');
