@@ -7,6 +7,9 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- i18n completeness gate: a strict catalogue parity test (missing, empty and unknown keys per
+  locale), placeholder-preservation and raw-key checks, plus an RTL-mirroring golden. All six
+  catalogues are currently complete; `docs/GOLDEN_TESTS.md` updated (and its stale SDK pin).
 - Accessibility audit (`docs/ACCESSIBILITY.md`): WCAG contrast tests for every design token,
   text-scaling widget tests at 1.0/1.5/2.0 for core components, and a documented map of the
   existing semantics/focus/RTL/reduced-motion coverage with known limitations.
