@@ -194,4 +194,7 @@ const Map<String, String> turkishStrings = {
   StringKeys.changeAvatar: 'Avatarı değiştir',
   StringKeys.avatarUpdated: 'Avatar güncellendi',
   StringKeys.avatarUploadFailed: 'Avatar yüklenemedi',
+  StringKeys.crashReporting: 'Çökme raporlarını paylaş',
+  StringKeys.crashReportingSubtitle:
+      'Hataları düzeltmeye yardımcı olmak için anonim, gizlenmiş hata raporlarını bu cihazda tut',
 };

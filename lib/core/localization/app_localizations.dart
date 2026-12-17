@@ -327,6 +327,8 @@ class AppLocalizations {
   String get changeAvatar => _t(StringKeys.changeAvatar);
   String get avatarUpdated => _t(StringKeys.avatarUpdated);
   String get avatarUploadFailed => _t(StringKeys.avatarUploadFailed);
+  String get crashReporting => _t(StringKeys.crashReporting);
+  String get crashReportingSubtitle => _t(StringKeys.crashReportingSubtitle);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {

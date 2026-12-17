@@ -197,4 +197,7 @@ const Map<String, String> spanishStrings = {
   StringKeys.changeAvatar: 'Cambiar avatar',
   StringKeys.avatarUpdated: 'Avatar actualizado',
   StringKeys.avatarUploadFailed: 'No se pudo subir el avatar',
+  StringKeys.crashReporting: 'Compartir informes de fallos',
+  StringKeys.crashReportingSubtitle:
+      'Guardar en este dispositivo informes de error anónimos y censurados para ayudar a corregir errores',
 };

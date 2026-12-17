@@ -84,8 +84,11 @@ and non-sensitive preferences (locale, theme) in shared preferences.
 
 ## 9. Analytics and crash reporting
 
-None by default. Any future analytics must be opt-in, aggregate, and documented here and in the
-threat model before shipping.
+None by default. The client has an opt-in, local-only crash log: when the user enables
+"Share crash reports", redacted error reports (no tokens, emails or credentials) are kept in a
+bounded in-memory buffer on the device. Nothing is uploaded anywhere; a remote uploader would
+require a separate privacy review. Any future analytics must be opt-in, aggregate, and documented
+here and in the threat model before shipping.
 
 ## 10. Changes
 

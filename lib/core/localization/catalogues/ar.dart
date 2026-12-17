@@ -190,4 +190,7 @@ const Map<String, String> arabicStrings = {
   StringKeys.changeAvatar: 'تغيير الصورة الرمزية',
   StringKeys.avatarUpdated: 'تم تحديث الصورة الرمزية',
   StringKeys.avatarUploadFailed: 'تعذّر رفع الصورة الرمزية',
+  StringKeys.crashReporting: 'مشاركة تقارير الأعطال',
+  StringKeys.crashReportingSubtitle:
+      'احفظ تقارير أخطاء مجهولة ومنقّحة على هذا الجهاز للمساعدة في إصلاح المشكلات',
 };

@@ -206,6 +206,9 @@ const Map<String, String> englishStrings = {
   StringKeys.changeAvatar: 'Change avatar',
   StringKeys.avatarUpdated: 'Avatar updated',
   StringKeys.avatarUploadFailed: 'Could not upload the avatar',
+  StringKeys.crashReporting: 'Share crash reports',
+  StringKeys.crashReportingSubtitle:
+      'Keep anonymous, redacted error reports on this device to help fix bugs',
 };
 
 /// All locale catalogues keyed by locale code.

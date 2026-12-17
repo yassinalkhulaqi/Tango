@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Client error reporting foundation: opt-in (off by default) error capture wired to
+  `FlutterError.onError` and `PlatformDispatcher.onError`, a bounded local ring buffer, and
+  aggressive redaction of bearer tokens, JWTs, sensitive key/value pairs and email addresses
+  before anything is stored. The toggle lives in the Security centre; no data leaves the device.
 - Performance audit (`docs/PERFORMANCE.md`): a repeatable query benchmark (`npm run bench:queries`),
   EXPLAIN-driven index review, and fixes - the badge evaluation N+1 became a fixed set of five
   parallel counters, and `SocialPost[createdAt]` / `Course[published, createdAt]` indexes now
