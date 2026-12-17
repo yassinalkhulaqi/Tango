@@ -41,7 +41,9 @@
 | 32 | `release/ready-for-deploy` | DONE |
 
 ## Current branch
-`release/ready-for-deploy` - all 32 roadmap branches are DONE.
+`release/ready-for-deploy` - all 32 roadmap branches are DONE, plus the post-audit polish
+(`chore/ship-ready-polish`: CodeBro branding, persisted uploads volume, env-example completeness,
+stale preview badges removed).
 
 ## Next action
 Ship: merge the PRs in the order of `RELEASE_CHECKLIST.md`, then deploy (§Deploy steps there).
