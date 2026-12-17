@@ -35,8 +35,9 @@ Each branch contains the previous one, so PRs must be merged top-down.
 
 ### Intentionally not included
 
-- `audit/deep-audit-plan`, `audit/repository-baseline` - planning documents superseded by
-  `ROADMAP.md` / `PROGRESS.md`.
+- `audit/repository-baseline` - a planning snapshot superseded by `ROADMAP.md` / `PROGRESS.md`.
+  (The `audit/deep-audit-plan` commit arrived as ancestry of `sec/pin-actions-shas`; it only adds
+  `docs/PRODUCTION_READINESS_PLAN.md`.)
 
 ## Verification (run on `release/ready-for-deploy`)
 
