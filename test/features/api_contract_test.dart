@@ -96,7 +96,22 @@ void main() {
     final repo = SocialRepository(api);
     await ignoreParse(() => repo.sendFriendRequest('u1'));
     expect(lastRequest(), 'POST /social/friend-requests');
-    expect(adapter.requests.last.data, {'userId': 'u1'});
+    expect(adapter.requests.last.data, {'receiverId': 'u1'});
+
+    await repo.blockUser('u2');
+    expect(lastRequest(), 'POST /social/blocks');
+    expect(adapter.requests.last.data, {'userId': 'u2'});
+
+    await repo.unblockUser('u2');
+    expect(lastRequest(), 'DELETE /social/blocks/u2');
+
+    await repo.report(targetType: 'POST', targetId: 'p1', reason: 'SPAM');
+    expect(lastRequest(), 'POST /social/reports');
+    expect(adapter.requests.last.data, {
+      'targetType': 'POST',
+      'targetId': 'p1',
+      'reason': 'SPAM',
+    });
   });
 
   test('lesson repository completes through the progress route', () async {

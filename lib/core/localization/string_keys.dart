@@ -280,6 +280,14 @@ abstract final class StringKeys {
   static const String verifyEmailSentMessage = 'verifyEmailSentMessage';
   static const String emailVerifiedMessage = 'emailVerifiedMessage';
   static const String emailNotVerified = 'emailNotVerified';
+  static const String block = 'block';
+  static const String unblock = 'unblock';
+  static const String blockUser = 'blockUser';
+  static const String report = 'report';
+  static const String reportPost = 'reportPost';
+  static const String reportSubmitted = 'reportSubmitted';
+  static const String userBlocked = 'userBlocked';
+  static const String userUnblocked = 'userUnblocked';
 
   static const List<String> allKeys = [
     appName,
@@ -557,6 +565,14 @@ abstract final class StringKeys {
     verifyEmailSentMessage,
     emailVerifiedMessage,
     emailNotVerified,
+    block,
+    unblock,
+    blockUser,
+    report,
+    reportPost,
+    reportSubmitted,
+    userBlocked,
+    userUnblocked,
   ];
 }
 

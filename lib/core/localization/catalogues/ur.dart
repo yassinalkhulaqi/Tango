@@ -182,4 +182,12 @@ const Map<String, String> urduStrings = {
   StringKeys.completeLesson: 'سبق مکمل کریں',
   StringKeys.codeComparison: 'کوڈ کا موازنہ',
   StringKeys.closeComparison: 'موازنہ بند کریں',
+  StringKeys.block: 'بلاک کریں',
+  StringKeys.unblock: 'بلاک ہٹائیں',
+  StringKeys.blockUser: 'صارف کو بلاک کریں',
+  StringKeys.report: 'رپورٹ کریں',
+  StringKeys.reportPost: 'پوسٹ کی رپورٹ کریں',
+  StringKeys.reportSubmitted: 'رپورٹ جائزے کے لیے بھیج دی گئی',
+  StringKeys.userBlocked: 'صارف بلاک ہو گیا',
+  StringKeys.userUnblocked: 'صارف کا بلاک ہٹا دیا گیا',
 };

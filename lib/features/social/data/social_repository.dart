@@ -52,8 +52,50 @@ class SocialRepository {
 
   Future<bool> sendFriendRequest(String userId) async {
     try {
-      await _api.post('/social/friend-requests', data: {'userId': userId});
+      await _api.post('/social/friend-requests', data: {'receiverId': userId});
       _friends.invalidate('friends');
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> blockUser(String userId) async {
+    try {
+      await _api.post('/social/blocks', data: {'userId': userId});
+      invalidate();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> unblockUser(String userId) async {
+    try {
+      await _api.delete('/social/blocks/$userId');
+      invalidate();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> report({
+    required String targetType,
+    required String targetId,
+    required String reason,
+    String? details,
+  }) async {
+    try {
+      await _api.post(
+        '/social/reports',
+        data: {
+          'targetType': targetType,
+          'targetId': targetId,
+          'reason': reason,
+          if (details != null && details.isNotEmpty) 'details': details,
+        },
+      );
       return true;
     } on Object {
       return false;

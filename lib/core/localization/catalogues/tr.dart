@@ -183,4 +183,12 @@ const Map<String, String> turkishStrings = {
   StringKeys.completeLesson: 'Dersi tamamla',
   StringKeys.codeComparison: 'Kod karşılaştırma',
   StringKeys.closeComparison: 'Karşılaştırmayı kapat',
+  StringKeys.block: 'Engelle',
+  StringKeys.unblock: 'Engeli kaldır',
+  StringKeys.blockUser: 'Kullanıcıyı engelle',
+  StringKeys.report: 'Bildir',
+  StringKeys.reportPost: 'Gönderiyi bildir',
+  StringKeys.reportSubmitted: 'Bildirim incelemeye gönderildi',
+  StringKeys.userBlocked: 'Kullanıcı engellendi',
+  StringKeys.userUnblocked: 'Kullanıcının engeli kaldırıldı',
 };

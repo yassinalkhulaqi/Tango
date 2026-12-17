@@ -195,6 +195,14 @@ const Map<String, String> englishStrings = {
   StringKeys.completeLesson: 'Complete Lesson',
   StringKeys.codeComparison: 'Code Comparison',
   StringKeys.closeComparison: 'Close Comparison',
+  StringKeys.block: 'Block',
+  StringKeys.unblock: 'Unblock',
+  StringKeys.blockUser: 'Block user',
+  StringKeys.report: 'Report',
+  StringKeys.reportPost: 'Report post',
+  StringKeys.reportSubmitted: 'Report submitted for review',
+  StringKeys.userBlocked: 'User blocked',
+  StringKeys.userUnblocked: 'User unblocked',
 };
 
 /// All locale catalogues keyed by locale code.

@@ -98,6 +98,7 @@ class _PostTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsetsDirectional.only(
         start: AppSpacing.lg,
@@ -113,11 +114,55 @@ class _PostTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            post.author.name,
-            style: AppTextStyles.labelLarge.copyWith(
-              color: AppColors.primaryBlue,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  post.author.name,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: l10n.report,
+                color: AppColors.surface,
+                icon: const Icon(
+                  Icons.more_horiz,
+                  color: AppColors.textMuted,
+                  size: 20,
+                ),
+                onSelected: (value) async {
+                  final repository = ref.read(socialRepositoryProvider);
+                  final ok = value == 'report'
+                      ? await repository.report(
+                          targetType: 'POST',
+                          targetId: post.id,
+                          reason: 'INAPPROPRIATE',
+                        )
+                      : await repository.blockUser(post.author.id);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        ok
+                            ? (value == 'report'
+                                  ? l10n.reportSubmitted
+                                  : l10n.userBlocked)
+                            : l10n.errorMessage,
+                      ),
+                      backgroundColor: ok
+                          ? AppColors.primaryGreen
+                          : AppColors.primaryRed,
+                    ),
+                  );
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: 'report', child: Text(l10n.reportPost)),
+                  PopupMenuItem(value: 'block', child: Text(l10n.blockUser)),
+                ],
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(post.body, style: AppTextStyles.bodyMedium),
@@ -160,13 +205,14 @@ class _PostTile extends ConsumerWidget {
   }
 }
 
-class _FriendTile extends StatelessWidget {
+class _FriendTile extends ConsumerWidget {
   const _FriendTile({required this.friend});
 
   final Friend friend;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: AppColors.surfaceLight,
@@ -186,10 +232,34 @@ class _FriendTile extends StatelessWidget {
           color: AppColors.textSecondary,
         ),
       ),
-      trailing: Icon(
-        friend.online ? Icons.circle : Icons.circle_outlined,
-        color: friend.online ? AppColors.primaryGreen : AppColors.textMuted,
-        size: 12,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            friend.online ? Icons.circle : Icons.circle_outlined,
+            color: friend.online ? AppColors.primaryGreen : AppColors.textMuted,
+            size: 12,
+          ),
+          IconButton(
+            tooltip: l10n.blockUser,
+            icon: const Icon(Icons.block, size: 18, color: AppColors.textMuted),
+            onPressed: () async {
+              final ok = await ref
+                  .read(socialRepositoryProvider)
+                  .blockUser(friend.user.id);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(ok ? l10n.userBlocked : l10n.errorMessage),
+                  backgroundColor: ok
+                      ? AppColors.primaryGreen
+                      : AppColors.primaryRed,
+                ),
+              );
+              if (ok) ref.invalidate(socialFriendsProvider);
+            },
+          ),
+        ],
       ),
     );
   }

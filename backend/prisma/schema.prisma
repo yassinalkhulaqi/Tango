@@ -107,6 +107,27 @@ enum QuestKind {
   STREAK
 }
 
+enum ReportTargetType {
+  USER
+  POST
+  COMMENT
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  HATE
+  INAPPROPRIATE
+  IMPERSONATION
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 model User {
   id             String    @id @default(cuid())
   email          String    @unique
@@ -151,6 +172,10 @@ model User {
   dailyQuests            DailyQuest[]
   auditLogs              AuditLog[]
   mfaRecoveryCodes       MfaRecoveryCode[]
+  blocksMade             UserBlock[]       @relation("UserBlockOwner")
+  blockedBy              UserBlock[]       @relation("UserBlocked")
+  reportsMade            ContentReport[]   @relation("ReportReporter")
+  reportsReviewed        ContentReport[]   @relation("ReportReviewer")
 
   @@index([xp])
   @@index([streakCount])
@@ -570,6 +595,44 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read, createdAt])
+}
+
+/// One-directional block. Filtering and interaction checks treat a block in
+/// either direction as "these two users must not see or reach each other".
+model UserBlock {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("UserBlockOwner", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("UserBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+/// User-generated moderation report against a user, post or comment.
+model ContentReport {
+  id           String           @id @default(cuid())
+  reporterId   String
+  targetType   ReportTargetType
+  targetId     String
+  reason       ReportReason
+  details      String?
+  status       ReportStatus     @default(OPEN)
+  resolution   String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  reporter   User  @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
 }
 
 model DailyQuest {

@@ -316,6 +316,14 @@ class AppLocalizations {
   String get verifyEmailSentMessage => _t(StringKeys.verifyEmailSentMessage);
   String get emailVerifiedMessage => _t(StringKeys.emailVerifiedMessage);
   String get emailNotVerified => _t(StringKeys.emailNotVerified);
+  String get block => _t(StringKeys.block);
+  String get unblock => _t(StringKeys.unblock);
+  String get blockUser => _t(StringKeys.blockUser);
+  String get report => _t(StringKeys.report);
+  String get reportPost => _t(StringKeys.reportPost);
+  String get reportSubmitted => _t(StringKeys.reportSubmitted);
+  String get userBlocked => _t(StringKeys.userBlocked);
+  String get userUnblocked => _t(StringKeys.userUnblocked);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {
