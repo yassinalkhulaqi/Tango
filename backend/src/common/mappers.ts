@@ -14,6 +14,7 @@ type UserCore = Pick<
   | 'longestStreak'
   | 'role'
   | 'createdAt'
+  | 'emailVerifiedAt'
 >;
 
 export function toPublicUser(user: UserCore) {
@@ -29,6 +30,7 @@ export function toPublicUser(user: UserCore) {
     streakCount: user.streakCount,
     longestStreak: user.longestStreak,
     role: user.role,
+    emailVerified: user.emailVerifiedAt != null,
     createdAt: user.createdAt,
   };
 }

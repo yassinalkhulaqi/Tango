@@ -56,6 +56,8 @@ openssl rand -base64 24   # POSTGRES_PASSWORD / REDIS_PASSWORD
 | `TRUST_PROXY` | recommended | hop count behind your proxy (e.g. `1`) |
 | `LOG_LEVEL` | no | `info` |
 | `PASSWORD_RESET_RETURN_TOKEN` | no | **must be false** in production |
+| `EMAIL_VERIFICATION_TTL` | no | `24h` |
+| `EMAIL_VERIFICATION_RETURN_TOKEN` | no | **must be false** in production |
 | `SEED_DEMO_PASSWORD` | seed only | never set in production |
 
 The API refuses to start without the JWT secrets and `CORS_ORIGINS`.

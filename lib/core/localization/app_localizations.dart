@@ -307,6 +307,15 @@ class AppLocalizations {
   String get confirmNewPassword => _t(StringKeys.confirmNewPassword);
   String get passwordsMismatch => _t(StringKeys.passwordsMismatch);
   String get passwordUpdated => _t(StringKeys.passwordUpdated);
+  String get verifyEmailTitle => _t(StringKeys.verifyEmailTitle);
+  String get verifyEmailBanner => _t(StringKeys.verifyEmailBanner);
+  String get verifyEmailDescription => _t(StringKeys.verifyEmailDescription);
+  String get verifyEmailCodeLabel => _t(StringKeys.verifyEmailCodeLabel);
+  String get verifyEmailSubmit => _t(StringKeys.verifyEmailSubmit);
+  String get verifyEmailResend => _t(StringKeys.verifyEmailResend);
+  String get verifyEmailSentMessage => _t(StringKeys.verifyEmailSentMessage);
+  String get emailVerifiedMessage => _t(StringKeys.emailVerifiedMessage);
+  String get emailNotVerified => _t(StringKeys.emailNotVerified);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {

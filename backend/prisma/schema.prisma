@@ -123,6 +123,7 @@ model User {
   lastActiveAt   DateTime?
   role           Role      @default(USER)
   settings       Json      @default("{}")
+  emailVerifiedAt DateTime?
   failedLoginAttempts Int  @default(0)
   lockedUntil    DateTime?
   mfaEnabled     Boolean   @default(false)
@@ -132,6 +133,7 @@ model User {
 
   refreshTokens          RefreshToken[]
   passwordResetTokens    PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
   enrollments            Enrollment[]
   lessonProgress         LessonProgress[]
   quizAttempts           QuizAttempt[]
@@ -208,6 +210,23 @@ model AuditLog {
 /// Single-use password reset token. The lookupHash is a fast indexed lookup
 /// (SHA-256 of the raw token); tokenHash is bcrypt and is only used to verify.
 model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  lookupHash String    @unique
+  tokenHash  String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Single-use email verification token. Same two-hash scheme as password reset:
+/// lookupHash (SHA-256) for an indexed lookup, tokenHash (bcrypt) for verify.
+model EmailVerificationToken {
   id         String    @id @default(cuid())
   userId     String
   lookupHash String    @unique
