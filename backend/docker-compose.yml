@@ -75,8 +75,11 @@ services:
       BODY_LIMIT: ${BODY_LIMIT:-1mb}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
+      UPLOAD_DIR: /app/uploads
     ports:
       - '3000:3000'
+    volumes:
+      - uploads-data:/app/uploads
     healthcheck:
       test: ['CMD-SHELL', 'node -e "fetch(\"http://127.0.0.1:3000/api/v1/health/live\").then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"']
       interval: 30s
@@ -87,3 +90,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  uploads-data:

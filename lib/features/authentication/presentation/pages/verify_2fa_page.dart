@@ -86,7 +86,6 @@ class _Verify2faPageState extends ConsumerState<Verify2faPage> {
                   subtitle: l10n.verificationInstructions,
                 ),
                 const SizedBox(height: 12),
-                SecurityPreviewBadge(label: l10n.previewMode),
                 const SizedBox(height: 24),
                 GlassCard(
                   child: Padding(

@@ -96,7 +96,6 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              SecurityPreviewBadge(label: l10n.previewMode),
               const SizedBox(height: AppSpacing.lg),
               SecurityBanner(
                 tone: SecurityTone.info,

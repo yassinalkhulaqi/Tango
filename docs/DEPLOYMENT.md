@@ -91,7 +91,9 @@ docker compose ps      # backend should become healthy
 
 Compose starts PostgreSQL, Redis, a one-shot `migrate` service (`prisma migrate deploy`) and the
 API, which waits for the migration to complete. The API container runs as a non-root user,
-handles `SIGTERM` gracefully (`dumb-init`), and exposes a healthcheck.
+handles `SIGTERM` gracefully (`dumb-init`), and exposes a healthcheck. Uploaded media (avatars)
+is persisted on the `uploads-data` named volume - include that volume in backups alongside
+PostgreSQL if avatars matter.
 
 Reverse proxy (nginx example):
 

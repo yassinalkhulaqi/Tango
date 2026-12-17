@@ -23,10 +23,7 @@ void main() {
     });
 
     test('all six locales are registered', () {
-      expect(
-        translationCatalogues.keys.toSet(),
-        AppLocaleHelper.codes.toSet(),
-      );
+      expect(translationCatalogues.keys.toSet(), AppLocaleHelper.codes.toSet());
     });
 
     test('the English source has no empty values', () {
