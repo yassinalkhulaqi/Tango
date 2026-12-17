@@ -78,7 +78,9 @@ abstract final class AppColors {
 
   static const Color textPrimary = Color(0xFFF8FAFC); // Clean crisp white
   static const Color textSecondary = Color(0xFF94A3B8); // Muted slate
-  static const Color textMuted = Color(0xFF64748B); // Low priority slate
+  // Low priority slate. Chosen so it still clears WCAG AA (4.5:1) on every
+  // dark surface (background, surface, surfaceLight), not just on black.
+  static const Color textMuted = Color(0xFF7C8BA1);
 
   /// Text/icon color placed on brand gradients and solid accents.
   static const Color onAccent = Colors.white;

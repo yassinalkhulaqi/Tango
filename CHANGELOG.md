@@ -7,6 +7,14 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Accessibility audit (`docs/ACCESSIBILITY.md`): WCAG contrast tests for every design token,
+  text-scaling widget tests at 1.0/1.5/2.0 for core components, and a documented map of the
+  existing semantics/focus/RTL/reduced-motion coverage with known limitations.
+
+### Fixed
+- `textMuted` (`#64748B` → `#7C8BA1`) failed WCAG AA on the dark surfaces (4.17:1 / 3.88:1);
+  it now measures 5.42:1 on the background and 5.05:1 on the default surface. Affected goldens
+  regenerated.
 - Deep links: `DeepLinkParser` maps `tangocodebro://` and `https://codebro.app` links (and plain
   paths) onto guarded in-app routes, rejecting unknown hosts and sections. The router normalizes
   external URIs before the auth guard, so a cold-start link to a protected page goes through
