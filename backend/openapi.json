@@ -739,6 +739,42 @@
         ]
       }
     },
+    "/api/v1/users/me/avatar": {
+      "post": {
+        "operationId": "UsersController_uploadAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a profile avatar (PNG, JPEG or WebP, 2 MB max)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/users/me/export": {
       "get": {
         "operationId": "UsersController_exportData",
@@ -906,6 +942,30 @@
         "summary": "Get a public user profile",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/v1/media/avatars/{key}": {
+      "get": {
+        "operationId": "MediaController_avatar",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Serve an uploaded avatar",
+        "tags": [
+          "media"
         ]
       }
     },

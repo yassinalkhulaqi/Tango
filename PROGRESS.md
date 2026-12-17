@@ -16,36 +16,35 @@
 | 7 | `sec/auth-account-lockout` | DONE |
 | 8 | `sec/secret-hygiene` | DONE |
 | 9 | `feat/auth-mfa-totp` | DONE |
-| 10 | `feat/auth-email-verification` | TODO |
+| 10 | `feat/auth-email-verification` | DONE |
 | 11 | `feat/account-security-center` | DONE |
-| 12 | `feat/social-moderation` | TODO |
-| 13 | `feat/admin-moderation` | TODO |
-| 14 | `feat/notifications-preferences` | TODO |
-| 15 | `feat/avatar-upload` | TODO |
-| 16 | `feat/observability-metrics` | TODO |
+| 12 | `feat/social-moderation` | DONE |
+| 13 | `feat/admin-moderation` | DONE |
+| 14 | `feat/notifications-preferences` | DONE |
+| 15 | `feat/avatar-upload` | DONE |
+| 16 | `feat/observability-metrics` | DONE |
 | 17 | `docs/openapi-static` | DONE |
 | 18 | `test/backend-e2e-real-infra` | DONE |
 | 19 | `chore/db-backups-migrations` | DONE |
-| 20 | `perf/backend-query-audit` | TODO |
+| 20 | `perf/backend-query-audit` | DONE |
 | 21 | `feat/client-session-hardening` | DONE |
-| 22 | `feat/client-error-reporting` | TODO |
-| 23 | `feat/client-offline-cache` | TODO |
-| 24 | `feat/client-deep-links` | TODO |
-| 25 | `feat/a11y-audit` | TODO |
-| 26 | `feat/i18n-completeness` | TODO |
-| 27 | `feat/privacy-terms-screens` | TODO |
-| 28 | `perf/client-web-budget` | TODO |
+| 22 | `feat/client-error-reporting` | DONE |
+| 23 | `feat/client-offline-cache` | DONE |
+| 24 | `feat/client-deep-links` | DONE |
+| 25 | `feat/a11y-audit` | DONE |
+| 26 | `feat/i18n-completeness` | DONE |
+| 27 | `feat/privacy-terms-screens` | DONE |
+| 28 | `perf/client-web-budget` | DONE |
 | 29 | `docs/readme-contributing` | DONE |
 | 30 | `docs/deployment-guide` | DONE |
-| 31 | `chore/release-metadata` | TODO |
-| 32 | `release/ready-for-deploy` | TODO |
+| 31 | `chore/release-metadata` | DONE |
+| 32 | `release/ready-for-deploy` | DONE |
 
 ## Current branch
-`release/handoff` (state snapshot; no code)
+`release/ready-for-deploy` - all 32 roadmap branches are DONE.
 
 ## Next action
-Resume with branch **#10 `feat/auth-email-verification`**, then #12–#16, #20, #22–#28,
-#31 and finally #32 `release/ready-for-deploy` once every item is DONE.
+Ship: merge the PRs in the order of `RELEASE_CHECKLIST.md`, then deploy (§Deploy steps there).
 
 ## Session handoff (2026-12-13)
 

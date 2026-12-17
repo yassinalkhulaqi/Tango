@@ -75,3 +75,22 @@ Each entry: context → decision → consequence.
   instead).
 - **Consequence:** access tokens carry one extra non-sensitive claim; older tokens without `sid`
   still work (the current session is simply not marked).
+
+## D-010 Feature scoping during the readiness run (2026-12-17)
+- **Context:** several roadmap items left room for interpretation.
+- **Decision:** email verification is a soft gate (banner + Security-centre entry, no login
+  block) so users cannot lock themselves out; quiet hours silence push only, because no push
+  provider is bundled, while the in-app inbox follows the per-type matrix; the admin/moderation
+  surface is API-first (learner client stays uncluttered); deferred route imports were rejected
+  in favour of a bundle budget; the offline cache persistence is a library capability that
+  repositories can opt into with a codec.
+- **Consequence:** each choice is documented where it lives and covered by tests.
+
+## D-011 Release integration (2026-12-17)
+- **Context:** three independent branches (`sec/pin-actions-shas`, `sec/access-token-denylist`,
+  `feat/observability-metrics`) existed outside the stacked chain.
+- **Decision:** integrate them into `release/ready-for-deploy` and resolve the two small
+  conflicts (an import block and two module registrations) there, so the release branch is the
+  single verified artifact.
+- **Consequence:** merging the release PR delivers everything at once; the individual PRs can
+  still be merged in order if preferred (see `RELEASE_CHECKLIST.md`).
