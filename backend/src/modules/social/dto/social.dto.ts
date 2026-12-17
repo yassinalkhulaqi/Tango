@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { FriendRequestStatus } from '@prisma/client';
+import { FriendRequestStatus, ReportReason, ReportStatus, ReportTargetType } from '@prisma/client';
 import {
   IsEnum,
   IsIn,
@@ -87,3 +87,57 @@ export class CreateCommentDto {
 }
 
 export class ListCommentsDto extends PaginationQueryDto {}
+
+export class BlockUserDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  userId: string;
+}
+
+export class CreateReportDto {
+  @ApiProperty({ enum: ReportTargetType })
+  @IsEnum(ReportTargetType)
+  targetType: ReportTargetType;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  targetId: string;
+
+  @ApiProperty({ enum: ReportReason })
+  @IsEnum(ReportReason)
+  reason: ReportReason;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  details?: string;
+}
+
+export class ListReportsDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: ReportStatus })
+  @IsOptional()
+  @IsEnum(ReportStatus)
+  status?: ReportStatus;
+
+  @ApiPropertyOptional({ enum: ReportTargetType })
+  @IsOptional()
+  @IsEnum(ReportTargetType)
+  targetType?: ReportTargetType;
+}
+
+export class ResolveReportDto {
+  @ApiProperty({ enum: [ReportStatus.RESOLVED, ReportStatus.DISMISSED] })
+  @IsIn([ReportStatus.RESOLVED, ReportStatus.DISMISSED])
+  status: ReportStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  resolution?: string;
+}

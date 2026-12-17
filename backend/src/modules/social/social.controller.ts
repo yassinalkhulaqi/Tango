@@ -10,15 +10,21 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Role } from '@prisma/client';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import {
+  BlockUserDto,
   CreateCommentDto,
   CreateFriendRequestDto,
   CreatePostDto,
+  CreateReportDto,
   ListCommentsDto,
   ListFriendRequestsDto,
   ListPostsDto,
+  ListReportsDto,
+  ResolveReportDto,
 } from './dto/social.dto';
 import { SocialService } from './social.service';
 
@@ -116,13 +122,61 @@ export class SocialController {
 
   @Get('posts/:id/comments')
   @ApiOperation({ summary: 'List comments of a post' })
-  async comments(@Param('id') id: string, @Query() query: ListCommentsDto) {
-    return this.social.comments(id, query);
+  async comments(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query() query: ListCommentsDto,
+  ) {
+    return this.social.comments(user.id, id, query);
   }
 
   @Delete('comments/:id')
   @ApiOperation({ summary: 'Delete own comment' })
   async deleteComment(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return { data: await this.social.deleteComment(user.id, id) };
+  }
+
+  @Post('blocks')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Block a user (ends friendship and pending requests)' })
+  async block(@CurrentUser() user: AuthUser, @Body() dto: BlockUserDto) {
+    return { data: await this.social.block(user.id, dto) };
+  }
+
+  @Get('blocks')
+  @ApiOperation({ summary: 'List blocked users' })
+  async blockedUsers(@CurrentUser() user: AuthUser) {
+    return this.social.blockedUsers(user.id);
+  }
+
+  @Delete('blocks/:id')
+  @ApiOperation({ summary: 'Unblock a user' })
+  async unblock(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return { data: await this.social.unblock(user.id, id) };
+  }
+
+  @Post('reports')
+  @ApiOperation({ summary: 'Report a user, post or comment' })
+  async report(@CurrentUser() user: AuthUser, @Body() dto: CreateReportDto) {
+    return { data: await this.social.report(user.id, dto) };
+  }
+
+  @Get('admin/reports')
+  @Roles(Role.MODERATOR, Role.ADMIN)
+  @ApiOperation({ summary: 'Moderation queue of reports' })
+  async reports(@Query() query: ListReportsDto) {
+    return this.social.reports(query);
+  }
+
+  @Post('admin/reports/:id/resolve')
+  @Roles(Role.MODERATOR, Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Resolve or dismiss a report' })
+  async resolveReport(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ResolveReportDto,
+  ) {
+    return { data: await this.social.resolveReport(user.id, id, dto) };
   }
 }

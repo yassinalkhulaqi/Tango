@@ -313,6 +313,90 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
       .expect(401);
   });
 
+  it('blocks users, filters their content and runs the report lifecycle', async () => {
+    const otherEmail = `e2e-other-${Date.now()}@codebro.test`;
+    const registered = await http()
+      .post(api('/auth/register'))
+      .send({ email: otherEmail, password, displayName: 'Other Learner' })
+      .expect(201);
+    const otherToken = registered.body.data.accessToken as string;
+    const otherId = registered.body.data.user.id as string;
+    const other = { Authorization: `Bearer ${otherToken}` };
+
+    const created = await http()
+      .post(api('/social/posts'))
+      .set(other)
+      .send({ content: 'Post from the block target' })
+      .expect(201);
+    const postId = created.body.data.id as string;
+
+    await http()
+      .post(api('/social/blocks'))
+      .set(authed())
+      .send({ userId: otherId })
+      .expect(200);
+
+    const feed = await http().get(api('/social/posts')).set(authed()).expect(200);
+    expect(feed.body.data.map((post: { id: string }) => post.id)).not.toContain(postId);
+
+    const me = await http().get(api('/auth/me')).set(authed()).expect(200);
+    await http()
+      .post(api('/social/friend-requests'))
+      .set(other)
+      .send({ receiverId: me.body.data.id })
+      .expect(403);
+    await http()
+      .post(api(`/social/posts/${postId}/like`))
+      .set(authed())
+      .expect(403);
+
+    const blocked = await http().get(api('/social/blocks')).set(authed()).expect(200);
+    expect(blocked.body.data.map((row: { blocked: { id: string } }) => row.blocked.id)).toContain(otherId);
+
+    const report = await http()
+      .post(api('/social/reports'))
+      .set(authed())
+      .send({ targetType: 'POST', targetId: postId, reason: 'SPAM' })
+      .expect(201);
+    const reportId = report.body.data.id as string;
+    const duplicate = await http()
+      .post(api('/social/reports'))
+      .set(authed())
+      .send({ targetType: 'POST', targetId: postId, reason: 'SPAM' })
+      .expect(201);
+    expect(duplicate.body.data).toMatchObject({ id: reportId, duplicate: true });
+
+    await http().get(api('/social/admin/reports')).set(authed()).expect(403);
+
+    await prisma.user.update({ where: { email }, data: { role: 'MODERATOR' } });
+    const queue = await http()
+      .get(api('/social/admin/reports?status=OPEN'))
+      .set(authed())
+      .expect(200);
+    expect(queue.body.data.map((row: { id: string }) => row.id)).toContain(reportId);
+
+    await http()
+      .post(api(`/social/admin/reports/${reportId}/resolve`))
+      .set(authed())
+      .send({ status: 'RESOLVED', resolution: 'Reviewed in e2e' })
+      .expect(200);
+    await http()
+      .post(api(`/social/admin/reports/${reportId}/resolve`))
+      .set(authed())
+      .send({ status: 'DISMISSED' })
+      .expect(409);
+    await prisma.user.update({ where: { email }, data: { role: 'USER' } });
+
+    await http().delete(api(`/social/blocks/${otherId}`)).set(authed()).expect(200);
+    const visible = await http()
+      .get(api(`/social/posts/${postId}`))
+      .set(authed())
+      .expect(200);
+    expect(visible.body.data.id).toBe(postId);
+
+    await prisma.user.delete({ where: { email: otherEmail } });
+  });
+
   it('deletes the account and its data on request', async () => {
     await http()
       .delete(api('/users/me'))

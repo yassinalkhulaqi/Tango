@@ -15,6 +15,7 @@ function buildService() {
       }),
       findMany: jest.fn().mockResolvedValue([]),
       update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: 2 }),
     },
     friendship: {
       findFirst: jest.fn().mockResolvedValue(null),
@@ -43,15 +44,30 @@ function buildService() {
       findUnique: jest.fn().mockResolvedValue({ authorId: 'user-2' }),
       delete: jest.fn().mockResolvedValue({}),
     },
+    userBlock: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn().mockResolvedValue({ id: 'block-1' }),
+      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
+    contentReport: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      findUnique: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      create: jest.fn().mockResolvedValue({ id: 'report-1', status: 'OPEN' }),
+      update: jest.fn().mockResolvedValue({ id: 'report-1', status: 'RESOLVED' }),
+    },
     $transaction: jest.fn().mockResolvedValue([]),
   };
   const leaderboard = {
     syncFriendLeaderboards: jest.fn().mockResolvedValue(undefined),
   };
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
   return {
-    service: new SocialService(prisma as never, leaderboard as never),
+    service: new SocialService(prisma as never, leaderboard as never, audit as never),
     prisma,
     leaderboard,
+    audit,
   };
 }
 
@@ -242,6 +258,158 @@ describe('SocialService', () => {
       expect(prisma.postLike.deleteMany).toHaveBeenCalledWith({
         where: { postId: 'post-1', userId: 'user-1' },
       });
+    });
+  });
+
+  describe('moderation', () => {
+    it('blocks a user, drops the friendship and cancels pending requests', async () => {
+      const { service, prisma, audit } = buildService();
+
+      expect(await service.block('user-1', { userId: 'user-2' })).toEqual({
+        blocked: true,
+      });
+
+      expect(prisma.userBlock.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { blockerId_blockedId: { blockerId: 'user-1', blockedId: 'user-2' } },
+        }),
+      );
+      expect(prisma.friendship.deleteMany).toHaveBeenCalled();
+      expect(prisma.friendRequest.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: 'CANCELLED' } }),
+      );
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'social.user_blocked' }),
+      );
+    });
+
+    it('refuses to block yourself', async () => {
+      const { service } = buildService();
+      await expect(
+        service.block('user-1', { userId: 'user-1' }),
+      ).rejects.toMatchObject({ code: 'CANNOT_BLOCK_SELF' });
+    });
+
+    it('hides a blocked author\'s posts from the feed', async () => {
+      const { service, prisma } = buildService();
+      prisma.userBlock.findMany.mockResolvedValueOnce([
+        { blockerId: 'user-1', blockedId: 'user-9' },
+      ]);
+
+      await service.posts('user-1', { limit: 20 });
+
+      expect(prisma.socialPost.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ authorId: { notIn: ['user-9'] } }),
+        }),
+      );
+    });
+
+    it('hides a single post from a blocked author as not found', async () => {
+      const { service, prisma } = buildService();
+      prisma.socialPost.findUnique.mockResolvedValueOnce({
+        id: 'post-1',
+        authorId: 'user-9',
+      });
+      prisma.userBlock.findMany.mockResolvedValueOnce([
+        { blockerId: 'user-9', blockedId: 'user-1' },
+      ]);
+
+      await expect(service.post('user-1', 'post-1')).rejects.toMatchObject({
+        code: 'POST_NOT_FOUND',
+      });
+    });
+
+    it('prevents blocked users from liking or commenting', async () => {
+      const { service, prisma } = buildService();
+      prisma.userBlock.findFirst.mockResolvedValue({ id: 'block-1' });
+
+      await expect(service.like('user-1', 'post-1')).rejects.toMatchObject({
+        code: 'BLOCKED',
+      });
+      await expect(
+        service.comment('user-1', 'post-1', { content: 'hi' }),
+      ).rejects.toMatchObject({ code: 'BLOCKED' });
+    });
+
+    it('prevents friend requests across a block', async () => {
+      const { service, prisma } = buildService();
+      prisma.userBlock.findFirst.mockResolvedValue({ id: 'block-1' });
+
+      await expect(
+        service.sendRequest('user-1', { receiverId: 'user-2' }),
+      ).rejects.toMatchObject({ code: 'BLOCKED' });
+    });
+
+    it('creates a report, deduplicates open ones and audits it', async () => {
+      const { service, prisma, audit } = buildService();
+
+      const created = await service.report('user-1', {
+        targetType: 'USER' as never,
+        targetId: 'user-2',
+        reason: 'SPAM' as never,
+      });
+      expect(created).toMatchObject({ id: 'report-1', duplicate: false });
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'moderation.report_created' }),
+      );
+
+      prisma.contentReport.findFirst.mockResolvedValueOnce({ id: 'report-0' });
+      const duplicate = await service.report('user-1', {
+        targetType: 'USER' as never,
+        targetId: 'user-2',
+        reason: 'SPAM' as never,
+      });
+      expect(duplicate).toMatchObject({ id: 'report-0', duplicate: true });
+      expect(prisma.contentReport.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects reports for missing targets and self-reports', async () => {
+      const { service, prisma } = buildService();
+      prisma.user.findUnique.mockResolvedValueOnce(null);
+      await expect(
+        service.report('user-1', {
+          targetType: 'USER' as never,
+          targetId: 'ghost',
+          reason: 'SPAM' as never,
+        }),
+      ).rejects.toMatchObject({ code: 'TARGET_NOT_FOUND' });
+
+      prisma.user.findUnique.mockResolvedValueOnce({ id: 'user-1' });
+      await expect(
+        service.report('user-1', {
+          targetType: 'USER' as never,
+          targetId: 'user-1',
+          reason: 'SPAM' as never,
+        }),
+      ).rejects.toMatchObject({ code: 'CANNOT_REPORT_SELF' });
+    });
+
+    it('resolves an open report once', async () => {
+      const { service, prisma, audit } = buildService();
+      prisma.contentReport.findUnique.mockResolvedValueOnce({
+        id: 'report-1',
+        status: 'OPEN',
+        targetType: 'POST',
+        targetId: 'post-1',
+      });
+
+      const resolved = await service.resolveReport('mod-1', 'report-1', {
+        status: 'RESOLVED' as never,
+        resolution: 'Content removed',
+      });
+      expect(resolved).toEqual({ id: 'report-1', status: 'RESOLVED' });
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'moderation.report_resolved' }),
+      );
+
+      prisma.contentReport.findUnique.mockResolvedValueOnce({
+        id: 'report-1',
+        status: 'RESOLVED',
+      });
+      await expect(
+        service.resolveReport('mod-1', 'report-1', { status: 'DISMISSED' as never }),
+      ).rejects.toMatchObject({ code: 'REPORT_ALREADY_RESOLVED' });
     });
   });
 });

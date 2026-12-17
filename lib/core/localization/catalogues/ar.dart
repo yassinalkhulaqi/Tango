@@ -179,4 +179,12 @@ const Map<String, String> arabicStrings = {
   StringKeys.completeLesson: 'إكمال الدرس',
   StringKeys.codeComparison: 'مقارنة الكود',
   StringKeys.closeComparison: 'إغلاق المقارنة',
+  StringKeys.block: 'حظر',
+  StringKeys.unblock: 'إلغاء الحظر',
+  StringKeys.blockUser: 'حظر المستخدم',
+  StringKeys.report: 'إبلاغ',
+  StringKeys.reportPost: 'الإبلاغ عن المنشور',
+  StringKeys.reportSubmitted: 'تم إرسال الإبلاغ للمراجعة',
+  StringKeys.userBlocked: 'تم حظر المستخدم',
+  StringKeys.userUnblocked: 'تم إلغاء حظر المستخدم',
 };

@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Social moderation: user blocking (ends friendships, cancels pending requests, hides posts and
+  comments in both directions, blocks likes/comments/friend requests across the block) and
+  content reports with deduplication, a MODERATOR/ADMIN queue and a resolve/dismiss lifecycle.
+  The client gets block/report actions on the social feed and friends list.
 - Email verification: `EmailVerificationToken` model (single-use, SHA-256 lookup + bcrypt
   verify), `emailVerifiedAt` on the user, `GET /auth/email/status`,
   `POST /auth/email/verification/request` and public `POST /auth/email/verify`. The client shows a

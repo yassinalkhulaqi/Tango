@@ -186,4 +186,12 @@ const Map<String, String> spanishStrings = {
   StringKeys.completeLesson: 'Completar lección',
   StringKeys.codeComparison: 'Comparación de código',
   StringKeys.closeComparison: 'Cerrar comparación',
+  StringKeys.block: 'Bloquear',
+  StringKeys.unblock: 'Desbloquear',
+  StringKeys.blockUser: 'Bloquear usuario',
+  StringKeys.report: 'Denunciar',
+  StringKeys.reportPost: 'Denunciar publicación',
+  StringKeys.reportSubmitted: 'Denuncia enviada para revisión',
+  StringKeys.userBlocked: 'Usuario bloqueado',
+  StringKeys.userUnblocked: 'Usuario desbloqueado',
 };
