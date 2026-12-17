@@ -29,10 +29,16 @@ async function buildService() {
     },
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const storage = {
+    save: jest.fn(),
+    read: jest.fn().mockResolvedValue(null),
+    delete: jest.fn().mockResolvedValue(undefined),
+  };
   return {
-    service: new UsersService(prisma as never, audit as never),
+    service: new UsersService(prisma as never, audit as never, storage as never),
     prisma,
     audit,
+    storage,
     user,
   };
 }

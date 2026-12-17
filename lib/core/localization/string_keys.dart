@@ -288,6 +288,9 @@ abstract final class StringKeys {
   static const String reportSubmitted = 'reportSubmitted';
   static const String userBlocked = 'userBlocked';
   static const String userUnblocked = 'userUnblocked';
+  static const String changeAvatar = 'changeAvatar';
+  static const String avatarUpdated = 'avatarUpdated';
+  static const String avatarUploadFailed = 'avatarUploadFailed';
 
   static const List<String> allKeys = [
     appName,
@@ -573,6 +576,9 @@ abstract final class StringKeys {
     reportSubmitted,
     userBlocked,
     userUnblocked,
+    changeAvatar,
+    avatarUpdated,
+    avatarUploadFailed,
   ];
 }
 

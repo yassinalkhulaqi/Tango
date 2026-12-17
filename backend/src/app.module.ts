@@ -15,6 +15,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { HealthModule } from './modules/health/health.module';
 import { LeaderboardModule } from './modules/leaderboard/leaderboard.module';
+import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { QuizModule } from './modules/quiz/quiz.module';
@@ -55,6 +56,7 @@ import { XpModule } from './modules/xp/xp.module';
     ProgressModule,
     QuizModule,
     LeaderboardModule,
+    MediaModule,
     SocialModule,
     NotificationsModule,
     HealthModule,

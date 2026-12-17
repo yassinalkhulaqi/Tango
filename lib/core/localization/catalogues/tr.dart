@@ -191,4 +191,7 @@ const Map<String, String> turkishStrings = {
   StringKeys.reportSubmitted: 'Bildirim incelemeye gönderildi',
   StringKeys.userBlocked: 'Kullanıcı engellendi',
   StringKeys.userUnblocked: 'Kullanıcının engeli kaldırıldı',
+  StringKeys.changeAvatar: 'Avatarı değiştir',
+  StringKeys.avatarUpdated: 'Avatar güncellendi',
+  StringKeys.avatarUploadFailed: 'Avatar yüklenemedi',
 };

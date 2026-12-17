@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/config.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/media_url.dart';
 import '../../../../core/localization/string_keys.dart';
 import '../../../../core/state/app_providers.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,6 +17,7 @@ import '../../../../core/ui/responsive.dart';
 import '../../../achievements/data/achievements_repository.dart';
 import '../../../progress/data/progress_repository.dart';
 import '../../../progress/domain/progress_math.dart';
+import '../../data/avatar_picker.dart';
 import '../../data/user_repository.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -127,6 +131,10 @@ class ProfilePage extends ConsumerWidget {
     final badgeCount =
         badges.valueOrNull?.where((badge) => badge.unlocked).length ?? 0;
     final hasError = me.hasError || dashboard.hasError;
+    final avatarUrl = absoluteMediaUrl(
+      ref.watch(apiBaseUrlProvider),
+      user?.avatarUrl,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -135,7 +143,14 @@ class ProfilePage extends ConsumerWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            _buildHeader(l10n, user, level, rank),
+            _buildHeader(
+              l10n,
+              user,
+              level,
+              rank,
+              avatarUrl: avatarUrl,
+              onAvatarTap: () => _pickAvatar(context, ref),
+            ),
             if (hasError)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
@@ -183,19 +198,51 @@ class ProfilePage extends ConsumerWidget {
     AppLocalizations l10n,
     UserProfile? user,
     int level,
-    int? rank,
-  ) {
+    int? rank, {
+    required String? avatarUrl,
+    required VoidCallback onAvatarTap,
+  }) {
     return SliverPersistentHeader(
       pinned: true,
       delegate: _ProfileHeaderDelegate(
         l10n: l10n,
         name: user?.displayName ?? l10n.profile,
         initials: user?.initials ?? '?',
-        avatarUrl: user?.avatarUrl,
+        avatarUrl: avatarUrl,
         level: level,
         rank: rank,
+        onAvatarTap: onAvatarTap,
       ),
     );
+  }
+
+  Future<void> _pickAvatar(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await ref.read(avatarPickerProvider).pick();
+    if (picked == null) return;
+    try {
+      await ref
+          .read(userRepositoryProvider)
+          .uploadAvatar(bytes: picked.bytes, filename: picked.filename);
+      ref.invalidate(meProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.avatarUpdated),
+            backgroundColor: AppColors.primaryGreen,
+          ),
+        );
+      }
+    } on ApiException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.avatarUploadFailed),
+            backgroundColor: AppColors.primaryRed,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildStatsGrid(
@@ -479,6 +526,7 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.avatarUrl,
     required this.level,
     required this.rank,
+    required this.onAvatarTap,
   });
 
   final AppLocalizations l10n;
@@ -487,6 +535,7 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
   final String? avatarUrl;
   final int level;
   final int? rank;
+  final VoidCallback onAvatarTap;
 
   @override
   Widget build(
@@ -510,41 +559,68 @@ class _ProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
       ),
       child: Column(
         children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              shape: BoxShape.circle,
-              boxShadow: [
-                AppShadows.glow(AppColors.primaryBlue, blurRadius: 40),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Center(
-              child: avatarUrl == null || avatarUrl!.isEmpty
-                  ? Text(
-                      initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 32,
+          Semantics(
+            button: true,
+            label: l10n.changeAvatar,
+            child: GestureDetector(
+              onTap: onAvatarTap,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        AppShadows.glow(AppColors.primaryBlue, blurRadius: 40),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Center(
+                      child: avatarUrl == null || avatarUrl!.isEmpty
+                          ? Text(
+                              initials,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 32,
+                              ),
+                            )
+                          : Image.network(
+                              avatarUrl!,
+                              fit: BoxFit.cover,
+                              width: 88,
+                              height: 88,
+                              errorBuilder: (_, _, _) => Text(
+                                initials,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 32,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
+                        color: AppColors.primaryBlue,
+                        shape: BoxShape.circle,
                       ),
-                    )
-                  : Image.network(
-                      avatarUrl!,
-                      fit: BoxFit.cover,
-                      width: 88,
-                      height: 88,
-                      errorBuilder: (_, _, _) => Text(
-                        initials,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 32,
-                        ),
+                      child: const Icon(
+                        Icons.photo_camera_rounded,
+                        size: 14,
+                        color: Colors.white,
                       ),
                     ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

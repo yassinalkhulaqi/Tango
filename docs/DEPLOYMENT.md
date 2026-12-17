@@ -57,6 +57,8 @@ openssl rand -base64 24   # POSTGRES_PASSWORD / REDIS_PASSWORD
 | `LOG_LEVEL` | no | `info` |
 | `PASSWORD_RESET_RETURN_TOKEN` | no | **must be false** in production |
 | `EMAIL_VERIFICATION_TTL` | no | `24h` |
+| `UPLOAD_DIR` | recommended | writable persistent volume for uploaded media (default `uploads`) |
+| `PUBLIC_MEDIA_BASE_URL` | recommended | public base for media URLs (default `/api/v1/media`) |
 | `EMAIL_VERIFICATION_RETURN_TOKEN` | no | **must be false** in production |
 | `SEED_DEMO_PASSWORD` | seed only | never set in production |
 

@@ -194,4 +194,7 @@ const Map<String, String> spanishStrings = {
   StringKeys.reportSubmitted: 'Denuncia enviada para revisión',
   StringKeys.userBlocked: 'Usuario bloqueado',
   StringKeys.userUnblocked: 'Usuario desbloqueado',
+  StringKeys.changeAvatar: 'Cambiar avatar',
+  StringKeys.avatarUpdated: 'Avatar actualizado',
+  StringKeys.avatarUploadFailed: 'No se pudo subir el avatar',
 };

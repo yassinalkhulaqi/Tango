@@ -63,6 +63,10 @@ sequenceDiagram
   suppress push only; the in-app inbox follows the per-type matrix. SYSTEM notifications always
   deliver.
 
+- Media: `POST /users/me/avatar` (multipart `file`: PNG, JPEG or WebP, 2 MB max; validated by
+  magic bytes, never by the declared MIME type) returns the updated profile. Uploaded avatars are
+  served from `GET /media/avatars/:key` (public, immutable cache headers).
+
 ## Response envelopes
 
 ```jsonc

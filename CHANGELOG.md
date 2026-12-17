@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Avatar upload: `POST /users/me/avatar` (multipart, 2 MB cap) with magic-byte image sniffing
+  (PNG/JPEG/WebP - a spoofed MIME type is rejected), a `FileStorage` abstraction with a
+  traversal-safe local-disk implementation and public serving via `GET /media/avatars/:key`.
+  The Flutter profile header lets the user pick a photo (`image_picker`, abstracted for tests),
+  uploads it and refreshes the profile.
 - Notification preferences: per-type in-app/push matrix (`NotificationPreference`), quiet hours
   with an IANA timezone, `GET /notifications/preferences`, `PATCH /notifications/preferences/:type`
   and `PUT /notifications/quiet-hours`. Every notification producer (achievements, streaks,

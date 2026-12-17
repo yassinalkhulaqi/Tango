@@ -2,6 +2,9 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ThrottlerStorage } from '@nestjs/throttler';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { AppModule } from '../src/app.module';
 import { AllExceptionsFilter } from '../src/common/filters/all-exceptions.filter';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -20,6 +23,7 @@ if (process.env.DATABASE_URL) {
   process.env.REDIS_PORT ??= '6379';
   process.env.PASSWORD_RESET_RETURN_TOKEN = 'true';
   process.env.EMAIL_VERIFICATION_RETURN_TOKEN = 'true';
+  process.env.UPLOAD_DIR ??= join(tmpdir(), `codebro-e2e-uploads-${process.pid}`);
   process.env.MFA_ENCRYPTION_KEY ??=
     'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
 }
@@ -40,7 +44,10 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
   const api = (path: string) => `/api/v1${path}`;
   const authed = () => ({ Authorization: `Bearer ${accessToken}` });
 
+  let uploadDir = '';
+
   beforeAll(async () => {
+    uploadDir = process.env.UPLOAD_DIR!;
     // Rate limits are exercised by the unit specs; the e2e suite makes many
     // auth calls in a few seconds and would trip the 5/min login window.
     const moduleRef = await Test.createTestingModule({
@@ -75,6 +82,7 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
       await prisma.user.deleteMany({ where: { email } });
     }
     await app?.close();
+    if (uploadDir) await rm(uploadDir, { recursive: true, force: true });
   });
 
   it('serves liveness and readiness probes', async () => {
@@ -464,6 +472,39 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
       await prisma.user.update({ where: { email }, data: { role: 'USER' } });
       await prisma.user.delete({ where: { email: victimEmail } });
     }
+  });
+
+  it('uploads an avatar and serves it, rejecting spoofed or oversized files', async () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+
+    const uploaded = await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', png, 'avatar.png')
+      .expect(200);
+    const url = uploaded.body.data.avatarUrl as string;
+    expect(url).toMatch(/\/media\/avatars\/.+\.png$/);
+
+    const served = await http().get(url).expect(200);
+    expect(served.headers['content-type']).toContain('image/png');
+    expect(served.headers['x-content-type-options']).toBe('nosniff');
+
+    await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', Buffer.from('<?php echo 1; ?>'), 'evil.png')
+      .expect(415);
+
+    await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', Buffer.alloc(2 * 1024 * 1024 + 10), 'big.png')
+      .expect(413);
+
+    await http().get('/api/v1/media/avatars/..%2F..%2Fetc%2Fpasswd').expect(404);
   });
 
   it('deletes the account and its data on request', async () => {

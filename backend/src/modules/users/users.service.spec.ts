@@ -28,7 +28,22 @@ function buildService() {
     enrollment: { count: jest.fn().mockResolvedValue(6) },
     userBadge: { count: jest.fn().mockResolvedValue(2) },
   };
-  return { service: new UsersService(prisma as never, audit as never), prisma, audit };
+  const storage = {
+    save: jest.fn().mockResolvedValue({
+      key: 'user-1-abc.png',
+      url: '/api/v1/media/avatars/user-1-abc.png',
+      size: 4,
+      contentType: 'image/png',
+    }),
+    read: jest.fn().mockResolvedValue(null),
+    delete: jest.fn().mockResolvedValue(undefined),
+  };
+  return {
+    service: new UsersService(prisma as never, audit as never, storage as never),
+    prisma,
+    audit,
+    storage,
+  };
 }
 
 describe('UsersService', () => {
@@ -114,5 +129,78 @@ describe('UsersService', () => {
     expect(page.data).toHaveLength(1);
     expect(page.data[0]).not.toHaveProperty('email');
     expect(page.meta.hasMore).toBe(false);
+  });
+
+  describe('updateAvatar', () => {
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(8),
+    ]);
+
+    it('stores a real image and points the profile at it', async () => {
+      const { service, prisma, storage } = buildService();
+      prisma.user.findUnique.mockResolvedValueOnce({ avatarUrl: null });
+      prisma.user.update.mockResolvedValueOnce({
+        avatarUrl: '/api/v1/media/avatars/user-1-abc.png',
+      });
+
+      const result = await service.updateAvatar('user-1', {
+        buffer: png,
+        mimetype: 'image/png',
+      });
+
+      expect(storage.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-1',
+          extension: 'png',
+          contentType: 'image/png',
+        }),
+      );
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { avatarUrl: '/api/v1/media/avatars/user-1-abc.png' },
+      });
+      expect(result.avatarUrl).toBe('/api/v1/media/avatars/user-1-abc.png');
+    });
+
+    it('rejects a spoofed MIME type and never writes it', async () => {
+      const { service, storage } = buildService();
+      await expect(
+        service.updateAvatar('user-1', {
+          buffer: Buffer.from('<?php echo 1; ?>'),
+          mimetype: 'image/png',
+        }),
+      ).rejects.toMatchObject({ code: 'UNSUPPORTED_AVATAR' });
+      expect(storage.save).not.toHaveBeenCalled();
+    });
+
+    it('rejects a missing file', async () => {
+      const { service } = buildService();
+      await expect(service.updateAvatar('user-1', undefined)).rejects.toMatchObject({
+        code: 'AVATAR_REQUIRED',
+      });
+    });
+
+    it('rejects an oversized image', async () => {
+      const { service } = buildService();
+      const oversized = Buffer.concat([
+        png,
+        Buffer.alloc(UsersService.maxAvatarBytes),
+      ]);
+      await expect(
+        service.updateAvatar('user-1', { buffer: oversized }),
+      ).rejects.toMatchObject({ code: 'AVATAR_TOO_LARGE' });
+    });
+
+    it('removes the previous local avatar after a replacement', async () => {
+      const { service, prisma, storage } = buildService();
+      prisma.user.findUnique.mockResolvedValueOnce({
+        avatarUrl: '/api/v1/media/avatars/user-1-old.png',
+      });
+
+      await service.updateAvatar('user-1', { buffer: png });
+
+      expect(storage.delete).toHaveBeenCalledWith('user-1-old.png');
+    });
   });
 });

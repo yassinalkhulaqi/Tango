@@ -187,4 +187,7 @@ const Map<String, String> arabicStrings = {
   StringKeys.reportSubmitted: 'تم إرسال الإبلاغ للمراجعة',
   StringKeys.userBlocked: 'تم حظر المستخدم',
   StringKeys.userUnblocked: 'تم إلغاء حظر المستخدم',
+  StringKeys.changeAvatar: 'تغيير الصورة الرمزية',
+  StringKeys.avatarUpdated: 'تم تحديث الصورة الرمزية',
+  StringKeys.avatarUploadFailed: 'تعذّر رفع الصورة الرمزية',
 };

@@ -324,6 +324,9 @@ class AppLocalizations {
   String get reportSubmitted => _t(StringKeys.reportSubmitted);
   String get userBlocked => _t(StringKeys.userBlocked);
   String get userUnblocked => _t(StringKeys.userUnblocked);
+  String get changeAvatar => _t(StringKeys.changeAvatar);
+  String get avatarUpdated => _t(StringKeys.avatarUpdated);
+  String get avatarUploadFailed => _t(StringKeys.avatarUploadFailed);
 
   /// The current language written in its own script, for settings summaries.
   String get languageNativeName => switch (locale.code) {
