@@ -1,6 +1,7 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, Optional } from '@nestjs/common';
 import Redis from 'ioredis';
 import { randomUUID } from 'node:crypto';
+import { MetricsService } from '../modules/metrics/metrics.service';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
@@ -8,6 +9,8 @@ export class RedisService implements OnModuleDestroy {
   private readonly enabled = process.env.REDIS_ENABLED !== 'false';
   private connection: Promise<Redis | null> | null = null;
   private clientRef: Redis | null = null;
+
+  constructor(@Optional() private readonly metrics?: MetricsService) {}
 
   get available(): boolean {
     return this.clientRef !== null && this.clientRef.status === 'ready';
@@ -55,8 +58,15 @@ export class RedisService implements OnModuleDestroy {
 
   async get(key: string): Promise<string | null> {
     const client = await this.client();
-    if (!client) return null;
-    return client.get(key);
+    if (!client) {
+      this.metrics?.increment('cache_operations_total', { result: 'unavailable' });
+      return null;
+    }
+    const value = await client.get(key);
+    this.metrics?.increment('cache_operations_total', {
+      result: value === null ? 'miss' : 'hit',
+    });
+    return value;
   }
 
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {

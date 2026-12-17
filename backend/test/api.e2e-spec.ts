@@ -93,6 +93,15 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
     expect(full.body.data).toMatchObject({ status: 'ok', database: true });
   });
 
+  it('exposes Prometheus metrics without sensitive labels', async () => {
+    await http().get(api('/courses')).expect(401);
+    const response = await http().get(api('/metrics')).expect(200);
+    expect(response.text).toContain('# TYPE http_requests_total counter');
+    expect(response.text).toContain('http_requests_total{');
+    expect(response.text).toContain('process_uptime_seconds');
+    expect(response.text).not.toContain(email);
+  });
+
   it('registers a user against the real database', async () => {
     const response = await http()
       .post(api('/auth/register'))

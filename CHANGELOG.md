@@ -74,6 +74,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ### Added
 - In-app privacy policy and terms of service screens (routes `/privacy`, `/terms`), reachable
   from the Security centre with localized titles in all six locales. Legal copy is English.
+- Prometheus metrics: bounded-cardinality HTTP request counters and duration histograms by
+  matched route, authentication failure counters, Redis cache hit/miss/unavailable counters, and
+  process/runtime gauges, exposed at `GET /metrics` (optionally protected by `METRICS_TOKEN`).
+  Covered by unit tests and the real-infrastructure e2e suite.
 - Database backup/restore tooling: `scripts/backup-db.sh` (pg_dump custom format, retention
   pruning, Prisma URL normalization) and `scripts/restore-db.sh` (destructive restore guarded by
   `CONFIRM_RESTORE=yes`), exposed as `npm run db:backup` / `db:restore` and documented with a
