@@ -47,6 +47,10 @@ Future<Course?> fetchCourseById(ApiClient api, String id) async {
   }
 }
 
+final courseByIdProvider = FutureProvider.family<Course?, String>((ref, id) {
+  return fetchCourseById(ref.watch(apiClientProvider), id);
+});
+
 class CourseCategory {
   const CourseCategory({
     required this.id,

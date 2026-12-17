@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'deep_links.dart';
 import 'shell.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
@@ -17,6 +18,7 @@ import '../features/authentication/presentation/pages/register_page.dart';
 import '../features/authentication/presentation/pages/step_up_page.dart';
 import '../features/authentication/presentation/pages/verify_2fa_page.dart';
 import '../features/authentication/presentation/pages/verify_email_page.dart';
+import '../features/courses/data/course_catalog_repository.dart';
 import '../features/courses/domain/course_model.dart';
 import '../features/courses/presentation/pages/course_detail_page.dart';
 import '../features/courses/presentation/pages/courses_list_page.dart';
@@ -90,11 +92,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AuthRedirect.splashPath,
     debugLogDiagnostics: false,
     refreshListenable: status,
-    redirect: (context, state) => AuthRedirect.resolve(
-      status: status.value,
-      location: state.matchedLocation,
-      from: state.uri.queryParameters['from'],
-    ),
+    redirect: (context, state) {
+      final normalized = DeepLinkParser.normalize(state.uri);
+      final location = normalized ?? state.matchedLocation;
+      final guard = AuthRedirect.resolve(
+        status: status.value,
+        location: location,
+        from: state.uri.queryParameters['from'],
+      );
+      if (guard != null) return guard;
+      if (normalized != null && normalized != state.matchedLocation) {
+        return normalized;
+      }
+      return null;
+    },
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);
       return Scaffold(
@@ -150,7 +161,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               if (course is Course) {
                 return CourseDetailPage(course: course);
               }
-              return const CoursesListPage();
+              return CourseDetailRoute(
+                courseId: state.pathParameters['id'] ?? '',
+              );
             },
           ),
           GoRoute(
@@ -242,6 +255,57 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Deep-link target: loads the course by id when the link carries no object.
+class CourseDetailRoute extends ConsumerWidget {
+  const CourseDetailRoute({super.key, required this.courseId});
+
+  final String courseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final course = ref.watch(courseByIdProvider(courseId));
+    final l10n = AppLocalizations.of(context);
+    return course.when(
+      loading: () => Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+        ),
+      ),
+      error: (_, _) => Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.errorTitle,
+                style: const TextStyle(color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => ref.invalidate(courseByIdProvider(courseId)),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
+        ),
+      ),
+      data: (value) => value == null
+          ? Scaffold(
+              backgroundColor: AppColors.background,
+              body: Center(
+                child: Text(
+                  l10n.emptyTitle,
+                  style: const TextStyle(color: AppColors.textPrimary),
+                ),
+              ),
+            )
+          : CourseDetailPage(course: value),
+    );
+  }
+}
 
 /// First route of the app. The splash holds briefly while the session is
 /// restored, then hands off to onboarding/login or straight to the dashboard.

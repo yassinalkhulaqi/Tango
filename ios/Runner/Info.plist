@@ -59,6 +59,17 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.codebro.tango</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tangocodebro</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CodeBro uses your photo library only when you pick a profile avatar.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>

@@ -7,6 +7,12 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Deep links: `DeepLinkParser` maps `tangocodebro://` and `https://codebro.app` links (and plain
+  paths) onto guarded in-app routes, rejecting unknown hosts and sections. The router normalizes
+  external URIs before the auth guard, so a cold-start link to a protected page goes through
+  login and returns to the intended location. `/courses/:id` now loads the course by id when the
+  link carries no in-memory object (loading, error, retry and not-found states). Android intent
+  filter and iOS URL scheme registered.
 - Offline cache upgrade: `OfflineListStore` can now persist list payloads through a
   `CachePersistence` interface (shared-preferences implementation included), hydrate them on
   startup with their original fetch timestamps (TTL keeps counting), and revalidate stale data
