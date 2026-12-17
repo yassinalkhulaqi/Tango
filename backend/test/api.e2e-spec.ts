@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
@@ -40,9 +41,21 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
   const authed = () => ({ Authorization: `Bearer ${accessToken}` });
 
   beforeAll(async () => {
+    // Rate limits are exercised by the unit specs; the e2e suite makes many
+    // auth calls in a few seconds and would trip the 5/min login window.
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ThrottlerStorage)
+      .useValue({
+        increment: async () => ({
+          totalHits: 1,
+          timeToExpire: 60,
+          isBlocked: false,
+          timeToBlockExpire: 0,
+        }),
+      })
+      .compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(
@@ -395,6 +408,62 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
     expect(visible.body.data.id).toBe(postId);
 
     await prisma.user.delete({ where: { email: otherEmail } });
+  });
+
+  it('suspends and reinstates an account through the admin API', async () => {
+    const victimEmail = `e2e-victim-${Date.now()}@codebro.test`;
+    const victim = await http()
+      .post(api('/auth/register'))
+      .send({ email: victimEmail, password, displayName: 'Victim Learner' })
+      .expect(201);
+    const victimId = victim.body.data.user.id as string;
+    const victimRefresh = victim.body.data.refreshToken as string;
+
+    await http()
+      .post(api(`/admin/users/${victimId}/suspend`))
+      .set(authed())
+      .send({ reason: 'Not an admin' })
+      .expect(403);
+
+    await prisma.user.update({ where: { email }, data: { role: 'ADMIN' } });
+    try {
+      const suspended = await http()
+        .post(api(`/admin/users/${victimId}/suspend`))
+        .set(authed())
+        .send({ reason: 'E2E suspension', durationHours: 24 })
+        .expect(200);
+      expect(suspended.body.data).toMatchObject({ id: victimId, suspended: true });
+
+      await http()
+        .post(api('/auth/login'))
+        .send({ email: victimEmail, password })
+        .expect(403)
+        .expect((response) => {
+          expect(response.body.error.code).toBe('ACCOUNT_SUSPENDED');
+        });
+      await http()
+        .post(api('/auth/refresh'))
+        .send({ refreshToken: victimRefresh })
+        .expect(401);
+
+      const listed = await http()
+        .get(api('/admin/users?status=suspended'))
+        .set(authed())
+        .expect(200);
+      expect(listed.body.data.map((row: { id: string }) => row.id)).toContain(victimId);
+
+      await http()
+        .post(api(`/admin/users/${victimId}/unsuspend`))
+        .set(authed())
+        .expect(200);
+      await http()
+        .post(api('/auth/login'))
+        .send({ email: victimEmail, password })
+        .expect(200);
+    } finally {
+      await prisma.user.update({ where: { email }, data: { role: 'USER' } });
+      await prisma.user.delete({ where: { email: victimEmail } });
+    }
   });
 
   it('deletes the account and its data on request', async () => {

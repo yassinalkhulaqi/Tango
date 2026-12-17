@@ -29,6 +29,10 @@ export const AuditActions = {
   authSessionRevoked: 'auth.session_revoked',
   /** Every other session was revoked at once. */
   authSessionsRevokedAll: 'auth.sessions_revoked_all',
+  /** An administrator suspended an account. */
+  adminUserSuspended: 'admin.user_suspended',
+  /** An administrator lifted a suspension. */
+  adminUserUnsuspended: 'admin.user_unsuspended',
   /** The account password was changed from a signed-in session. */
   authPasswordChanged: 'auth.password_changed',
   /** The account and its personal data were deleted. */

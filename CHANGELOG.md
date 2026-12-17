@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Admin moderation API: `GET /admin/users` (filter by suspension state),
+  `POST /admin/users/:id/suspend` (reason, optional duration, session revocation) and
+  `POST /admin/users/:id/unsuspend`, restricted to ADMIN. Suspended accounts cannot log in or
+  rotate tokens (`ACCOUNT_SUSPENDED`); self-suspension and suspending administrators are refused,
+  and every action is audited.
 - Social moderation: user blocking (ends friendships, cancels pending requests, hides posts and
   comments in both directions, blocks likes/comments/friend requests across the block) and
   content reports with deduplication, a MODERATOR/ADMIN queue and a resolve/dismiss lifecycle.

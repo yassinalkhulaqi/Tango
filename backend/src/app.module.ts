@@ -9,6 +9,7 @@ import { RequestContextMiddleware } from './common/middleware/request-context.mi
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CoursesModule } from './modules/courses/courses.module';
@@ -46,6 +47,7 @@ import { XpModule } from './modules/xp/xp.module';
     AuditModule,
     AuthModule,
     UsersModule,
+    AdminModule,
     CoursesModule,
     XpModule,
     StreaksModule,
