@@ -74,6 +74,17 @@ class TtlCache<T> {
     );
   }
 
+  /// Inserts an entry with its original timestamp (used when hydrating a
+  /// persisted cache so the TTL keeps counting from when it was fetched).
+  void restore(
+    String key,
+    T value, {
+    required DateTime createdAt,
+    required Duration ttl,
+  }) {
+    _entries[key] = CacheEntry<T>(value: value, createdAt: createdAt, ttl: ttl);
+  }
+
   void invalidate(String key) {
     _entries.remove(key);
   }

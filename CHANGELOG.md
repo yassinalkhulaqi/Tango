@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Offline cache upgrade: `OfflineListStore` can now persist list payloads through a
+  `CachePersistence` interface (shared-preferences implementation included), hydrate them on
+  startup with their original fetch timestamps (TTL keeps counting), and revalidate stale data
+  in the background (`fetchRevalidating`, stale-while-revalidate). `TtlCache.restore` re-inserts
+  persisted entries. Corrupt or unreadable cache data is ignored, never fatal.
 - Client error reporting foundation: opt-in (off by default) error capture wired to
   `FlutterError.onError` and `PlatformDispatcher.onError`, a bounded local ring buffer, and
   aggressive redaction of bearer tokens, JWTs, sensitive key/value pairs and email addresses
