@@ -81,3 +81,26 @@ Re-run any time:
 cd backend
 DATABASE_URL=postgresql://codebro:codebro@localhost:5432/codebro npx ts-node scripts/benchmark-queries.ts 100
 ```
+
+## Web bundle budget
+
+`flutter build web --release` is measured by `scripts/web_budget.sh` (enforced in CI
+on the dev flavor). CanvasKit (~38 MB) is excluded: it is an engine artifact served
+from the Flutter CDN and cached separately from the app bundle. Budgets sit ~12%
+above the measured baseline:
+
+| Metric | Measured | Budget |
+|---|---|---|
+| `main.dart.js` raw | 3,916,890 | 4,400,000 |
+| `main.dart.js` gzip | 1,117,782 | 1,300,000 |
+| Bundled fonts (TTF) | 1,988,096 | 2,200,000 |
+| `assets/` total | 3,457,541 | 3,800,000 |
+
+Measured on Flutter 3.50.3 with the default HTML renderer output. Raise a budget
+only with a note here explaining what grew and why.
+
+**Lazy route imports:** deferred imports were evaluated and not applied. go_router
+builds its route table synchronously and every page shares the same design system,
+networking and localization core, so splitting pages into deferred libraries would
+save little while adding loading states and fragile library boundaries. The budget
+above is the regression guard; revisit if a heavy, rarely used page appears.

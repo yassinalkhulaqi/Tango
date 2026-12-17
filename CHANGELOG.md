@@ -7,6 +7,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Web bundle budget: `scripts/web_budget.sh` measures the release build (`main.dart.js`
+  raw/gzip, bundled fonts, assets - CanvasKit excluded as a CDN engine artifact) against
+  documented budgets, and CI enforces it. Deferred route imports were evaluated and rejected;
+  the reasoning is recorded in `docs/PERFORMANCE.md`.
 - i18n completeness gate: a strict catalogue parity test (missing, empty and unknown keys per
   locale), placeholder-preservation and raw-key checks, plus an RTL-mirroring golden. All six
   catalogues are currently complete; `docs/GOLDEN_TESTS.md` updated (and its stale SDK pin).
