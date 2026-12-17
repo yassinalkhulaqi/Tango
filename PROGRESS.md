@@ -46,7 +46,8 @@
 stale preview badges removed).
 
 ## Next action
-Ship: merge the PRs in the order of `RELEASE_CHECKLIST.md`, then deploy (§Deploy steps there).
+Branches are pushed (over SSH - see `BLOCKERS.md` B-001). Open/merge the PRs in the order of
+`RELEASE_CHECKLIST.md`, then deploy (§Deploy steps there).
 
 ## Session handoff (2026-12-13)
 

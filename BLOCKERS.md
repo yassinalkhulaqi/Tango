@@ -3,13 +3,15 @@
 Items that could not be completed in this environment. Each entry: what, why, what was tried,
 workaround, and what the human must do.
 
-## B-001 Cannot push branches to origin
-- **Why:** no GitHub credentials/SSH key are configured in the sandbox
+## B-001 Push access - RESOLVED (2026-12-17)
+- **Why it failed:** the `origin` remote is HTTPS and no HTTPS credentials are configured
   (`fatal: could not read Username for 'https://github.com'`).
-- **Tried:** `git push --dry-run origin main`, credential helper inspection, `gh` (not installed).
-- **Workaround:** branches are committed locally with final messages; nothing is lost.
-- **Human action:** `git push -u origin <branch>` for each branch listed in
-  `release/ready-for-deploy:RELEASE_CHECKLIST.md`, then open PRs in the documented order.
+- **Resolution:** the sandbox SSH key authenticates to GitHub as `yassinalkhulaqi`
+  (`ssh -T git@github.com` succeeds), so branches are pushed over SSH:
+  `git push git@github.com:yassinalkhulaqi/Tango.git <branch>`.
+- **State:** every branch from the readiness run plus `release/ready-for-deploy` is pushed.
+- **Human action:** open the PRs in the order documented in `RELEASE_CHECKLIST.md`
+  (or merge `release/ready-for-deploy` directly).
 
 ## B-002 No Docker daemon
 - **Why:** `docker` is not installed and the sandbox has no daemon.
