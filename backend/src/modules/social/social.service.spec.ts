@@ -63,11 +63,18 @@ function buildService() {
     syncFriendLeaderboards: jest.fn().mockResolvedValue(undefined),
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const notifications = { create: jest.fn().mockResolvedValue({}) };
   return {
-    service: new SocialService(prisma as never, leaderboard as never, audit as never),
+    service: new SocialService(
+      prisma as never,
+      leaderboard as never,
+      audit as never,
+      notifications as never,
+    ),
     prisma,
     leaderboard,
     audit,
+    notifications,
   };
 }
 
@@ -95,7 +102,7 @@ describe('SocialService', () => {
     });
 
     it('creates a request and notifies the receiver', async () => {
-      const { service, prisma } = buildService();
+      const { service, prisma, notifications } = buildService();
       await service.sendRequest('user-1', {
         receiverId: 'user-2',
         message: 'Lets connect',
@@ -104,12 +111,13 @@ describe('SocialService', () => {
       expect(prisma.friendRequest.create).toHaveBeenCalledWith({
         data: { senderId: 'user-1', receiverId: 'user-2', message: 'Lets connect' },
       });
-      expect(prisma.notification.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          userId: 'user-2',
-          type: NotificationType.FRIEND_REQUEST,
-        }),
-      });
+      expect(notifications.create).toHaveBeenCalledWith(
+        'user-2',
+        NotificationType.FRIEND_REQUEST,
+        expect.any(String),
+        'Lets connect',
+        expect.objectContaining({ senderId: 'user-1' }),
+      );
     });
 
     it('only lets the receiver accept and syncs both leaderboards', async () => {
@@ -207,7 +215,7 @@ describe('SocialService', () => {
     });
 
     it('does not notify the author for their own like', async () => {
-      const { service, prisma } = buildService();
+      const { service, prisma, notifications } = buildService();
       prisma.socialPost.findUnique.mockResolvedValueOnce({
         id: 'post-1',
         authorId: 'user-1',
@@ -215,23 +223,28 @@ describe('SocialService', () => {
 
       await service.like('user-1', 'post-1');
       expect(prisma.postLike.upsert).toHaveBeenCalled();
-      expect(prisma.notification.create).not.toHaveBeenCalled();
+      expect(notifications.create).not.toHaveBeenCalled();
     });
 
     it('notifies the author when another user likes or comments', async () => {
-      const { service, prisma } = buildService();
+      const { service, notifications } = buildService();
       await service.like('user-1', 'post-1');
-      expect(prisma.notification.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ type: NotificationType.POST_LIKE }),
-      });
+      expect(notifications.create).toHaveBeenCalledWith(
+        'user-2',
+        NotificationType.POST_LIKE,
+        expect.any(String),
+        undefined,
+        expect.objectContaining({ postId: 'post-1' }),
+      );
 
       await service.comment('user-1', 'post-1', { content: 'nice' });
-      expect(prisma.notification.create).toHaveBeenLastCalledWith({
-        data: expect.objectContaining({
-          type: NotificationType.POST_COMMENT,
-          body: 'nice',
-        }),
-      });
+      expect(notifications.create).toHaveBeenLastCalledWith(
+        'user-2',
+        NotificationType.POST_COMMENT,
+        expect.any(String),
+        'nice',
+        expect.objectContaining({ postId: 'post-1' }),
+      );
     });
 
     it('only lets the author delete a post', async () => {

@@ -67,6 +67,9 @@ jobs:
           flutter build web --release
           --dart-define=FLAVOR=${{ matrix.flavor }}
           --dart-define=API_BASE_URL="$API_BASE_URL"
+      - name: Check web bundle budget
+        if: matrix.flavor == 'dev'
+        run: scripts/web_budget.sh build/web
 
   android:
     name: Android release

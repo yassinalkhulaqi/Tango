@@ -7,6 +7,58 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Web bundle budget: `scripts/web_budget.sh` measures the release build (`main.dart.js`
+  raw/gzip, bundled fonts, assets - CanvasKit excluded as a CDN engine artifact) against
+  documented budgets, and CI enforces it. Deferred route imports were evaluated and rejected;
+  the reasoning is recorded in `docs/PERFORMANCE.md`.
+- i18n completeness gate: a strict catalogue parity test (missing, empty and unknown keys per
+  locale), placeholder-preservation and raw-key checks, plus an RTL-mirroring golden. All six
+  catalogues are currently complete; `docs/GOLDEN_TESTS.md` updated (and its stale SDK pin).
+- Accessibility audit (`docs/ACCESSIBILITY.md`): WCAG contrast tests for every design token,
+  text-scaling widget tests at 1.0/1.5/2.0 for core components, and a documented map of the
+  existing semantics/focus/RTL/reduced-motion coverage with known limitations.
+
+### Fixed
+- `textMuted` (`#64748B` → `#7C8BA1`) failed WCAG AA on the dark surfaces (4.17:1 / 3.88:1);
+  it now measures 5.42:1 on the background and 5.05:1 on the default surface. Affected goldens
+  regenerated.
+- Deep links: `DeepLinkParser` maps `tangocodebro://` and `https://codebro.app` links (and plain
+  paths) onto guarded in-app routes, rejecting unknown hosts and sections. The router normalizes
+  external URIs before the auth guard, so a cold-start link to a protected page goes through
+  login and returns to the intended location. `/courses/:id` now loads the course by id when the
+  link carries no in-memory object (loading, error, retry and not-found states). Android intent
+  filter and iOS URL scheme registered.
+- Offline cache upgrade: `OfflineListStore` can now persist list payloads through a
+  `CachePersistence` interface (shared-preferences implementation included), hydrate them on
+  startup with their original fetch timestamps (TTL keeps counting), and revalidate stale data
+  in the background (`fetchRevalidating`, stale-while-revalidate). `TtlCache.restore` re-inserts
+  persisted entries. Corrupt or unreadable cache data is ignored, never fatal.
+- Client error reporting foundation: opt-in (off by default) error capture wired to
+  `FlutterError.onError` and `PlatformDispatcher.onError`, a bounded local ring buffer, and
+  aggressive redaction of bearer tokens, JWTs, sensitive key/value pairs and email addresses
+  before anything is stored. The toggle lives in the Security centre; no data leaves the device.
+- Performance audit (`docs/PERFORMANCE.md`): a repeatable query benchmark (`npm run bench:queries`),
+  EXPLAIN-driven index review, and fixes - the badge evaluation N+1 became a fixed set of five
+  parallel counters, and `SocialPost[createdAt]` / `Course[published, createdAt]` indexes now
+  serve the feed and catalogue orderings without a sort.
+
+### Changed
+- Avatar upload: `POST /users/me/avatar` (multipart, 2 MB cap) with magic-byte image sniffing
+  (PNG/JPEG/WebP - a spoofed MIME type is rejected), a `FileStorage` abstraction with a
+  traversal-safe local-disk implementation and public serving via `GET /media/avatars/:key`.
+  The Flutter profile header lets the user pick a photo (`image_picker`, abstracted for tests),
+  uploads it and refreshes the profile.
+- Notification preferences: per-type in-app/push matrix (`NotificationPreference`), quiet hours
+  with an IANA timezone, `GET /notifications/preferences`, `PATCH /notifications/preferences/:type`
+  and `PUT /notifications/quiet-hours`. Every notification producer (achievements, streaks,
+  progress, social) now dispatches through `NotificationsService`, which applies the matrix and
+  silences push during quiet hours (SYSTEM notifications always deliver). The delivery decision
+  is a pure, matrix-tested function.
+- Admin moderation API: `GET /admin/users` (filter by suspension state),
+  `POST /admin/users/:id/suspend` (reason, optional duration, session revocation) and
+  `POST /admin/users/:id/unsuspend`, restricted to ADMIN. Suspended accounts cannot log in or
+  rotate tokens (`ACCOUNT_SUSPENDED`); self-suspension and suspending administrators are refused,
+  and every action is audited.
 - Social moderation: user blocking (ends friendships, cancels pending requests, hides posts and
   comments in both directions, blocks likes/comments/friend requests across the block) and
   content reports with deduplication, a MODERATOR/ADMIN queue and a resolve/dismiss lifecycle.
@@ -22,6 +74,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ### Added
 - In-app privacy policy and terms of service screens (routes `/privacy`, `/terms`), reachable
   from the Security centre with localized titles in all six locales. Legal copy is English.
+- Prometheus metrics: bounded-cardinality HTTP request counters and duration histograms by
+  matched route, authentication failure counters, Redis cache hit/miss/unavailable counters, and
+  process/runtime gauges, exposed at `GET /metrics` (optionally protected by `METRICS_TOKEN`).
+  Covered by unit tests and the real-infrastructure e2e suite.
 - Database backup/restore tooling: `scripts/backup-db.sh` (pg_dump custom format, retention
   pruning, Prisma URL normalization) and `scripts/restore-db.sh` (destructive restore guarded by
   `CONFIRM_RESTORE=yes`), exposed as `npm run db:backup` / `db:restore` and documented with a

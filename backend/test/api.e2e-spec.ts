@@ -1,6 +1,10 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { AppModule } from '../src/app.module';
 import { AllExceptionsFilter } from '../src/common/filters/all-exceptions.filter';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -19,6 +23,7 @@ if (process.env.DATABASE_URL) {
   process.env.REDIS_PORT ??= '6379';
   process.env.PASSWORD_RESET_RETURN_TOKEN = 'true';
   process.env.EMAIL_VERIFICATION_RETURN_TOKEN = 'true';
+  process.env.UPLOAD_DIR ??= join(tmpdir(), `codebro-e2e-uploads-${process.pid}`);
   process.env.MFA_ENCRYPTION_KEY ??=
     'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
 }
@@ -39,10 +44,25 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
   const api = (path: string) => `/api/v1${path}`;
   const authed = () => ({ Authorization: `Bearer ${accessToken}` });
 
+  let uploadDir = '';
+
   beforeAll(async () => {
+    uploadDir = process.env.UPLOAD_DIR!;
+    // Rate limits are exercised by the unit specs; the e2e suite makes many
+    // auth calls in a few seconds and would trip the 5/min login window.
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ThrottlerStorage)
+      .useValue({
+        increment: async () => ({
+          totalHits: 1,
+          timeToExpire: 60,
+          isBlocked: false,
+          timeToBlockExpire: 0,
+        }),
+      })
+      .compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(
@@ -62,6 +82,7 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
       await prisma.user.deleteMany({ where: { email } });
     }
     await app?.close();
+    if (uploadDir) await rm(uploadDir, { recursive: true, force: true });
   });
 
   it('serves liveness and readiness probes', async () => {
@@ -70,6 +91,15 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
     expect(ready.body.data.database).toBe(true);
     const full = await http().get(api('/health')).expect(200);
     expect(full.body.data).toMatchObject({ status: 'ok', database: true });
+  });
+
+  it('exposes Prometheus metrics without sensitive labels', async () => {
+    await http().get(api('/courses')).expect(401);
+    const response = await http().get(api('/metrics')).expect(200);
+    expect(response.text).toContain('# TYPE http_requests_total counter');
+    expect(response.text).toContain('http_requests_total{');
+    expect(response.text).toContain('process_uptime_seconds');
+    expect(response.text).not.toContain(email);
   });
 
   it('registers a user against the real database', async () => {
@@ -395,6 +425,95 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
     expect(visible.body.data.id).toBe(postId);
 
     await prisma.user.delete({ where: { email: otherEmail } });
+  });
+
+  it('suspends and reinstates an account through the admin API', async () => {
+    const victimEmail = `e2e-victim-${Date.now()}@codebro.test`;
+    const victim = await http()
+      .post(api('/auth/register'))
+      .send({ email: victimEmail, password, displayName: 'Victim Learner' })
+      .expect(201);
+    const victimId = victim.body.data.user.id as string;
+    const victimRefresh = victim.body.data.refreshToken as string;
+
+    await http()
+      .post(api(`/admin/users/${victimId}/suspend`))
+      .set(authed())
+      .send({ reason: 'Not an admin' })
+      .expect(403);
+
+    await prisma.user.update({ where: { email }, data: { role: 'ADMIN' } });
+    try {
+      const suspended = await http()
+        .post(api(`/admin/users/${victimId}/suspend`))
+        .set(authed())
+        .send({ reason: 'E2E suspension', durationHours: 24 })
+        .expect(200);
+      expect(suspended.body.data).toMatchObject({ id: victimId, suspended: true });
+
+      await http()
+        .post(api('/auth/login'))
+        .send({ email: victimEmail, password })
+        .expect(403)
+        .expect((response) => {
+          expect(response.body.error.code).toBe('ACCOUNT_SUSPENDED');
+        });
+      await http()
+        .post(api('/auth/refresh'))
+        .send({ refreshToken: victimRefresh })
+        .expect(401);
+
+      const listed = await http()
+        .get(api('/admin/users?status=suspended'))
+        .set(authed())
+        .expect(200);
+      expect(listed.body.data.map((row: { id: string }) => row.id)).toContain(victimId);
+
+      await http()
+        .post(api(`/admin/users/${victimId}/unsuspend`))
+        .set(authed())
+        .expect(200);
+      await http()
+        .post(api('/auth/login'))
+        .send({ email: victimEmail, password })
+        .expect(200);
+    } finally {
+      await prisma.user.update({ where: { email }, data: { role: 'USER' } });
+      await prisma.user.delete({ where: { email: victimEmail } });
+    }
+  });
+
+  it('uploads an avatar and serves it, rejecting spoofed or oversized files', async () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+
+    const uploaded = await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', png, 'avatar.png')
+      .expect(200);
+    const url = uploaded.body.data.avatarUrl as string;
+    expect(url).toMatch(/\/media\/avatars\/.+\.png$/);
+
+    const served = await http().get(url).expect(200);
+    expect(served.headers['content-type']).toContain('image/png');
+    expect(served.headers['x-content-type-options']).toBe('nosniff');
+
+    await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', Buffer.from('<?php echo 1; ?>'), 'evil.png')
+      .expect(415);
+
+    await http()
+      .post(api('/users/me/avatar'))
+      .set(authed())
+      .attach('file', Buffer.alloc(2 * 1024 * 1024 + 10), 'big.png')
+      .expect(413);
+
+    await http().get('/api/v1/media/avatars/..%2F..%2Fetc%2Fpasswd').expect(404);
   });
 
   it('deletes the account and its data on request', async () => {

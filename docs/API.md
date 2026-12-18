@@ -49,6 +49,24 @@ sequenceDiagram
   returns a challenge, completed with a TOTP or recovery code via `POST /auth/mfa/challenge`.
   `POST /auth/mfa/verify` checks a code for step-up, `POST /auth/step-up` re-verifies the password.
 
+- Moderation: `POST /social/blocks`, `GET /social/blocks`, `DELETE /social/blocks/:id` and
+  `POST /social/reports`. Reports queue for MODERATOR/ADMIN: `GET /social/admin/reports`,
+  `POST /social/admin/reports/:id/resolve`.
+- Administration: `GET /admin/users`, `POST /admin/users/:id/suspend`,
+  `POST /admin/users/:id/unsuspend` (ADMIN only). Suspension revokes refresh tokens immediately
+  and blocks login/refresh with `403 ACCOUNT_SUSPENDED`; existing access tokens lapse within
+  their 15-minute lifetime.
+
+- Notification preferences: `GET /notifications/preferences`,
+  `PATCH /notifications/preferences/:type { inApp?, push? }` and
+  `PUT /notifications/quiet-hours { enabled, startHour?, endHour?, timezone? }`. Quiet hours
+  suppress push only; the in-app inbox follows the per-type matrix. SYSTEM notifications always
+  deliver.
+
+- Media: `POST /users/me/avatar` (multipart `file`: PNG, JPEG or WebP, 2 MB max; validated by
+  magic bytes, never by the declared MIME type) returns the updated profile. Uploaded avatars are
+  served from `GET /media/avatars/:key` (public, immutable cache headers).
+
 ## Response envelopes
 
 ```jsonc

@@ -1,6 +1,26 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Param, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Role } from '@prisma/client';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -28,6 +48,30 @@ export class UsersController {
   @ApiOperation({ summary: 'Update display name, avatar, bio or locale' })
   async updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
     return { data: await this.users.updateProfile(user.id, dto) };
+  }
+
+  @Post('me/avatar')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(
+    // Multer's default storage keeps the file in memory; the size limit is
+    // enforced here and re-checked in the service.
+    FileInterceptor('file', {
+      limits: { fileSize: UsersService.maxAvatarBytes, files: 1 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiOperation({ summary: 'Upload a profile avatar (PNG, JPEG or WebP, 2 MB max)' })
+  async uploadAvatar(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file?: { buffer?: Buffer; mimetype?: string; size?: number },
+  ) {
+    return { data: await this.users.updateAvatar(user.id, file) };
   }
 
   @Get('me/export')

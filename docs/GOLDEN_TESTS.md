@@ -1,7 +1,8 @@
 # Golden tests
 
-Three golden images cover the canonical design-system surface:
-`PremiumButton`, `GlassCard` and `AppEmptyView`. They live in
+Four golden images cover the canonical design-system surface:
+`PremiumButton`, `GlassCard`, `AppEmptyView` and an RTL-mirrored row
+(`rtl_layout`). They live in
 `test/golden/design_system_golden_test.dart` with baselines in
 `test/golden/goldens/`.
 
@@ -22,8 +23,8 @@ flutter test test/golden/design_system_golden_test.dart
 ## Refresh baselines
 
 Only when a visual change is intentional, and only on the pinned baseline
-platform (Flutter 3.44.4 stable, Linux/macOS/Windows CI image matching the
-committed PNGs):
+platform (the pinned Flutter stable line, see `DECISIONS.md` D-003, on the
+CI image that produced the committed PNGs):
 
 ```bash
 flutter test --update-goldens test/golden/design_system_golden_test.dart

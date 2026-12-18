@@ -12,6 +12,7 @@ import {
   isStreakActiveToday,
   startOfUtcDay,
 } from '../../common/streak';
+import { NotificationsService } from '../notifications/notifications.service';
 import { XpService } from '../xp/xp.service';
 import { advanceDailyQuest } from '../../common/quest';
 import { StreakQueryDto } from './dto/streaks.dto';
@@ -21,6 +22,7 @@ export class StreaksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly xp: XpService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async checkIn(userId: string, now: Date = new Date()) {
@@ -84,14 +86,12 @@ export class StreaksService {
         now,
       );
       if (snapshot.streakCount > 0 && snapshot.streakCount % 7 === 0) {
-        await this.prisma.notification.create({
-          data: {
-            userId,
-            type: NotificationType.STREAK_MILESTONE,
-            title: `${snapshot.streakCount}-day streak!`,
-            body: 'You reached a streak milestone. Keep learning!',
-          },
-        });
+        await this.notifications.create(
+          userId,
+          NotificationType.STREAK_MILESTONE,
+          `${snapshot.streakCount}-day streak!`,
+          'You reached a streak milestone. Keep learning!',
+        );
       }
     }
 

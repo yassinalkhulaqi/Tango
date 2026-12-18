@@ -12,6 +12,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/observability/error_reporting.dart';
 import '../../../../core/state/app_providers.dart';
 import '../../../../core/ui/design_system.dart';
 import '../../../authentication/presentation/controllers/mfa_controller.dart';
@@ -244,6 +245,22 @@ class _SecuritySettingsPageState extends ConsumerState<SecuritySettingsPage> {
                     : l10n.twoFactorDisabled,
                 trailing: SecurityStatusChip(enabled: state.enabled),
                 onTap: () => _toggleTwoFactor(state.enabled),
+              ),
+              _SecurityTile(
+                icon: Icons.bug_report_rounded,
+                title: l10n.crashReporting,
+                subtitle: l10n.crashReportingSubtitle,
+                trailing: Switch(
+                  value: ref.watch(errorReportingProvider).enabled,
+                  activeThumbColor: AppColors.primaryBlue,
+                  onChanged: (value) async {
+                    final store = await ref.read(preferencesProvider.future);
+                    await store.setBool(errorReportingPreferenceKey, value);
+                    if (mounted) {
+                      ref.read(errorReportingProvider).setEnabled(value);
+                    }
+                  },
+                ),
               ),
               _SecurityTile(
                 icon: Icons.key_rounded,

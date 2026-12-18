@@ -11,6 +11,7 @@ import { advanceDailyQuest, QUEST_TARGETS } from '../../common/quest';
 import { PrismaService } from '../../prisma/prisma.service';
 import { levelFromXp } from '../../common/xp';
 import { AchievementsService } from '../achievements/achievements.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { StreaksService } from '../streaks/streaks.service';
 import { XpService } from '../xp/xp.service';
 import { CompleteLessonDto, EnrollDto } from './dto/progress.dto';
@@ -22,6 +23,7 @@ export class ProgressService {
     private readonly xp: XpService,
     private readonly streaks: StreaksService,
     private readonly achievements: AchievementsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async enroll(userId: string, dto: EnrollDto) {
@@ -232,14 +234,12 @@ export class ProgressService {
         courseId,
         'Course completed',
       );
-      await this.prisma.notification.create({
-        data: {
-          userId,
-          type: NotificationType.COURSE_COMPLETED,
-          title: 'Course completed!',
-          body: 'You finished every lesson in the course.',
-        },
-      });
+      await this.notifications.create(
+        userId,
+        NotificationType.COURSE_COMPLETED,
+        'Course completed!',
+        'You finished every lesson in the course.',
+      );
     }
   }
 }

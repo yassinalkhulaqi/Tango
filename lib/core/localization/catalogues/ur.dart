@@ -190,4 +190,10 @@ const Map<String, String> urduStrings = {
   StringKeys.reportSubmitted: 'رپورٹ جائزے کے لیے بھیج دی گئی',
   StringKeys.userBlocked: 'صارف بلاک ہو گیا',
   StringKeys.userUnblocked: 'صارف کا بلاک ہٹا دیا گیا',
+  StringKeys.changeAvatar: 'اوتار تبدیل کریں',
+  StringKeys.avatarUpdated: 'اوتار اپ ڈیٹ ہو گیا',
+  StringKeys.avatarUploadFailed: 'اوتار اپ لوڈ نہیں ہو سکا',
+  StringKeys.crashReporting: 'کریش رپورٹس شیئر کریں',
+  StringKeys.crashReportingSubtitle:
+      'بگز درست کرنے میں مدد کے لیے گمنام اور صاف کی گئی خرابی رپورٹس اس ڈیوائس پر رکھیں',
 };

@@ -147,6 +147,12 @@ model User {
   emailVerifiedAt DateTime?
   failedLoginAttempts Int  @default(0)
   lockedUntil    DateTime?
+  suspendedAt    DateTime?
+  suspendedUntil DateTime?
+  suspensionReason String?
+  quietHoursStart Int?
+  quietHoursEnd   Int?
+  timezone        String    @default("UTC")
   mfaEnabled     Boolean   @default(false)
   mfaSecret      String?
   createdAt      DateTime  @default(now())
@@ -169,6 +175,7 @@ model User {
   postLikes              PostLike[]
   postComments           PostComment[]
   notifications          Notification[]
+  notificationPreferences NotificationPreference[]
   dailyQuests            DailyQuest[]
   auditLogs              AuditLog[]
   mfaRecoveryCodes       MfaRecoveryCode[]
@@ -181,6 +188,7 @@ model User {
   @@index([streakCount])
   @@index([createdAt])
   @@index([role])
+  @@index([suspendedUntil])
 }
 
 model RefreshToken {
@@ -303,6 +311,7 @@ model Course {
   @@index([categoryId])
   @@index([level])
   @@index([published])
+  @@index([published, createdAt])
 }
 
 model Module {
@@ -553,6 +562,7 @@ model SocialPost {
 
   @@index([authorId, createdAt])
   @@index([courseId])
+  @@index([createdAt])
 }
 
 model PostLike {
@@ -633,6 +643,21 @@ model ContentReport {
   @@index([status, createdAt])
   @@index([targetType, targetId])
   @@index([reporterId])
+}
+
+/// Per-type delivery preferences. Absent rows mean the defaults (both
+/// channels on), so new notification types need no backfill.
+model NotificationPreference {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  inApp     Boolean          @default(true)
+  push      Boolean          @default(true)
+  updatedAt DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
 }
 
 model DailyQuest {

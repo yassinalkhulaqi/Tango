@@ -19,6 +19,23 @@ function buildService() {
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       create: jest.fn().mockResolvedValue(notification),
     },
+    user: {
+      findUnique: jest.fn().mockResolvedValue({
+        quietHoursStart: null,
+        quietHoursEnd: null,
+        timezone: 'UTC',
+      }),
+      update: jest.fn().mockImplementation(async ({ data }: any) => ({
+        quietHoursStart: data.quietHoursStart,
+        quietHoursEnd: data.quietHoursEnd,
+        timezone: data.timezone,
+      })),
+    },
+    notificationPreference: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn().mockImplementation(async ({ create }: any) => create),
+    },
   };
   return {
     service: new NotificationsService(prisma as never),

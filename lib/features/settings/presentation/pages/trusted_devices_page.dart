@@ -130,7 +130,6 @@ class _TrustedDevicesPageState extends ConsumerState<TrustedDevicesPage> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    SecurityPreviewBadge(label: l10n.previewMode),
                     const SizedBox(height: AppSpacing.md),
                     SecurityBanner(
                       tone: SecurityTone.warning,

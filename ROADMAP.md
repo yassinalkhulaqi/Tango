@@ -1,5 +1,8 @@
 # ROADMAP — Production Readiness
 
+> **Status: complete.** All 32 branches are DONE (see `PROGRESS.md`); the release branch and
+> deploy steps are in `RELEASE_CHECKLIST.md`.
+
 > Generated from a full audit of `main` (`a5105f8`). State file: [`PROGRESS.md`](PROGRESS.md).
 > Decisions: [`DECISIONS.md`](DECISIONS.md). External blockers: [`BLOCKERS.md`](BLOCKERS.md).
 

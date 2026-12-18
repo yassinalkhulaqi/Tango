@@ -13,7 +13,7 @@ badges, leaderboards and a social feed - delivered by a Flutter client and a Nes
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-390%20client%20%C2%B7%20215%20backend%20%C2%B7%2018%20e2e-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-482%20client%20%C2%B7%20283%20backend%20%C2%B7%2023%20e2e-brightgreen)](#testing)
 
 [Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) ·
 [Testing](#testing) · [Security](#security) · [Docs](#documentation) · [Contributing](#contributing)
@@ -162,8 +162,8 @@ npm run test:e2e                  # + full-app e2e when DATABASE_URL is set
 npm audit --omit=dev              # must be clean
 ```
 
-Current state, verified in this repository: **390 client tests**, **215 backend unit tests**,
-**18 e2e tests** against real PostgreSQL + Redis, `flutter analyze` and ESLint clean, production
+Current state, verified in this repository: **482 client tests**, **283 backend unit tests**,
+**23 e2e tests** against real PostgreSQL + Redis, `flutter analyze` and ESLint clean, production
 dependency audit clean, and a **55% line-coverage floor** enforced in CI.
 
 E2E setup (migrations, seed, service containers) is documented in

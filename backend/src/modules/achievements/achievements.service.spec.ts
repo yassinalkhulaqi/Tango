@@ -33,10 +33,12 @@ function buildService(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
   const xp = { award: jest.fn().mockResolvedValue({ xp: 175, level: 2 }) };
+  const notifications = { create: jest.fn().mockResolvedValue({}) };
   return {
-    service: new AchievementsService(prisma as never, xp as never),
+    service: new AchievementsService(prisma as never, xp as never, notifications as never),
     prisma,
     xp,
+    notifications,
   };
 }
 
@@ -77,7 +79,7 @@ describe('AchievementsService', () => {
   });
 
   it('unlocks a qualifying badge once with XP and a notification', async () => {
-    const { service, prisma, xp } = buildService();
+    const { service, prisma, xp, notifications } = buildService();
     const result = await service.evaluate('user-1');
 
     expect(result).toEqual({ evaluated: 1, unlocked: [badge] });
@@ -91,12 +93,13 @@ describe('AchievementsService', () => {
       'badge-1',
       'Badge unlocked: First Step',
     );
-    expect(prisma.notification.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        type: NotificationType.ACHIEVEMENT_UNLOCKED,
-        data: { badgeId: 'badge-1', code: 'FIRST_STEP' },
-      }),
-    });
+    expect(notifications.create).toHaveBeenCalledWith(
+      'user-1',
+      NotificationType.ACHIEVEMENT_UNLOCKED,
+      'Badge unlocked: First Step',
+      expect.any(String),
+      { badgeId: 'badge-1', code: 'FIRST_STEP' },
+    );
   });
 
   it('skips badges already unlocked by the user', async () => {

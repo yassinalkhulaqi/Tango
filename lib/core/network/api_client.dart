@@ -193,6 +193,20 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(String path, {Object? data}) =>
       _request('DELETE', path, data: data);
 
+  /// Multipart upload. Dio derives the multipart content type and boundary
+  /// from the [FormData] body; the server sniffs the real file type.
+  Future<Map<String, dynamic>> postFile(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) {
+    final form = FormData.fromMap({
+      field: MultipartFile.fromBytes(bytes, filename: filename),
+    });
+    return _request('POST', path, data: form);
+  }
+
   Future<ListEnvelope<T>> getList<T>(
     String path, {
     Map<String, dynamic>? queryParameters,

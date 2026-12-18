@@ -24,7 +24,8 @@
     "prisma:studio": "prisma studio",
     "openapi:generate": "ts-node scripts/generate-openapi.ts",
     "db:backup": "bash scripts/backup-db.sh",
-    "db:restore": "bash scripts/restore-db.sh"
+    "db:restore": "bash scripts/restore-db.sh",
+    "bench:queries": "ts-node scripts/benchmark-queries.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

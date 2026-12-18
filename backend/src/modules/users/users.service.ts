@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { ApiError } from '../../common/api-error';
@@ -7,6 +7,8 @@ import { paginate, Paginated } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditActions } from '../audit/audit.constants';
 import { AuditService } from '../audit/audit.service';
+import { sniffImage } from '../media/image';
+import { FILE_STORAGE, FileStorage } from '../media/storage';
 import {
   DeleteAccountDto,
   SearchUsersDto,
@@ -16,10 +18,62 @@ import {
 
 @Injectable()
 export class UsersService {
+  static readonly maxAvatarBytes = 2 * 1024 * 1024;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage,
   ) {}
+
+  async updateAvatar(
+    userId: string,
+    file?: { buffer?: Buffer; mimetype?: string; size?: number },
+  ) {
+    const bytes = file?.buffer;
+    if (!bytes || bytes.length === 0) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'AVATAR_REQUIRED',
+        'Upload an image file in the "file" field',
+      );
+    }
+    if (bytes.length > UsersService.maxAvatarBytes) {
+      throw new ApiError(
+        HttpStatus.PAYLOAD_TOO_LARGE,
+        'AVATAR_TOO_LARGE',
+        'Avatar must be at most 2 MB',
+      );
+    }
+    const image = sniffImage(bytes);
+    if (!image) {
+      throw new ApiError(
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        'UNSUPPORTED_AVATAR',
+        'Avatar must be a PNG, JPEG or WebP image',
+      );
+    }
+
+    const previous = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { avatarUrl: true },
+    });
+    const stored = await this.storage.save({
+      userId,
+      bytes,
+      extension: image.extension,
+      contentType: image.contentType,
+    });
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl: stored.url },
+    });
+    const previousUrl = previous?.avatarUrl ?? '';
+    if (previousUrl.includes('/media/avatars/')) {
+      await this.storage.delete(previousUrl.split('/').pop() ?? '');
+    }
+    return toPublicUser(updated);
+  }
 
   async exportData(userId: string) {
     const user = await this.prisma.user.findUnique({

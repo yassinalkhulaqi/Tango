@@ -50,13 +50,15 @@ function buildService() {
   const achievements = {
     evaluate: jest.fn().mockResolvedValue({ evaluated: 0, unlocked: [] }),
   };
+  const notifications = { create: jest.fn().mockResolvedValue({}) };
   const service = new ProgressService(
     prisma as never,
     xp as never,
     streaks as never,
     achievements as never,
+    notifications as never,
   );
-  return { service, prisma, xp, streaks, achievements };
+  return { service, prisma, xp, streaks, achievements, notifications };
 }
 
 describe('ProgressService', () => {
@@ -111,7 +113,7 @@ describe('ProgressService', () => {
   });
 
   it('completes the enrollment and emits a notification at 100 percent', async () => {
-    const { service, prisma, xp } = buildService();
+    const { service, prisma, xp, notifications } = buildService();
     prisma.lessonProgress.count.mockResolvedValue(2);
 
     await service.completeLesson('user-1', 'lesson-1', {});
@@ -127,7 +129,7 @@ describe('ProgressService', () => {
       'course-1',
       'Course completed',
     );
-    expect(prisma.notification.create).toHaveBeenCalled();
+    expect(notifications.create).toHaveBeenCalled();
   });
 
   it('returns a computed overview with weekly XP', async () => {

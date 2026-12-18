@@ -1,6 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthJwtModule } from './common/jwt.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -9,11 +9,15 @@ import { RequestContextMiddleware } from './common/middleware/request-context.mi
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { HealthModule } from './modules/health/health.module';
 import { LeaderboardModule } from './modules/leaderboard/leaderboard.module';
+import { MediaModule } from './modules/media/media.module';
+import { MetricsModule } from './modules/metrics/metrics.module';
+import { MetricsInterceptor } from './modules/metrics/metrics.interceptor';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { QuizModule } from './modules/quiz/quiz.module';
@@ -46,6 +50,7 @@ import { XpModule } from './modules/xp/xp.module';
     AuditModule,
     AuthModule,
     UsersModule,
+    AdminModule,
     CoursesModule,
     XpModule,
     StreaksModule,
@@ -53,6 +58,8 @@ import { XpModule } from './modules/xp/xp.module';
     ProgressModule,
     QuizModule,
     LeaderboardModule,
+    MediaModule,
+    MetricsModule,
     SocialModule,
     NotificationsModule,
     HealthModule,
@@ -61,6 +68,7 @@ import { XpModule } from './modules/xp/xp.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_INTERCEPTOR, useClass: MetricsInterceptor },
   ],
 })
 export class AppModule implements NestModule {

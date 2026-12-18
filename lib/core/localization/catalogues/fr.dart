@@ -194,4 +194,10 @@ const Map<String, String> frenchStrings = {
   StringKeys.reportSubmitted: 'Signalement envoyé pour examen',
   StringKeys.userBlocked: 'Utilisateur bloqué',
   StringKeys.userUnblocked: 'Utilisateur débloqué',
+  StringKeys.changeAvatar: 'Changer d’avatar',
+  StringKeys.avatarUpdated: 'Avatar mis à jour',
+  StringKeys.avatarUploadFailed: 'Impossible de téléverser l’avatar',
+  StringKeys.crashReporting: 'Partager les rapports de plantage',
+  StringKeys.crashReportingSubtitle:
+      'Conserver sur cet appareil des rapports d’erreur anonymes et expurgés pour aider à corriger les bogues',
 };

@@ -60,4 +60,28 @@ void main() {
       matchesGoldenFile('goldens/app_empty_view.png'),
     );
   });
+
+  testWidgets('RTL layout golden', (tester) async {
+    await pumpGolden(
+      tester,
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: GlassCard(
+          enableBlur: false,
+          child: Row(
+            children: [
+              Container(width: 24, height: 24, color: Colors.blue),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Course progress')),
+              Container(width: 24, height: 24, color: Colors.green),
+            ],
+          ),
+        ),
+      ),
+    );
+    await expectLater(
+      find.byType(GlassCard),
+      matchesGoldenFile('goldens/rtl_layout.png'),
+    );
+  });
 }

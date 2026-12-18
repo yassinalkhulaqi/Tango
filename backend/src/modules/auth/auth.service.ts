@@ -18,6 +18,7 @@ import {
 } from './dto/auth.dto';
 import { isLocked, lockoutDurationMs } from './lockout';
 import { MfaService } from './mfa.service';
+import { isSuspended } from '../../common/suspension';
 import { RedisService } from '../../redis/redis.service';
 import { denylistKey } from '../../common/guards/jwt-auth.guard';
 
@@ -137,10 +138,11 @@ export class AuthService {
       });
     }
 
+    await this.assertNotSuspended(user);
+
     if (user.mfaEnabled) {
       return this.issueMfaChallenge(user.id);
-    }
-    await this.audit.record({
+    }    await this.audit.record({
       actorId: user.id,
       action: AuditActions.authLogin,
       targetType: 'user',
@@ -186,6 +188,7 @@ export class AuthService {
     if (!user) {
       throw new ApiError(HttpStatus.UNAUTHORIZED, 'INVALID_MFA_TOKEN', 'User not found');
     }
+    await this.assertNotSuspended(user);
     await this.audit.record({
       actorId: user.id,
       action: AuditActions.authLogin,
@@ -219,6 +222,22 @@ export class AuthService {
       HttpStatus.UNAUTHORIZED,
       'INVALID_CREDENTIALS',
       'Invalid email or password',
+    );
+  }
+
+  /// Rejects sign-in and token rotation while an account is suspended, so a
+  /// suspension takes full effect within one access-token lifetime.
+  private async assertNotSuspended(user: User): Promise<void> {
+    if (!isSuspended(user)) return;
+    await this.audit.record({
+      actorId: user.id,
+      action: AuditActions.authLoginFailed,
+      metadata: { suspended: true },
+    });
+    throw new ApiError(
+      HttpStatus.FORBIDDEN,
+      'ACCOUNT_SUSPENDED',
+      'This account is suspended',
     );
   }
 
@@ -311,6 +330,7 @@ export class AuthService {
     if (!user) {
       throw new ApiError(HttpStatus.UNAUTHORIZED, 'INVALID_REFRESH_TOKEN', 'User not found');
     }
+    await this.assertNotSuspended(user);
 
     await this.prisma.refreshToken.update({
       where: { id: stored.id },

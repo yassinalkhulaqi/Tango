@@ -57,6 +57,8 @@ openssl rand -base64 24   # POSTGRES_PASSWORD / REDIS_PASSWORD
 | `LOG_LEVEL` | no | `info` |
 | `PASSWORD_RESET_RETURN_TOKEN` | no | **must be false** in production |
 | `EMAIL_VERIFICATION_TTL` | no | `24h` |
+| `UPLOAD_DIR` | recommended | writable persistent volume for uploaded media (default `uploads`) |
+| `PUBLIC_MEDIA_BASE_URL` | recommended | public base for media URLs (default `/api/v1/media`) |
 | `EMAIL_VERIFICATION_RETURN_TOKEN` | no | **must be false** in production |
 | `SEED_DEMO_PASSWORD` | seed only | never set in production |
 
@@ -89,7 +91,9 @@ docker compose ps      # backend should become healthy
 
 Compose starts PostgreSQL, Redis, a one-shot `migrate` service (`prisma migrate deploy`) and the
 API, which waits for the migration to complete. The API container runs as a non-root user,
-handles `SIGTERM` gracefully (`dumb-init`), and exposes a healthcheck.
+handles `SIGTERM` gracefully (`dumb-init`), and exposes a healthcheck. Uploaded media (avatars)
+is persisted on the `uploads-data` named volume - include that volume in backups alongside
+PostgreSQL if avatars matter.
 
 Reverse proxy (nginx example):
 
@@ -171,6 +175,8 @@ Release builds must point at an `https://` origin.
 
 Monitoring checklist:
 
+- Scrape `GET /api/v1/metrics` (Prometheus format) and alert on 5xx rate, p95 latency and
+  `auth_failures_total`; set `METRICS_TOKEN` if the endpoint is reachable outside a private network.
 - Alert on `/health/ready` failing for > 2 min.
 - Alert on 5xx rate and p95 latency at the proxy.
 - Watch PostgreSQL connections/disk and Redis memory.

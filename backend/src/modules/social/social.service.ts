@@ -10,6 +10,7 @@ import { paginate, Paginated } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { LeaderboardService } from '../leaderboard/leaderboard.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   BlockUserDto,
   CreateCommentDto,
@@ -38,6 +39,7 @@ export class SocialService {
     private readonly prisma: PrismaService,
     private readonly leaderboard: LeaderboardService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /// Users connected to [userId] by a block in either direction.
@@ -195,15 +197,13 @@ export class SocialService {
         ...(dto.message ? { message: dto.message } : {}),
       },
     });
-    await this.prisma.notification.create({
-      data: {
-        userId: dto.receiverId,
-        type: NotificationType.FRIEND_REQUEST,
-        title: 'New friend request',
-        body: dto.message ?? 'Someone wants to be your friend.',
-        data: { requestId: request.id, senderId: userId },
-      },
-    });
+    await this.notifications.create(
+      dto.receiverId,
+      NotificationType.FRIEND_REQUEST,
+      'New friend request',
+      dto.message ?? 'Someone wants to be your friend.',
+      { requestId: request.id, senderId: userId },
+    );
     return request;
   }
 
@@ -262,16 +262,14 @@ export class SocialService {
         create: { userId: request.senderId, friendId: userId },
         update: {},
       }),
-      this.prisma.notification.create({
-        data: {
-          userId: request.senderId,
-          type: NotificationType.FRIEND_ACCEPTED,
-          title: 'Friend request accepted',
-          body: 'You are now friends on CodeBro.',
-          data: { userId },
-        },
-      }),
     ]);
+    await this.notifications.create(
+      request.senderId,
+      NotificationType.FRIEND_ACCEPTED,
+      'Friend request accepted',
+      'You are now friends on CodeBro.',
+      { userId },
+    );
     await this.leaderboard.syncFriendLeaderboards(userId).catch(() => undefined);
     await this.leaderboard.syncFriendLeaderboards(request.senderId).catch(() => undefined);
     return { requestId, status: FriendRequestStatus.ACCEPTED, friendId: request.senderId };
@@ -445,14 +443,13 @@ export class SocialService {
       update: {},
     });
     if (post.authorId !== userId) {
-      await this.prisma.notification.create({
-        data: {
-          userId: post.authorId,
-          type: NotificationType.POST_LIKE,
-          title: 'Someone liked your post',
-          data: { postId, userId },
-        },
-      });
+      await this.notifications.create(
+        post.authorId,
+        NotificationType.POST_LIKE,
+        'Someone liked your post',
+        undefined,
+        { postId, userId },
+      );
     }
     return { liked: true };
   }
@@ -476,15 +473,13 @@ export class SocialService {
       include: { author: { select: PROFILE_SELECT } },
     });
     if (post.authorId !== userId) {
-      await this.prisma.notification.create({
-        data: {
-          userId: post.authorId,
-          type: NotificationType.POST_COMMENT,
-          title: 'New comment on your post',
-          body: dto.content,
-          data: { postId, commentId: comment.id, userId },
-        },
-      });
+      await this.notifications.create(
+        post.authorId,
+        NotificationType.POST_COMMENT,
+        'New comment on your post',
+        dto.content,
+        { postId, commentId: comment.id, userId },
+      );
     }
     return comment;
   }

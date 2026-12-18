@@ -65,6 +65,23 @@ class UserRepository {
     if (data is! Map) return const UserProfile(id: '', displayName: 'Learner');
     return UserProfile.fromJson(Map<String, dynamic>.from(data));
   }
+
+  Future<UserProfile> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final body = await _api.postFile(
+      '/users/me/avatar',
+      field: 'file',
+      bytes: bytes,
+      filename: filename,
+    );
+    final data = body['data'];
+    if (data is Map) {
+      return UserProfile.fromJson(Map<String, dynamic>.from(data));
+    }
+    return fetchMe();
+  }
 }
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
