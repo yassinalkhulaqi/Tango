@@ -155,7 +155,7 @@ class HomePage extends ConsumerWidget {
 
   Widget _buildStreakBar(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final dashboard = ref.watch(homeDashboardProvider).valueOrNull;
+    final dashboard = ref.watch(homeDashboardProvider).value;
     final streak = dashboard?.streak.current ?? dashboard?.progress.streak ?? 0;
     final rank = dashboard?.progress.rank;
     return Container(
@@ -228,7 +228,7 @@ class HomePage extends ConsumerWidget {
 
   Widget _buildStatsRow(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final progress = ref.watch(homeDashboardProvider).valueOrNull?.progress;
+    final progress = ref.watch(homeDashboardProvider).value?.progress;
     return Row(
       children: [
         Expanded(
@@ -273,8 +273,7 @@ class HomePage extends ConsumerWidget {
   Widget _buildCategoryRow(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final categories =
-        ref.watch(courseCategoriesProvider).valueOrNull ??
-        const <CourseCategory>[];
+        ref.watch(courseCategoriesProvider).value ?? const <CourseCategory>[];
     if (categories.isEmpty) return const SizedBox.shrink();
 
     final cards = <Widget>[

@@ -121,15 +121,15 @@ class ProfilePage extends ConsumerWidget {
     final dashboard = ref.watch(homeDashboardProvider);
     final badges = ref.watch(badgesProvider);
 
-    final user = me.valueOrNull;
-    final progress = dashboard.valueOrNull?.progress;
+    final user = me.value;
+    final progress = dashboard.value?.progress;
     final xp = progress?.xp ?? user?.xp ?? 0;
     final level = progress?.level ?? user?.level ?? 1;
     final streak = progress?.streak ?? user?.streakCount ?? 0;
     final lessons = progress?.lessonsCompleted ?? 0;
     final rank = progress?.rank;
     final badgeCount =
-        badges.valueOrNull?.where((badge) => badge.unlocked).length ?? 0;
+        badges.value?.where((badge) => badge.unlocked).length ?? 0;
     final hasError = me.hasError || dashboard.hasError;
     final avatarUrl = absoluteMediaUrl(
       ref.watch(apiBaseUrlProvider),
