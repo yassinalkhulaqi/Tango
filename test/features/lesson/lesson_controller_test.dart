@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/features/lesson_interactive/domain/lesson_controller.dart';
+import '../../support/lesson_fixtures.dart';
 import 'package:tango/features/lesson_interactive/domain/lesson_models.dart';
 
 LessonSection _section(

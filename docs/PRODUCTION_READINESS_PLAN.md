@@ -14,7 +14,7 @@
 | Backend architecture | A- | 13 modules, validation, guards, envelopes, Prisma-only data access |
 | Security | B+ | MFA, rotation + reuse detection, lockout, audit log, threat model; residual risks |
 | Database | A- | Zero migration drift, idempotent seed, indexed schema, verified restore drill |
-| Testing | B | 390 client + 215 backend unit + 19 real-infra e2e; coverage 57% |
+| Testing | B | 482 client + 283 backend unit + 23 real-infra e2e; coverage 58% (snapshot updated at release) |
 | Performance | C+ | No measured baselines for web bundle, startup or hot queries |
 | DevOps | B+ | 9 CI jobs + CodeQL green; CD is documented, not automated |
 | Documentation | A- | README, architecture, API, deployment, threat model, privacy, contributing |

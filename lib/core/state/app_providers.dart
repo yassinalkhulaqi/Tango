@@ -151,6 +151,7 @@ class SessionNotifier extends StateNotifier<AuthSession> {
     required String accessToken,
     String? refreshToken,
     String? userId,
+    bool persist = true,
   }) async {
     state = state.copyWith(
       accessToken: accessToken,
@@ -158,6 +159,9 @@ class SessionNotifier extends StateNotifier<AuthSession> {
       userId: userId,
       status: AuthStatus.authenticated,
     );
+    // "Remember me" off keeps the session in memory only: it works until the
+    // app closes and nothing is written to secure storage.
+    if (!persist) return;
     await _storage.write(accessTokenKey, accessToken);
     if (refreshToken != null) {
       await _storage.write(refreshTokenKey, refreshToken);
@@ -171,10 +175,12 @@ class SessionNotifier extends StateNotifier<AuthSession> {
     required String accessToken,
     required String refreshToken,
     String? userId,
+    bool persist = true,
   }) => updateTokens(
     accessToken: accessToken,
     refreshToken: refreshToken,
     userId: userId,
+    persist: persist,
   );
 
   Future<void> signOut() async {

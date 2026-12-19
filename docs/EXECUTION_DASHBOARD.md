@@ -22,12 +22,12 @@ Last updated: 2026-12-13 · Baseline commit: `main` @ `1f1f40d`
 | --- | --- | --- |
 | Flutter analyze | `flutter analyze` | No issues |
 | Dart format | `dart format --output=none --set-exit-if-changed lib test` | Clean |
-| Client tests | `flutter test` | 390 passed |
-| Client coverage | `flutter test test lib --coverage` | 57% lines (floor 55%) |
+| Client tests | `flutter test` | 482 passed |
+| Client coverage | `flutter test test lib --coverage` | 58% lines (floor 55%) |
 | Backend lint | `npm run lint` | Clean |
 | Backend build | `npm run build` | Clean |
-| Backend unit tests | `npm test` | 215 passed / 32 suites |
-| Backend e2e | `npm run test:e2e` (real PostgreSQL 16 + Redis 7) | 18 passed |
+| Backend unit tests | `npm test` | 283 passed / 42 suites |
+| Backend e2e | `npm run test:e2e` (real PostgreSQL 16 + Redis 7) | 23 passed |
 | Production dependency audit | `npm audit --omit=dev` | 0 vulnerabilities |
 | Secret scan | gitleaks full history (155+ commits) | No leaks |
 | Migration drift | `prisma migrate diff --exit-code` | No difference |
@@ -46,8 +46,8 @@ Last updated: 2026-12-13 · Baseline commit: `main` @ `1f1f40d`
 | UI/UX | In progress | Tokenized design system, 6 locales, RTL, responsive and a11y widgets, golden tests |
 | Accessibility | In progress | Semantics/focus/contrast/reduced-motion supported; expanded coverage still on the roadmap |
 | Localization | In progress | en, ar, fr, es, tr, ur with parity test; further coverage on the roadmap |
-| Performance | Not started | Baselines for web bundle and backend query hotspots still to measure |
-| QA | In progress | 390 client + 215 backend unit + 18 real-infra e2e; more journey coverage planned |
+| Performance | Done | Web bundle budget enforced in CI; backend query benchmark in docs/PERFORMANCE.md |
+| QA | In progress | 482 client + 283 backend unit + 23 real-infra e2e; page-level journey tests expanding |
 | CI/CD | Done (current scope) | 9 CI jobs + CodeQL green on `main`; CD is documented deployment, not automated |
 | Documentation | In progress | README, architecture, API, deployment, security, threat model, privacy, contributing |
 
@@ -57,12 +57,12 @@ Last updated: 2026-12-13 · Baseline commit: `main` @ `1f1f40d`
 | --- | --- |
 | Flutter analysis | PASS |
 | Dart format | PASS |
-| Flutter tests | PASS (390) |
+| Flutter tests | PASS (482) |
 | Backend lint | PASS |
 | Backend build | PASS |
-| Backend unit tests | PASS (215) |
-| Backend e2e | PASS (18) |
-| Coverage floor (55%) | PASS (57%) |
+| Backend unit tests | PASS (283) |
+| Backend e2e | PASS (23) |
+| Coverage floor (55%) | PASS (58%) |
 | Production dependency audit | PASS (0) |
 | Secret scanning | PASS |
 | OpenAPI validation | PASS |
