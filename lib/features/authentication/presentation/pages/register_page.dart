@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../ui_components/widgets/ui_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/forms/app_validators.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../data/auth_repository.dart';
 
@@ -25,6 +26,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
   bool _obscureConfirm = true;
   bool _acceptTerms = false;
   bool _isLoading = false;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
+  String? _confirmError;
+  bool _termsError = false;
 
   late final AnimationController _fadeController;
   late final Animation<double> _fadeAnim;
@@ -51,6 +57,32 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
   }
 
   Future<void> _register() async {
+    final l10n = AppLocalizations.of(context);
+    final nameError = AppValidators.displayName(l10n)(_nameController.text);
+    final emailError = AppValidators.email(l10n)(_emailController.text);
+    final passwordError = AppValidators.password(l10n)(
+      _passwordController.text,
+    );
+    final confirmError = AppValidators.matches(
+      l10n,
+      () => _passwordController.text,
+    )(_confirmPasswordController.text);
+    final termsError = !_acceptTerms;
+    setState(() {
+      _nameError = nameError;
+      _emailError = emailError;
+      _passwordError = passwordError;
+      _confirmError = confirmError;
+      _termsError = termsError;
+    });
+    if (nameError != null ||
+        emailError != null ||
+        passwordError != null ||
+        confirmError != null ||
+        termsError) {
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       await ref
@@ -102,6 +134,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                     label: l10n.fullName,
                     hint: 'John Doe',
                     prefixIcon: Icons.person_outline_rounded,
+                    errorText: _nameError,
                   ),
                   const SizedBox(height: 18),
                   AuthTextField(
@@ -110,6 +143,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                     hint: 'dev@codebro.dev',
                     prefixIcon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
+                    errorText: _emailError,
                   ),
                   const SizedBox(height: 18),
                   PasswordField(
@@ -117,6 +151,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                     label: l10n.password,
                     hint: '••••••••',
                     obscureText: _obscurePassword,
+                    errorText: _passwordError,
                     onToggle: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
@@ -126,12 +161,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                     label: l10n.confirmPassword,
                     hint: '••••••••',
                     obscureText: _obscureConfirm,
+                    errorText: _confirmError,
                     onToggle: () =>
                         setState(() => _obscureConfirm = !_obscureConfirm),
                   ),
                   const SizedBox(height: 20),
                   GestureDetector(
-                    onTap: () => setState(() => _acceptTerms = !_acceptTerms),
+                    onTap: () => setState(() {
+                      _acceptTerms = !_acceptTerms;
+                      if (_acceptTerms) _termsError = false;
+                    }),
                     child: Row(
                       children: [
                         Container(
@@ -145,6 +184,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                             border: Border.all(
                               color: _acceptTerms
                                   ? AppColors.primaryBlue
+                                  : _termsError
+                                  ? AppColors.danger
                                   : AppColors.cardBorder,
                               width: 1.5,
                             ),
@@ -158,11 +199,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                               : null,
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          l10n.acceptTerms,
-                          style: AppTextStyles.labelMedium.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 13,
+                        Expanded(
+                          child: Text(
+                            l10n.acceptTerms,
+                            style: AppTextStyles.labelMedium.copyWith(
+                              color: _termsError
+                                  ? AppColors.danger
+                                  : AppColors.textMuted,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                       ],
@@ -199,6 +244,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage>
                   SocialButton(
                     text: l10n.continueWithGoogle,
                     icon: Icons.g_mobiledata_rounded,
+                    onPressed: () {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l10n.unavailable)));
+                    },
                   ),
                   const SizedBox(height: 32),
                   GestureDetector(
