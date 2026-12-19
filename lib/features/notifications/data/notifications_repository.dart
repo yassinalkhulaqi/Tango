@@ -4,6 +4,7 @@ import '../../../core/data/offline_repository.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/providers.dart';
 import '../domain/app_notification.dart';
+import '../domain/notification_preferences.dart';
 
 class NotificationsRepository {
   NotificationsRepository(this._api);
@@ -34,6 +35,45 @@ class NotificationsRepository {
     } on Object {
       return false;
     }
+  }
+
+  Future<NotificationPreferences> fetchPreferences() async {
+    final body = await _api.get('/notifications/preferences');
+    final data = body['data'];
+    if (data is! Map) return const NotificationPreferences();
+    return NotificationPreferences.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  Future<NotificationPreferences> updatePreference(
+    String type, {
+    bool? inApp,
+    bool? push,
+  }) async {
+    await _api.patch(
+      '/notifications/preferences/$type',
+      data: {'inApp': ?inApp, 'push': ?push},
+    );
+    return fetchPreferences();
+  }
+
+  Future<QuietHours> updateQuietHours({
+    required bool enabled,
+    int? startHour,
+    int? endHour,
+    String timezone = 'UTC',
+  }) async {
+    final body = await _api.put(
+      '/notifications/quiet-hours',
+      data: {
+        'enabled': enabled,
+        'startHour': ?startHour,
+        'endHour': ?endHour,
+        'timezone': timezone,
+      },
+    );
+    final data = body['data'];
+    if (data is! Map) return const QuietHours();
+    return QuietHours.fromJson(Map<String, dynamic>.from(data));
   }
 
   void invalidate() => _offline.invalidate('notifications');
