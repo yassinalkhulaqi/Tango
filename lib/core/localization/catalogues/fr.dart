@@ -200,4 +200,19 @@ const Map<String, String> frenchStrings = {
   StringKeys.crashReporting: 'Partager les rapports de plantage',
   StringKeys.crashReportingSubtitle:
       'Conserver sur cet appareil des rapports d’erreur anonymes et expurgés pour aider à corriger les bogues',
+  StringKeys.notificationPreferences: 'Préférences de notifications',
+  StringKeys.notificationPreferencesSubtitle:
+      'Choisissez ce que vous recevez et quand',
+  StringKeys.inAppChannel: 'Dans l’app',
+  StringKeys.pushChannel: 'Push',
+  StringKeys.quietHours: 'Heures calmes',
+  StringKeys.quietHoursSubtitle:
+      'Couper les notifications push pendant ces heures',
+  StringKeys.quietHoursStart: 'De',
+  StringKeys.quietHoursEnd: 'À',
+  StringKeys.timezoneLabel: 'Fuseau horaire',
+  StringKeys.preferencesSaved: 'Préférences enregistrées',
+  StringKeys.preferencesSaveFailed: 'Impossible d’enregistrer la préférence',
+  StringKeys.notificationTypes: 'Types de notifications',
+  StringKeys.comments: 'Commentaires',
 };

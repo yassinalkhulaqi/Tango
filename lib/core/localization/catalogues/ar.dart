@@ -193,4 +193,17 @@ const Map<String, String> arabicStrings = {
   StringKeys.crashReporting: 'مشاركة تقارير الأعطال',
   StringKeys.crashReportingSubtitle:
       'احفظ تقارير أخطاء مجهولة ومنقّحة على هذا الجهاز للمساعدة في إصلاح المشكلات',
+  StringKeys.notificationPreferences: 'تفضيلات الإشعارات',
+  StringKeys.notificationPreferencesSubtitle: 'اختر ما يصلك ومتى',
+  StringKeys.inAppChannel: 'داخل التطبيق',
+  StringKeys.pushChannel: 'دفع',
+  StringKeys.quietHours: 'ساعات الهدوء',
+  StringKeys.quietHoursSubtitle: 'إسكات إشعارات الدفع خلال هذه الساعات',
+  StringKeys.quietHoursStart: 'من',
+  StringKeys.quietHoursEnd: 'إلى',
+  StringKeys.timezoneLabel: 'المنطقة الزمنية',
+  StringKeys.preferencesSaved: 'تم حفظ التفضيلات',
+  StringKeys.preferencesSaveFailed: 'تعذّر حفظ التفضيل',
+  StringKeys.notificationTypes: 'أنواع الإشعارات',
+  StringKeys.comments: 'التعليقات',
 };

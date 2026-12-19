@@ -197,4 +197,18 @@ const Map<String, String> turkishStrings = {
   StringKeys.crashReporting: 'Çökme raporlarını paylaş',
   StringKeys.crashReportingSubtitle:
       'Hataları düzeltmeye yardımcı olmak için anonim, gizlenmiş hata raporlarını bu cihazda tut',
+  StringKeys.notificationPreferences: 'Bildirim tercihleri',
+  StringKeys.notificationPreferencesSubtitle:
+      'Neyin ne zaman sana ulaşacağını seç',
+  StringKeys.inAppChannel: 'Uygulama içi',
+  StringKeys.pushChannel: 'Anlık',
+  StringKeys.quietHours: 'Sessiz saatler',
+  StringKeys.quietHoursSubtitle: 'Bu saatlerde anlık bildirimleri sustur',
+  StringKeys.quietHoursStart: 'Başlangıç',
+  StringKeys.quietHoursEnd: 'Bitiş',
+  StringKeys.timezoneLabel: 'Saat dilimi',
+  StringKeys.preferencesSaved: 'Tercihler kaydedildi',
+  StringKeys.preferencesSaveFailed: 'Tercih kaydedilemedi',
+  StringKeys.notificationTypes: 'Bildirim türleri',
+  StringKeys.comments: 'Yorumlar',
 };
