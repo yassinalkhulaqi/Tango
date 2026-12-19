@@ -288,6 +288,24 @@ abstract final class StringKeys {
   static const String reportSubmitted = 'reportSubmitted';
   static const String userBlocked = 'userBlocked';
   static const String userUnblocked = 'userUnblocked';
+  static const String adminConsole = 'adminConsole';
+  static const String adminConsoleSubtitle = 'adminConsoleSubtitle';
+  static const String reports = 'reports';
+  static const String users = 'users';
+  static const String auditLog = 'auditLog';
+  static const String suspend = 'suspend';
+  static const String reinstate = 'reinstate';
+  static const String suspendReason = 'suspendReason';
+  static const String suspendDuration = 'suspendDuration';
+  static const String resolve = 'resolve';
+  static const String dismiss = 'dismiss';
+  static const String noReports = 'noReports';
+  static const String noUsers = 'noUsers';
+  static const String noAuditEntries = 'noAuditEntries';
+  static const String suspensionApplied = 'suspensionApplied';
+  static const String suspensionLifted = 'suspensionLifted';
+  static const String reportHandled = 'reportHandled';
+  static const String suspendedAccounts = 'suspendedAccounts';
   static const String changeAvatar = 'changeAvatar';
   static const String avatarUpdated = 'avatarUpdated';
   static const String avatarUploadFailed = 'avatarUploadFailed';
@@ -578,6 +596,24 @@ abstract final class StringKeys {
     reportSubmitted,
     userBlocked,
     userUnblocked,
+    adminConsole,
+    adminConsoleSubtitle,
+    reports,
+    users,
+    auditLog,
+    suspend,
+    reinstate,
+    suspendReason,
+    suspendDuration,
+    resolve,
+    dismiss,
+    noReports,
+    noUsers,
+    noAuditEntries,
+    suspensionApplied,
+    suspensionLifted,
+    reportHandled,
+    suspendedAccounts,
     changeAvatar,
     avatarUpdated,
     avatarUploadFailed,

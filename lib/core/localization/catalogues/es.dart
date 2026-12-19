@@ -200,4 +200,23 @@ const Map<String, String> spanishStrings = {
   StringKeys.crashReporting: 'Compartir informes de fallos',
   StringKeys.crashReportingSubtitle:
       'Guardar en este dispositivo informes de error anónimos y censurados para ayudar a corregir errores',
+  StringKeys.adminConsole: 'Consola de administración',
+  StringKeys.adminConsoleSubtitle:
+      'Revisa denuncias, gestiona cuentas y consulta el registro de auditoría',
+  StringKeys.reports: 'Denuncias',
+  StringKeys.users: 'Usuarios',
+  StringKeys.auditLog: 'Registro de auditoría',
+  StringKeys.suspend: 'Suspender',
+  StringKeys.reinstate: 'Reactivar',
+  StringKeys.suspendReason: 'Motivo',
+  StringKeys.suspendDuration: 'Duración en horas (vacío = indefinida)',
+  StringKeys.resolve: 'Resolver',
+  StringKeys.dismiss: 'Descartar',
+  StringKeys.noReports: 'No hay denuncias en esta cola',
+  StringKeys.noUsers: 'No se encontraron cuentas',
+  StringKeys.noAuditEntries: 'Aún no hay eventos de auditoría',
+  StringKeys.suspensionApplied: 'Cuenta suspendida',
+  StringKeys.suspensionLifted: 'Suspensión levantada',
+  StringKeys.reportHandled: 'Denuncia revisada',
+  StringKeys.suspendedAccounts: 'Suspendidos',
 };

@@ -200,4 +200,23 @@ const Map<String, String> frenchStrings = {
   StringKeys.crashReporting: 'Partager les rapports de plantage',
   StringKeys.crashReportingSubtitle:
       'Conserver sur cet appareil des rapports d’erreur anonymes et expurgés pour aider à corriger les bogues',
+  StringKeys.adminConsole: 'Console d’administration',
+  StringKeys.adminConsoleSubtitle:
+      'Examinez les signalements, gérez les comptes et consultez le journal d’audit',
+  StringKeys.reports: 'Signalements',
+  StringKeys.users: 'Utilisateurs',
+  StringKeys.auditLog: 'Journal d’audit',
+  StringKeys.suspend: 'Suspendre',
+  StringKeys.reinstate: 'Réactiver',
+  StringKeys.suspendReason: 'Motif',
+  StringKeys.suspendDuration: 'Durée en heures (vide = indéfinie)',
+  StringKeys.resolve: 'Résoudre',
+  StringKeys.dismiss: 'Rejeter',
+  StringKeys.noReports: 'Aucun signalement dans cette file',
+  StringKeys.noUsers: 'Aucun compte trouvé',
+  StringKeys.noAuditEntries: 'Aucun événement d’audit',
+  StringKeys.suspensionApplied: 'Compte suspendu',
+  StringKeys.suspensionLifted: 'Suspension levée',
+  StringKeys.reportHandled: 'Signalement traité',
+  StringKeys.suspendedAccounts: 'Suspendus',
 };

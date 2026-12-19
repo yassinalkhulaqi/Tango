@@ -193,4 +193,23 @@ const Map<String, String> arabicStrings = {
   StringKeys.crashReporting: 'مشاركة تقارير الأعطال',
   StringKeys.crashReportingSubtitle:
       'احفظ تقارير أخطاء مجهولة ومنقّحة على هذا الجهاز للمساعدة في إصلاح المشكلات',
+  StringKeys.adminConsole: 'لوحة الإدارة',
+  StringKeys.adminConsoleSubtitle:
+      'راجع الإبلاغات وأدر الحسابات واطّلع على سجل التدقيق',
+  StringKeys.reports: 'الإبلاغات',
+  StringKeys.users: 'المستخدمون',
+  StringKeys.auditLog: 'سجل التدقيق',
+  StringKeys.suspend: 'تعليق',
+  StringKeys.reinstate: 'إعادة تفعيل',
+  StringKeys.suspendReason: 'السبب',
+  StringKeys.suspendDuration: 'المدة بالساعات (فارغ = بلا نهاية)',
+  StringKeys.resolve: 'معالجة',
+  StringKeys.dismiss: 'تجاهل',
+  StringKeys.noReports: 'لا توجد إبلاغات في قائمة الانتظار',
+  StringKeys.noUsers: 'لا توجد حسابات',
+  StringKeys.noAuditEntries: 'لا توجد أحداث تدقيق بعد',
+  StringKeys.suspensionApplied: 'تم تعليق الحساب',
+  StringKeys.suspensionLifted: 'تم رفع التعليق',
+  StringKeys.reportHandled: 'تمت مراجعة الإبلاغ',
+  StringKeys.suspendedAccounts: 'معلّق',
 };
