@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/string_keys.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -194,6 +195,15 @@ class HomePage extends ConsumerWidget {
             style: AppTextStyles.streakCount,
           ),
           const Spacer(),
+          IconButton(
+            tooltip: l10n.search,
+            icon: const Icon(
+              Icons.search_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
+            onPressed: () => context.go('/search'),
+          ),
           if (rank != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

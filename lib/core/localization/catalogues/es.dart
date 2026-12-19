@@ -200,4 +200,12 @@ const Map<String, String> spanishStrings = {
   StringKeys.crashReporting: 'Compartir informes de fallos',
   StringKeys.crashReportingSubtitle:
       'Guardar en este dispositivo informes de error anónimos y censurados para ayudar a corregir errores',
+  StringKeys.searchEverything: 'Busca cursos, lecciones y personas',
+  StringKeys.searchStartTyping: 'Escribe al menos 2 caracteres',
+  StringKeys.searchRecent: 'Búsquedas recientes',
+  StringKeys.searchClearHistory: 'Borrar',
+  StringKeys.searchPeople: 'Personas',
+  StringKeys.searchNoResults: 'Sin resultados',
+  StringKeys.searchNoResultsMessage:
+      'Nada coincide con «{0}». Prueba otra palabra.',
 };

@@ -196,4 +196,12 @@ const Map<String, String> urduStrings = {
   StringKeys.crashReporting: 'کریش رپورٹس شیئر کریں',
   StringKeys.crashReportingSubtitle:
       'بگز درست کرنے میں مدد کے لیے گمنام اور صاف کی گئی خرابی رپورٹس اس ڈیوائس پر رکھیں',
+  StringKeys.searchEverything: 'کورسز، اسباق اور لوگ تلاش کریں',
+  StringKeys.searchStartTyping: 'تلاش کرنے کے لیے کم از کم 2 حروف لکھیں',
+  StringKeys.searchRecent: 'حالیہ تلاشیں',
+  StringKeys.searchClearHistory: 'صاف کریں',
+  StringKeys.searchPeople: 'لوگ',
+  StringKeys.searchNoResults: 'کوئی نتیجہ نہیں',
+  StringKeys.searchNoResultsMessage:
+      '"{0}" سے کچھ مطابقت نہیں رکھتا۔ کوئی اور لفظ آزمائیں۔',
 };
