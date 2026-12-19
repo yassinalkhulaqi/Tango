@@ -7,6 +7,7 @@ import 'deep_links.dart';
 import 'shell.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
+import '../core/ui/missing_route_view.dart';
 import '../core/theme/app_colors.dart';
 import '../features/achievements/presentation/pages/connected_achievements_page.dart';
 import '../features/authentication/presentation/controllers/mfa_controller.dart';
@@ -182,14 +183,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/lesson/:id',
-        builder: (context, state) => LessonPlayerScreen(
-          lessonId: state.pathParameters['id'] ?? 'flutter-basics',
-        ),
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return LessonPlayerScreen(lessonId: id);
+        },
       ),
       GoRoute(
         path: '/quiz',
-        builder: (context, state) =>
-            const ConnectedQuizPage(quizId: 'dart-basics'),
+        builder: (context, state) {
+          final id = state.uri.queryParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return ConnectedQuizPage(quizId: id);
+        },
+      ),
+      GoRoute(
+        path: '/quiz/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return ConnectedQuizPage(quizId: id);
+        },
       ),
       GoRoute(
         path: '/social',
