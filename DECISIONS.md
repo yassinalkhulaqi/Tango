@@ -94,3 +94,14 @@ Each entry: context → decision → consequence.
   single verified artifact.
 - **Consequence:** merging the release PR delivers everything at once; the individual PRs can
   still be merged in order if preferred (see `RELEASE_CHECKLIST.md`).
+
+## D-012 NestJS 12 upgrade deferred (2026-12-19)
+- **Context:** the Dependabot group bump to NestJS 12 was partially merged and broke
+  `npm ci` (v12 runtime with v11 `@nestjs/testing`). Investigating a complete upgrade showed
+  that NestJS 12 is **ESM-only** (`"type": "module"`, no CommonJS entry points), while this
+  backend is a CommonJS TypeScript project.
+- **Decision:** stay on the NestJS 11.2.x line (supported and fully verified) and treat the v12
+  upgrade as a dedicated project: migrate the backend to ESM (module resolution, import
+  extensions, Prisma interop) and the Jest setup to ESM before bumping.
+- **Consequence:** no half-migrated framework; `npm ci`, build and the 283 unit / 23 e2e tests
+  stay green on v11.
