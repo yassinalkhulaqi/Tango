@@ -196,4 +196,23 @@ const Map<String, String> urduStrings = {
   StringKeys.crashReporting: 'کریش رپورٹس شیئر کریں',
   StringKeys.crashReportingSubtitle:
       'بگز درست کرنے میں مدد کے لیے گمنام اور صاف کی گئی خرابی رپورٹس اس ڈیوائس پر رکھیں',
+  StringKeys.adminConsole: 'ایڈمن کنسول',
+  StringKeys.adminConsoleSubtitle:
+      'رپورٹس کا جائزہ لیں، اکاؤنٹس سنبھالیں اور آڈٹ لاگ دیکھیں',
+  StringKeys.reports: 'رپورٹس',
+  StringKeys.users: 'صارفین',
+  StringKeys.auditLog: 'آڈٹ لاگ',
+  StringKeys.suspend: 'معطل کریں',
+  StringKeys.reinstate: 'دوبارہ فعال کریں',
+  StringKeys.suspendReason: 'وجہ',
+  StringKeys.suspendDuration: 'گھنٹوں میں مدت (خالی = غیر معینہ)',
+  StringKeys.resolve: 'حل کریں',
+  StringKeys.dismiss: 'مسترد کریں',
+  StringKeys.noReports: 'اس قطار میں کوئی رپورٹ نہیں',
+  StringKeys.noUsers: 'کوئی اکاؤنٹ نہیں ملا',
+  StringKeys.noAuditEntries: 'ابھی کوئی آڈٹ واقعہ نہیں',
+  StringKeys.suspensionApplied: 'اکاؤنٹ معطل ہو گیا',
+  StringKeys.suspensionLifted: 'تعلیق ہٹا دی گئی',
+  StringKeys.reportHandled: 'رپورٹ کا جائزہ لیا گیا',
+  StringKeys.suspendedAccounts: 'معطل',
 };

@@ -9,6 +9,7 @@ import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../features/achievements/presentation/pages/connected_achievements_page.dart';
+import '../features/admin/presentation/pages/admin_page.dart';
 import '../features/authentication/presentation/controllers/mfa_controller.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
@@ -195,6 +196,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/social',
         builder: (context, state) => const ConnectedSocialPage(),
       ),
+      GoRoute(path: '/admin', builder: (context, state) => const AdminPage()),
       GoRoute(
         path: '/achievements',
         builder: (context, state) => const ConnectedAchievementsPage(),

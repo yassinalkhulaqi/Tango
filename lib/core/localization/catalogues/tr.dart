@@ -197,4 +197,23 @@ const Map<String, String> turkishStrings = {
   StringKeys.crashReporting: 'Çökme raporlarını paylaş',
   StringKeys.crashReportingSubtitle:
       'Hataları düzeltmeye yardımcı olmak için anonim, gizlenmiş hata raporlarını bu cihazda tut',
+  StringKeys.adminConsole: 'Yönetim konsolu',
+  StringKeys.adminConsoleSubtitle:
+      'Bildirimleri incele, hesapları yönet ve denetim kaydına bak',
+  StringKeys.reports: 'Bildirimler',
+  StringKeys.users: 'Kullanıcılar',
+  StringKeys.auditLog: 'Denetim kaydı',
+  StringKeys.suspend: 'Askıya al',
+  StringKeys.reinstate: 'Yeniden etkinleştir',
+  StringKeys.suspendReason: 'Gerekçe',
+  StringKeys.suspendDuration: 'Saat cinsinden süre (boş = süresiz)',
+  StringKeys.resolve: 'Çöz',
+  StringKeys.dismiss: 'Yok say',
+  StringKeys.noReports: 'Bu kuyrukta bildirim yok',
+  StringKeys.noUsers: 'Hesap bulunamadı',
+  StringKeys.noAuditEntries: 'Henüz denetim olayı yok',
+  StringKeys.suspensionApplied: 'Hesap askıya alındı',
+  StringKeys.suspensionLifted: 'Askı kaldırıldı',
+  StringKeys.reportHandled: 'Bildirim incelendi',
+  StringKeys.suspendedAccounts: 'Askıda',
 };
