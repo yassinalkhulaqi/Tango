@@ -1,90 +1,93 @@
 # PROGRESS
 
-> Resume protocol: read `ROADMAP.md`, this file, `DECISIONS.md`, `BLOCKERS.md`, then
-> `git branch -vv` and continue with **Current branch / next action** below.
+> Resume protocol: read this file, `BLOCKERS.md`, `DECISIONS.md`, `ROADMAP.md`,
+> `RELEASE_CHECKLIST.md`, then `git branch -a`, `git log --oneline -30`, `git status`.
+> State file for the autonomous readiness run. `main` is never modified directly;
+> every theme ships on its own branch for the human to review.
 
-## Status board
+## Run state
 
-| # | Branch | Status |
-|---|---|---|
-| 1 | `chore/sdk-toolchain-alignment` | DONE |
-| 2 | `chore/backend-dependency-audit` | DONE |
-| 3 | `chore/ci-pipeline-hardening` | DONE |
-| 4 | `sec/backend-production-hardening` | DONE |
-| 5 | `sec/security-docs-threat-model` | DONE |
-| 6 | `feat/backend-audit-log` | DONE |
-| 7 | `sec/auth-account-lockout` | DONE |
-| 8 | `sec/secret-hygiene` | DONE |
-| 9 | `feat/auth-mfa-totp` | DONE |
-| 10 | `feat/auth-email-verification` | DONE |
-| 11 | `feat/account-security-center` | DONE |
-| 12 | `feat/social-moderation` | DONE |
-| 13 | `feat/admin-moderation` | DONE |
-| 14 | `feat/notifications-preferences` | DONE |
-| 15 | `feat/avatar-upload` | DONE |
-| 16 | `feat/observability-metrics` | DONE |
-| 17 | `docs/openapi-static` | DONE |
-| 18 | `test/backend-e2e-real-infra` | DONE |
-| 19 | `chore/db-backups-migrations` | DONE |
-| 20 | `perf/backend-query-audit` | DONE |
-| 21 | `feat/client-session-hardening` | DONE |
-| 22 | `feat/client-error-reporting` | DONE |
-| 23 | `feat/client-offline-cache` | DONE |
-| 24 | `feat/client-deep-links` | DONE |
-| 25 | `feat/a11y-audit` | DONE |
-| 26 | `feat/i18n-completeness` | DONE |
-| 27 | `feat/privacy-terms-screens` | DONE |
-| 28 | `perf/client-web-budget` | DONE |
-| 29 | `docs/readme-contributing` | DONE |
-| 30 | `docs/deployment-guide` | DONE |
-| 31 | `chore/release-metadata` | DONE |
-| 32 | `release/ready-for-deploy` | DONE |
+- **Current branch:** `feat/adaptive-review` (complete, pushed)
+- **Next step:** start `feat/review-screen` (client UI for the review queue) from `main`
+- **Branches pushed this run:** 5 (`feat/search`, `feat/admin-console`,
+  `feat/notification-preferences-ui`, `fix/dead-route-fallbacks`, `feat/adaptive-review`)
+- **Commits made this run:** 3 branches x 2-7 commits; verify per branch with
+  `git rev-list --count main..<branch>`
 
-## Current branch
-`release/ready-for-deploy` - all 32 roadmap branches are DONE, plus the post-audit polish
-(`chore/ship-ready-polish`: CodeBro branding, persisted uploads volume, env-example completeness,
-stale preview badges removed).
+## Master backlog (this run)
 
-## Next action
-Branches are pushed (over SSH - see `BLOCKERS.md` B-001). Open/merge the PRs in the order of
-`RELEASE_CHECKLIST.md`, then deploy (§Deploy steps there).
+Status: todo | in-progress | pushed | blocked
 
-## Session handoff (2026-12-13)
+| # | Branch | Theme | Status |
+|---|---|---|---|
+| 1 | `feat/search` | Unified search API + client search screen (debounce, history, sections) | pushed |
+| 2 | `feat/admin-console` | Client admin surface for reports/suspension APIs | pushed |
+| 3 | `feat/notification-preferences-ui` | Client UI for the preferences matrix + quiet hours | pushed |
+| 4 | `feat/adaptive-review` | Spaced-repetition review queue for missed quiz questions | todo |
+| 5 | `feat/certificates` | Course-completion certificate with verifiable page | todo |
+| 6 | `feat/ai-assistant` | AI learning assistant (provider abstraction, mock in tests, chat UI) | todo |
+| 7 | `feat/code-sandbox` | Feature-flagged code execution behind a runner abstraction | todo |
+| 8 | `feat/leaderboard-v2` | Per-course boards, privacy opt-out, tie-breaking | todo |
+| 9 | `feat/public-profile` | Public profile page + client wiring | todo |
+| 10 | `sec/auth-hardening-round` | IDOR sweep, MFA edge cases, CORS/headers review, threat model update | todo |
+| 11 | `sec/abuse-protection` | Per-endpoint tuning, registration proof-of-work hook, suspicious-login alerts | todo |
+| 12 | `sec/supply-chain` | SBOM, license check script, dependency review |
+| 13 | `feat/data-retention` | Retention jobs, export completeness, consent records, PRIVACY sync | todo |
+| 14 | `test/backend-coverage` | Property tests for XP/streak math, concurrency test for XP, module coverage | todo |
+| 15 | `test/client-coverage` | Widget/golden/integration for remaining primary flows | todo |
+| 16 | `perf/redis-caching` | Cache with invalidation tests, API p95 budget script | todo |
+| 17 | `perf/client-runtime` | Startup/jank probes, frame budget notes | todo |
+| 18 | `docs/adr-consolidation` | Merge overlapping plan docs into ADR/architecture set | todo |
+| 19 | `docs/onboarding-troubleshooting` | Onboarding + troubleshooting guides |
+| 20 | `chore/code-health` | Dead code, oversized files, duplication, stricter lints | todo |
+| 21 | `chore/devops-polish` | Compose profiles, CI caching, release workflow, backup drill |
+| 22 | `feat/content-expansion` | More seeded courses/lessons/quizzes + content linter |
+| 23 | `feat/quests-v2` | Quest engine refinements, streak-freeze economy | todo |
+| 24 | `feat/social-v2` | Friend activity, challenges between friends | todo |
+| 25 | `feat/offline-sync` | Lesson caching + progress sync queue with conflict rules | todo |
+| 26 | `feat/push-notifications` | Opt-in local notifications (streak/quest reminders) | todo |
+| 27 | `feat/profile-v2` | Stats, achievements showcase, export/delete UX polish | todo |
+| 28 | `feat/onboarding-v2` | First-run flow polish, permissions rationale |
+| 29 | `feat/course-map-v2` | Course map / lesson path polish |
+| 30 | `feat/design-system-gallery` | Component gallery + token audit + motion guidelines |
+| 31 | `feat/responsive-desktop` | Tablet/desktop breakpoints, keyboard shortcuts |
+| 32 | `feat/a11y-wcag22` | WCAG 2.2 AA pass: semantics, focus, 200% scaling, screen-reader flows |
+| 33 | `feat/i18n-plurals` | Pluralization, locale formats, Arabic typography QA |
+| 34 | `fix/known-ux-issues` | Hardcoded route ids, remaining dead controls |
+| 35 | `release/final-checklist-v2` | Final release checklist, version bump, "what changed" summary |
 
-Environment facts for the next session on this machine:
+## Branch log
 
-- Flutter SDK: `/home/azureuser/flutter-sdk/bin` (3.50.3). Export it on `PATH` first.
-- Node 22 / npm 10 are installed; `backend/node_modules` is installed.
-- PostgreSQL 16 and Redis 7 are installed natively and were left running:
-  `DATABASE_URL=postgresql://codebro:codebro-test@localhost:5432/codebro_test?schema=public`,
-  `SEED_DEMO_PASSWORD=demo-pass-123` (the database is migrated and seeded).
-- Docker is unavailable; pushing to origin is blocked (see `BLOCKERS.md`).
+- `feat/search` - `GET /search` (courses/lessons/people, published-only, public user fields,
+  capped limit), OpenAPI regenerated, e2e coverage; Flutter search screen `/search` with
+  300 ms debounce, stale-response cancellation, persisted history chips, sectioned results and
+  idle/loading/empty/error states; 7 localized strings × 6 locales; 20 new tests
+  (6 backend unit + 1 e2e + 11 client unit + 3 widget).
 
-Branch chain: work is **stacked** (each branch contains the previous one) so changes merge in
-order without conflicts:
+- `feat/admin-console` - Flutter admin console at `/admin` (role-gated from the profile page):
+  reports queue with resolve/dismiss, account list with suspension filter + suspend/reinstate
+  dialog, audit-trail tab. Client models/repository over the existing admin APIs, `UserProfile`
+  now carries `role`, 18 strings × 6 locales, 9 new tests (5 repository + 4 widget).
 
-1. `chore/readiness-plan` (planning docs only)
-2. `chore/sdk-toolchain-alignment`
-3. `chore/backend-dependency-audit`
-4. `chore/ci-pipeline-hardening`
-5. `sec/backend-production-hardening`
-6. `sec/security-docs-threat-model`
-7. `feat/backend-audit-log`
-8. `sec/auth-account-lockout`
-9. `sec/secret-hygiene`
-10. `feat/auth-mfa-totp`
-11. `test/backend-e2e-real-infra`
-12. `docs/openapi-static`
-13. `feat/client-session-hardening`
-14. `docs/readme-contributing`
-15. `docs/deployment-guide`
-16. `feat/account-security-center`
-17. `chore/db-backups-migrations`
+- `feat/notification-preferences-ui` - client models/repository/controller over the
+  notification-preference API (optimistic toggles that revert on failure), a screen at
+  `/notification-preferences` with the per-type in-app/push matrix, quiet-hours window and
+  timezone, 13 strings × 6 locales, 8 tests (repository, controller, widget).
 
-Verification at the stack head: `flutter analyze` clean, 390 client tests, backend 215 unit
-tests, 18 real-infra e2e tests, `npm audit --omit=dev` clean, migration drift zero.
+- `fix/dead-route-fallbacks` - removed the silent 'flutter-basics'/'dart-basics' route fallbacks;
+  missing ids render a friendly MissingRouteView, `/quiz/:id` added (query form kept), 2 widget
+  tests.
 
-## Health checks (every 5 branches)
-- **After branch 8** (2026-12-13): Flutter analyze clean, 361 client tests pass, format clean;
-  backend build/lint clean, 154 unit + 6 e2e tests pass, `npm audit --omit=dev` = 0
-  vulnerabilities. No regressions.
+- `feat/adaptive-review` - pure SM-2-style scheduler (6 tests), `ReviewItem` model + migration,
+  `GET /review`, `GET /review/stats`, `POST /review/:id/answer`, quiz submissions feed the queue
+  best-effort (8 service tests + 2 quiz integration tests), OpenAPI regenerated. Client UI is the
+  follow-up `feat/review-screen`.
+
+## Earlier work (already on `main`)
+
+The 32-branch production-readiness roadmap is complete (see `ROADMAP.md`,
+`RELEASE_CHECKLIST.md`, and the git history): auth/MFA/sessions/lockout, audit trail,
+moderation and admin API, notifications preferences, avatar upload, observability,
+OpenAPI contract, e2e infra, backups, client hardening, a11y/i18n audits, web budget,
+and the Riverpod 3 migration. Verification at `main`: 500 client tests, 283 backend unit,
+23 e2e, analyze/lint/format clean, 0 production dependency advisories.

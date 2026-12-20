@@ -21,6 +21,7 @@ import { MetricsInterceptor } from './modules/metrics/metrics.interceptor';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { QuizModule } from './modules/quiz/quiz.module';
+import { ReviewModule } from './modules/review/review.module';
 import { SocialModule } from './modules/social/social.module';
 import { StreaksModule } from './modules/streaks/streaks.module';
 import { UsersModule } from './modules/users/users.module';
@@ -57,6 +58,7 @@ import { XpModule } from './modules/xp/xp.module';
     AchievementsModule,
     ProgressModule,
     QuizModule,
+    ReviewModule,
     LeaderboardModule,
     MediaModule,
     MetricsModule,

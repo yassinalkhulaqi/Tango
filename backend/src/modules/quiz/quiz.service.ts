@@ -5,6 +5,7 @@ import { paginate } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AchievementsService } from '../achievements/achievements.service';
 import { ProgressService } from '../progress/progress.service';
+import { ReviewService } from '../review/review.service';
 import { XpService } from '../xp/xp.service';
 import { QuizAnswerInput } from './quiz-score';
 import { SubmitQuizDto, QuizAttemptQueryDto } from './dto/quiz.dto';
@@ -17,6 +18,7 @@ export class QuizService {
     private readonly xp: XpService,
     private readonly progress: ProgressService,
     private readonly achievements: AchievementsService,
+    private readonly review: ReviewService,
   ) {}
 
   async getQuiz(id: string) {
@@ -97,6 +99,25 @@ export class QuizService {
         completedAt: new Date(),
       },
     });
+
+    // Adaptive review: every answered question feeds the spaced-repetition
+    // queue. Best effort - a review failure must never fail the submission.
+    const correctOption = new Map(
+      quiz.questions.map((question) => [
+        question.id,
+        question.options.find((option) => option.isCorrect)?.id,
+      ]),
+    );
+    await Promise.allSettled(
+      answers.map((answer) =>
+        this.review.recordAnswer(
+          userId,
+          quiz.id,
+          answer.questionId,
+          correctOption.get(answer.questionId) === answer.optionId,
+        ),
+      ),
+    );
 
     let xpAwarded = 0;
     if (passed && !previousPass) {

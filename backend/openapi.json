@@ -2006,6 +2006,110 @@
         ]
       }
     },
+    "/api/v1/review": {
+      "get": {
+        "operationId": "ReviewController_due",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from meta.nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Questions due for review",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/api/v1/review/stats": {
+      "get": {
+        "operationId": "ReviewController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Due and total review counts",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/api/v1/review/{id}/answer": {
+      "post": {
+        "operationId": "ReviewController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a review answer and reschedule the item",
+        "tags": [
+          "review"
+        ]
+      }
+    },
     "/api/v1/metrics": {
       "get": {
         "operationId": "MetricsController_render",
@@ -3405,6 +3509,18 @@
         },
         "required": [
           "answers"
+        ]
+      },
+      "AnswerReviewDto": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean",
+            "description": "Whether the review answer was correct"
+          }
+        },
+        "required": [
+          "correct"
         ]
       },
       "CreateFriendRequestDto": {

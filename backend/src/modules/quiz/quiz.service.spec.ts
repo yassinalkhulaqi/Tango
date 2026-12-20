@@ -43,13 +43,15 @@ function buildService() {
   const xp = { award: jest.fn().mockResolvedValue({ xp: 50, level: 1, leveledUp: false }) };
   const progress = { advanceQuest: jest.fn().mockResolvedValue(undefined) };
   const achievements = { evaluate: jest.fn().mockResolvedValue({ evaluated: 0, unlocked: [] }) };
+  const review = { recordAnswer: jest.fn().mockResolvedValue(null) };
   const service = new QuizService(
     prisma as never,
     xp as never,
     progress as never,
     achievements as never,
+    review as never,
   );
-  return { service, prisma, xp, progress, achievements };
+  return { service, prisma, xp, progress, achievements, review };
 }
 
 describe('QuizService', () => {
@@ -78,6 +80,32 @@ describe('QuizService', () => {
     expect(xp.award).toHaveBeenCalledWith('user-1', 50, XPReason.QUIZ_PASS, 'quiz-1', expect.any(String));
     expect(progress.advanceQuest).toHaveBeenCalledTimes(2);
     expect(achievements.evaluate).toHaveBeenCalledWith('user-1');
+  });
+
+  it('feeds every answer into the spaced-repetition queue', async () => {
+    const { service, review } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a1' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    await service.submit('user-1', 'quiz-1', dto);
+    expect(review.recordAnswer).toHaveBeenCalledWith('user-1', 'quiz-1', 'q1', false);
+    expect(review.recordAnswer).toHaveBeenCalledWith('user-1', 'quiz-1', 'q2', true);
+  });
+
+  it('still completes a submission when review scheduling fails', async () => {
+    const { service, review } = buildService();
+    review.recordAnswer.mockRejectedValueOnce(new Error('review down'));
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a2' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+    expect(result.passed).toBe(true);
   });
 
   it('does not award XP for a failed attempt', async () => {
