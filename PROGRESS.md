@@ -7,10 +7,11 @@
 
 ## Run state
 
-- **Current branch:** `feat/adaptive-review` (complete, pushed)
-- **Next step:** start `feat/review-screen` (client UI for the review queue) from `main`
-- **Branches pushed this run:** 5 (`feat/search`, `feat/admin-console`,
-  `feat/notification-preferences-ui`, `fix/dead-route-fallbacks`, `feat/adaptive-review`)
+- **Current branch:** `feat/review-screen` (complete, pushed; stacked on `feat/adaptive-review`)
+- **Next step:** start `feat/certificates` from `main`
+- **Branches pushed this run:** 6 (`feat/search`, `feat/admin-console`,
+  `feat/notification-preferences-ui`, `fix/dead-route-fallbacks`, `feat/adaptive-review`,
+  `feat/review-screen`)
 - **Commits made this run:** 3 branches x 2-7 commits; verify per branch with
   `git rev-list --count main..<branch>`
 
@@ -82,6 +83,11 @@ Status: todo | in-progress | pushed | blocked
   `GET /review`, `GET /review/stats`, `POST /review/:id/answer`, quiz submissions feed the queue
   best-effort (8 service tests + 2 quiz integration tests), OpenAPI regenerated. Client UI is the
   follow-up `feat/review-screen`.
+
+- `feat/review-screen` (depends on `feat/adaptive-review`) - Flutter review session at `/review`:
+  typed models/repository, session controller (reveal, grade, advance, summary, restart, failure
+  handling), progress + option feedback + explanation, profile entry, 11 strings x 6 locales,
+  11 tests.
 
 ## Earlier work (already on `main`)
 
