@@ -324,6 +324,20 @@ class AppLocalizations {
   String get reportSubmitted => _t(StringKeys.reportSubmitted);
   String get userBlocked => _t(StringKeys.userBlocked);
   String get userUnblocked => _t(StringKeys.userUnblocked);
+  String get notificationPreferences => _t(StringKeys.notificationPreferences);
+  String get notificationPreferencesSubtitle =>
+      _t(StringKeys.notificationPreferencesSubtitle);
+  String get inAppChannel => _t(StringKeys.inAppChannel);
+  String get pushChannel => _t(StringKeys.pushChannel);
+  String get quietHours => _t(StringKeys.quietHours);
+  String get quietHoursSubtitle => _t(StringKeys.quietHoursSubtitle);
+  String get quietHoursStart => _t(StringKeys.quietHoursStart);
+  String get quietHoursEnd => _t(StringKeys.quietHoursEnd);
+  String get timezoneLabel => _t(StringKeys.timezoneLabel);
+  String get preferencesSaved => _t(StringKeys.preferencesSaved);
+  String get preferencesSaveFailed => _t(StringKeys.preferencesSaveFailed);
+  String get notificationTypes => _t(StringKeys.notificationTypes);
+  String get comments => _t(StringKeys.comments);
   String get changeAvatar => _t(StringKeys.changeAvatar);
   String get avatarUpdated => _t(StringKeys.avatarUpdated);
   String get avatarUploadFailed => _t(StringKeys.avatarUploadFailed);

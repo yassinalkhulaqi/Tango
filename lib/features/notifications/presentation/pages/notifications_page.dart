@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -23,6 +24,16 @@ class NotificationsPage extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         title: Text(l10n.notifications, style: AppTextStyles.titleLarge),
+        actions: [
+          IconButton(
+            tooltip: l10n.notificationPreferences,
+            icon: const Icon(
+              Icons.tune_rounded,
+              color: AppColors.textSecondary,
+            ),
+            onPressed: () => context.push('/notification-preferences'),
+          ),
+        ],
       ),
       body: AsyncView<List<AppNotification>>(
         value: notificationsAsync,

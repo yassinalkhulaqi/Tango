@@ -288,6 +288,20 @@ abstract final class StringKeys {
   static const String reportSubmitted = 'reportSubmitted';
   static const String userBlocked = 'userBlocked';
   static const String userUnblocked = 'userUnblocked';
+  static const String notificationPreferences = 'notificationPreferences';
+  static const String notificationPreferencesSubtitle =
+      'notificationPreferencesSubtitle';
+  static const String inAppChannel = 'inAppChannel';
+  static const String pushChannel = 'pushChannel';
+  static const String quietHours = 'quietHours';
+  static const String quietHoursSubtitle = 'quietHoursSubtitle';
+  static const String quietHoursStart = 'quietHoursStart';
+  static const String quietHoursEnd = 'quietHoursEnd';
+  static const String timezoneLabel = 'timezoneLabel';
+  static const String preferencesSaved = 'preferencesSaved';
+  static const String preferencesSaveFailed = 'preferencesSaveFailed';
+  static const String notificationTypes = 'notificationTypes';
+  static const String comments = 'comments';
   static const String changeAvatar = 'changeAvatar';
   static const String avatarUpdated = 'avatarUpdated';
   static const String avatarUploadFailed = 'avatarUploadFailed';
@@ -578,6 +592,19 @@ abstract final class StringKeys {
     reportSubmitted,
     userBlocked,
     userUnblocked,
+    notificationPreferences,
+    notificationPreferencesSubtitle,
+    inAppChannel,
+    pushChannel,
+    quietHours,
+    quietHoursSubtitle,
+    quietHoursStart,
+    quietHoursEnd,
+    timezoneLabel,
+    preferencesSaved,
+    preferencesSaveFailed,
+    notificationTypes,
+    comments,
     changeAvatar,
     avatarUpdated,
     avatarUploadFailed,

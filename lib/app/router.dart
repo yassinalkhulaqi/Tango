@@ -25,6 +25,7 @@ import '../features/courses/presentation/pages/courses_list_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/leaderboard/presentation/pages/connected_leaderboard_page.dart';
 import '../features/lesson_interactive/presentation/screens/lesson_player_screen.dart';
+import '../features/notifications/presentation/pages/notification_preferences_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/playground/presentation/pages/playground_page.dart';
@@ -202,6 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: '/notification-preferences',
+        builder: (context, state) => const NotificationPreferencesPage(),
       ),
       GoRoute(
         path: '/language',
