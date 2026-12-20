@@ -196,4 +196,16 @@ const Map<String, String> urduStrings = {
   StringKeys.crashReporting: 'کریش رپورٹس شیئر کریں',
   StringKeys.crashReportingSubtitle:
       'بگز درست کرنے میں مدد کے لیے گمنام اور صاف کی گئی خرابی رپورٹس اس ڈیوائس پر رکھیں',
+  StringKeys.reviewTitle: 'دہرائی',
+  StringKeys.reviewEmpty: 'دہرانے کے لیے کچھ نہیں',
+  StringKeys.reviewEmptyMessage:
+      'کوئی کوئز سوال غلط ہو تو وہ صحیح وقت پر یہاں واپس آئے گا۔',
+  StringKeys.reviewProgress: '{0} از {1}',
+  StringKeys.reviewNext: 'اگلا',
+  StringKeys.reviewFinish: 'مکمل کریں',
+  StringKeys.reviewCorrect: 'درست!',
+  StringKeys.reviewIncorrect: 'بالکل نہیں',
+  StringKeys.reviewComplete: 'دہرائی مکمل',
+  StringKeys.reviewScore: '{0} از {1} درست',
+  StringKeys.reviewRestart: 'دوبارہ دہرائیں',
 };

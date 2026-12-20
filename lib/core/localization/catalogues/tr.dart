@@ -197,4 +197,16 @@ const Map<String, String> turkishStrings = {
   StringKeys.crashReporting: 'Çökme raporlarını paylaş',
   StringKeys.crashReportingSubtitle:
       'Hataları düzeltmeye yardımcı olmak için anonim, gizlenmiş hata raporlarını bu cihazda tut',
+  StringKeys.reviewTitle: 'Tekrar',
+  StringKeys.reviewEmpty: 'Tekrar edilecek bir şey yok',
+  StringKeys.reviewEmptyMessage:
+      'Bir quiz sorusunu kaçırırsan doğru zamanda buraya döner.',
+  StringKeys.reviewProgress: '{0} / {1}',
+  StringKeys.reviewNext: 'İleri',
+  StringKeys.reviewFinish: 'Bitir',
+  StringKeys.reviewCorrect: 'Doğru!',
+  StringKeys.reviewIncorrect: 'Tam değil',
+  StringKeys.reviewComplete: 'Tekrar tamamlandı',
+  StringKeys.reviewScore: '{0} / {1} doğru',
+  StringKeys.reviewRestart: 'Tekrar et',
 };

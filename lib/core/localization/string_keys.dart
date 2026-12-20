@@ -288,6 +288,17 @@ abstract final class StringKeys {
   static const String reportSubmitted = 'reportSubmitted';
   static const String userBlocked = 'userBlocked';
   static const String userUnblocked = 'userUnblocked';
+  static const String reviewTitle = 'reviewTitle';
+  static const String reviewEmpty = 'reviewEmpty';
+  static const String reviewEmptyMessage = 'reviewEmptyMessage';
+  static const String reviewProgress = 'reviewProgress';
+  static const String reviewNext = 'reviewNext';
+  static const String reviewFinish = 'reviewFinish';
+  static const String reviewCorrect = 'reviewCorrect';
+  static const String reviewIncorrect = 'reviewIncorrect';
+  static const String reviewComplete = 'reviewComplete';
+  static const String reviewScore = 'reviewScore';
+  static const String reviewRestart = 'reviewRestart';
   static const String changeAvatar = 'changeAvatar';
   static const String avatarUpdated = 'avatarUpdated';
   static const String avatarUploadFailed = 'avatarUploadFailed';
@@ -578,6 +589,17 @@ abstract final class StringKeys {
     reportSubmitted,
     userBlocked,
     userUnblocked,
+    reviewTitle,
+    reviewEmpty,
+    reviewEmptyMessage,
+    reviewProgress,
+    reviewNext,
+    reviewFinish,
+    reviewCorrect,
+    reviewIncorrect,
+    reviewComplete,
+    reviewScore,
+    reviewRestart,
     changeAvatar,
     avatarUpdated,
     avatarUploadFailed,

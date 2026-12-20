@@ -200,4 +200,16 @@ const Map<String, String> spanishStrings = {
   StringKeys.crashReporting: 'Compartir informes de fallos',
   StringKeys.crashReportingSubtitle:
       'Guardar en este dispositivo informes de error anónimos y censurados para ayudar a corregir errores',
+  StringKeys.reviewTitle: 'Repaso',
+  StringKeys.reviewEmpty: 'Nada que repasar',
+  StringKeys.reviewEmptyMessage:
+      'Falla una pregunta de quiz y volverá aquí en el momento adecuado.',
+  StringKeys.reviewProgress: '{0} de {1}',
+  StringKeys.reviewNext: 'Siguiente',
+  StringKeys.reviewFinish: 'Terminar',
+  StringKeys.reviewCorrect: '¡Correcto!',
+  StringKeys.reviewIncorrect: 'Casi',
+  StringKeys.reviewComplete: 'Repaso completado',
+  StringKeys.reviewScore: '{0} de {1} correctas',
+  StringKeys.reviewRestart: 'Repasar de nuevo',
 };

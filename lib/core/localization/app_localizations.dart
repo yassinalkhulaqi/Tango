@@ -324,6 +324,17 @@ class AppLocalizations {
   String get reportSubmitted => _t(StringKeys.reportSubmitted);
   String get userBlocked => _t(StringKeys.userBlocked);
   String get userUnblocked => _t(StringKeys.userUnblocked);
+  String get reviewTitle => _t(StringKeys.reviewTitle);
+  String get reviewEmpty => _t(StringKeys.reviewEmpty);
+  String get reviewEmptyMessage => _t(StringKeys.reviewEmptyMessage);
+  String get reviewProgress => _t(StringKeys.reviewProgress);
+  String get reviewNext => _t(StringKeys.reviewNext);
+  String get reviewFinish => _t(StringKeys.reviewFinish);
+  String get reviewCorrect => _t(StringKeys.reviewCorrect);
+  String get reviewIncorrect => _t(StringKeys.reviewIncorrect);
+  String get reviewComplete => _t(StringKeys.reviewComplete);
+  String get reviewScore => _t(StringKeys.reviewScore);
+  String get reviewRestart => _t(StringKeys.reviewRestart);
   String get changeAvatar => _t(StringKeys.changeAvatar);
   String get avatarUpdated => _t(StringKeys.avatarUpdated);
   String get avatarUploadFailed => _t(StringKeys.avatarUploadFailed);

@@ -21,6 +21,7 @@ class DeepLinkParser {
     'achievements',
     'social',
     'quiz',
+    'review',
     'playground',
   };
 
