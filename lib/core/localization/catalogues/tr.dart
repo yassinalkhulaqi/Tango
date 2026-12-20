@@ -197,4 +197,12 @@ const Map<String, String> turkishStrings = {
   StringKeys.crashReporting: 'Çökme raporlarını paylaş',
   StringKeys.crashReportingSubtitle:
       'Hataları düzeltmeye yardımcı olmak için anonim, gizlenmiş hata raporlarını bu cihazda tut',
+  StringKeys.searchEverything: 'Kurs, ders ve kişi ara',
+  StringKeys.searchStartTyping: 'Aramak için en az 2 karakter yaz',
+  StringKeys.searchRecent: 'Son aramalar',
+  StringKeys.searchClearHistory: 'Temizle',
+  StringKeys.searchPeople: 'Kişiler',
+  StringKeys.searchNoResults: 'Sonuç yok',
+  StringKeys.searchNoResultsMessage:
+      '"{0}" ile eşleşen bir şey yok. Başka bir kelime dene.',
 };

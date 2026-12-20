@@ -168,6 +168,33 @@ describeInfra('API e2e (real PostgreSQL + Redis)', () => {
     expect(response.body.meta).toEqual(expect.objectContaining({ hasMore: expect.any(Boolean) }));
   });
 
+  it('searches courses, lessons and people in one request', async () => {
+    const catalogue = await http().get(api('/courses')).set(authed()).expect(200);
+    const course = catalogue.body.data[0] as { id: string; title: string };
+    const term = course.title.split(' ')[0];
+
+    const response = await http()
+      .get(api(`/search?q=${encodeURIComponent(term)}`))
+      .set(authed())
+      .expect(200);
+    expect(response.body.data.query).toBe(term);
+    expect(response.body.data.courses.map((row: { id: string }) => row.id)).toContain(
+      course.id,
+    );
+    expect(Array.isArray(response.body.data.lessons)).toBe(true);
+    expect(Array.isArray(response.body.data.users)).toBe(true);
+    expect(JSON.stringify(response.body.data.users)).not.toContain('@');
+
+    const usersOnly = await http()
+      .get(api(`/search?q=${encodeURIComponent(term)}&types=users`))
+      .set(authed())
+      .expect(200);
+    expect(usersOnly.body.data.courses).toEqual([]);
+
+    await http().get(api('/search?q=a')).set(authed()).expect(400);
+    await http().get(api('/search?q=test')).expect(401);
+  });
+
   it('enrolls, completes a lesson and awards XP', async () => {
     const course = await prisma.course.findFirstOrThrow({
       where: { published: true },

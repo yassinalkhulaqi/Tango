@@ -7,6 +7,11 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Unified search: `GET /search?q=&types=&limit=` returns courses, lessons and people in one
+  request (published content only, public user fields only, limit capped at 20). The Flutter
+  client gains a `/search` screen with 300 ms debounce, stale-response cancellation, persisted
+  recent searches, sectioned results and honest idle/loading/empty/error states, reachable from
+  the dashboard and deep-linkable.
 - Web bundle budget: `scripts/web_budget.sh` measures the release build (`main.dart.js`
   raw/gzip, bundled fonts, assets - CanvasKit excluded as a CDN engine artifact) against
   documented budgets, and CI enforces it. Deferred route imports were evaluated and rejected;
