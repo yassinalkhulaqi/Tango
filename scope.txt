@@ -1,0 +1,17 @@
+# Scope envelope — CodeBro (Tango)
+
+Authorization: the user confirmed the entire project (this repository and its local
+deployment) is in scope. This is treated as a defensive/authorized self-owned system.
+
+In-scope targets:
+- Repository: /home/azureuser/project/Tango (Flutter client in `lib/`, `test/`, plus
+  `web/`, `android/`, `ios/`; backend in `backend/`, NestJS + Prisma + PostgreSQL/Redis)
+- Local deployment: Flutter web build, backend server, local PostgreSQL 16 and Redis 7
+  (localhost only)
+
+Out-of-scope: other VPS services, third-party SaaS, anything not in this repository.
+
+Rules honored (from TANGO_PROMPT.md hard rules):
+- Never commit to/merge/push `main`; one branch per task; gates must pass before merge.
+- No secrets in git; no deploys, public ports, or touching other services.
+- Docker unavailable in this environment (see BLOCKERS.md).
