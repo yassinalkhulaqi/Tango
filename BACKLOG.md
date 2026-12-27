@@ -2,22 +2,26 @@
 
 Ordered by value to the learner. Each item: evidence and acceptance criteria.
 
-## B-01 Web build: secure-storage web plugin not registered; app stuck on splash (blocked screenshots, blank web app)
+## B-01 Web: secure-storage web plugin not registered; app stuck on splash (blocked screenshots, blank web app)
 
-- **Evidence:** `build/web` contains no `flutter_plugins.js`/plugin registration, and
-  `window.flutterSecureStorage` is `undefined` in the served page. `SessionNotifier.restore()`
-  awaits `FlutterSecureStorage.readAll()`, which never resolves without the web
-  platform implementation, so `sessionRestoredProvider` never completes and the splash
-  screen never navigates away (verified with headless Chrome: no API calls, empty page).
-- **Acceptance:** register the `flutter_secure_storage_web` platform interface (or fall
-  back to `SharedPreferences` for the session on web) so the web app reaches the
-  onboarding/login screens; re-run the screenshot pass.
+- **Status: partially resolved (2026-12-27).** The first web build was stale: after a clean
+  rebuild (`rm -rf build/web && flutter build web --dart-define=API_BASE_URL=http://localhost:3000/api/v1`),
+  the build now generates `.dart_tool/flutter_build/<hash>/web_plugin_registrant.dart`
+  containing `FlutterSecureStorageWeb.registerWith(registrar)`. The app then gets past the
+  splash (URL settles on `/`, onboarding renders; screenshots show real UI content).
+- **Remaining gap:** `window.flutterSecureStorage` is still `undefined` in the page, so
+  session restore may still be failing silently (no stored session ⇒ anonymous), and no
+  API calls to the backend were observed from data screens (courses/leaderboard) in
+  headless Chrome. Verify session restore and data loading on web; if the web
+  platform interface still does not register, fall back to `SharedPreferences` for
+  session storage on web.
 
 ## B-02 README test-count claims are stale
 
 - **Evidence:** README badge and "Current state" say "482 client · 283 backend · 23 e2e";
   measured on this machine: 500 client tests, 283 backend unit tests, 23 e2e tests.
 - **Acceptance:** update README numbers to the measured values after the final gate run.
+  Done on 2026-12-27: README badge and 'Current state' updated from 482 to 500 client tests (measured: 500 client / 283 backend unit / 23 e2e).
 
 ## B-03 Wave 1 known gap: lesson content is placeholder
 
