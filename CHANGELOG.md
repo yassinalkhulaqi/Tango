@@ -10,9 +10,10 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 - Versioned lesson content pipeline: `backend/content/lessons/<lessonId>.json` files validated
   against an explicit block schema (`src/content/content-schema.ts`), a `content:validate` CLI,
   Jest schema/file tests and a CI step. The seed loads authored content and falls back to the
-  generated placeholder for unauthored lessons. The first Flutter module (variables/types,
-  functions, control flow) is fully authored with verified runnable Dart examples, common
-  mistakes, exercises and summaries. See `backend/content/README.md`.
+  generated placeholder for unauthored lessons. The full Flutter Fundamentals course (7 lessons:
+  variables/types, functions, control flow, stateless/stateful widgets, layouts and navigation)
+  is authored with verified Dart/Flutter examples, common mistakes, exercises and summaries.
+  See `backend/content/README.md`.
 - Quiz feedback contract: `POST /quizzes/:id/attempts` returns per-question grading
   (`selectedOptionId`, `correctOptionId`, `isCorrect`, `explanation`, options); the Flutter quiz
   screen now submits the real `{questionId, optionId}` contract, shows server score/XP and a
