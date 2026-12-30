@@ -54,12 +54,22 @@ class CourseDto {
                 lessons.length)
             .toString();
 
+    // The API embeds the full category object ({id, slug, name, ...});
+    // older/fixture payloads may send a plain string. Never stringify the
+    // whole map into the header.
+    final rawCategory = json['category'] ?? json['categoryName'];
+    final categoryName = rawCategory is Map
+        ? '${rawCategory['name'] ?? rawCategory['slug'] ?? 'General'}'
+        : (rawCategory is String && rawCategory.isNotEmpty
+              ? rawCategory
+              : 'General');
+
     return CourseDto(
       id: '${json['id'] ?? json['slug'] ?? ''}',
       slug: '${json['slug'] ?? ''}',
       title: '${json['title'] ?? 'Untitled course'}',
       subtitle: '${json['subtitle'] ?? json['description'] ?? ''}',
-      category: '${json['category'] ?? json['categoryName'] ?? 'General'}',
+      category: categoryName,
       thumbnail: '${json['thumbnail'] ?? json['icon'] ?? 'flutter'}',
       lessonCount: int.tryParse(count) ?? lessons.length,
       progress: (json['progress'] as num?)?.toDouble() ?? 0,

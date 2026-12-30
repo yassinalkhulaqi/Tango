@@ -110,6 +110,14 @@ class LessonController extends ChangeNotifier {
 
   void nextSection() {
     if (!isLastSection) {
+      // Reading a section counts as completing it for the progress summary;
+      // otherwise the completion card stays at "0 / N" after a full read.
+      final currentId = currentSection.id;
+      if (_progress.sectionCompletion[currentId] != true) {
+        _progress = _progress.copyWith(
+          sectionCompletion: {..._progress.sectionCompletion, currentId: true},
+        );
+      }
       setSection(_currentSectionIndex + 1);
     }
   }
@@ -215,10 +223,14 @@ class LessonController extends ChangeNotifier {
     notifyListeners();
 
     Future.delayed(const Duration(seconds: 1), () {
+      final allComplete = <String, bool>{
+        for (final section in _lesson.sections) section.id: true,
+      };
       _progress = _progress.copyWith(
         isCompleted: true,
         completedAt: DateTime.now(),
         xpEarned: _lesson.xpReward,
+        sectionCompletion: allComplete,
       );
       _isMarkingComplete = false;
       notifyListeners();
