@@ -204,4 +204,16 @@ const Map<String, String> urduStrings = {
   StringKeys.searchNoResults: 'کوئی نتیجہ نہیں',
   StringKeys.searchNoResultsMessage:
       '"{0}" سے کچھ مطابقت نہیں رکھتا۔ کوئی اور لفظ آزمائیں۔',
+  StringKeys.reviewTitle: 'دہرائی',
+  StringKeys.reviewEmpty: 'دہرانے کے لیے کچھ نہیں',
+  StringKeys.reviewEmptyMessage:
+      'کوئی کوئز سوال غلط ہو تو وہ صحیح وقت پر یہاں واپس آئے گا۔',
+  StringKeys.reviewProgress: '{0} از {1}',
+  StringKeys.reviewNext: 'اگلا',
+  StringKeys.reviewFinish: 'مکمل کریں',
+  StringKeys.reviewCorrect: 'درست!',
+  StringKeys.reviewIncorrect: 'بالکل نہیں',
+  StringKeys.reviewComplete: 'دہرائی مکمل',
+  StringKeys.reviewScore: '{0} از {1} درست',
+  StringKeys.reviewRestart: 'دوبارہ دہرائیں',
 };

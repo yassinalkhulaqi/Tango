@@ -86,6 +86,13 @@ class ProfilePage extends ConsumerWidget {
       onTap: () => GoRouter.of(context).go('/security'),
     ),
     _SettingItem(
+      Icons.psychology_alt_rounded,
+      AppLocalizations.of(context).reviewTitle,
+      AppLocalizations.of(context).reviewEmptyMessage,
+      false,
+      onTap: () => GoRouter.of(context).go('/review'),
+    ),
+    _SettingItem(
       Icons.language_rounded,
       l10n.language,
       l10n.languageNativeName,

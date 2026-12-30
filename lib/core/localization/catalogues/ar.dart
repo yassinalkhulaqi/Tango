@@ -200,4 +200,16 @@ const Map<String, String> arabicStrings = {
   StringKeys.searchPeople: 'الأشخاص',
   StringKeys.searchNoResults: 'لا توجد نتائج',
   StringKeys.searchNoResultsMessage: 'لا شيء يطابق "{0}". جرّب كلمة أخرى.',
+  StringKeys.reviewTitle: 'المراجعة',
+  StringKeys.reviewEmpty: 'لا شيء للمراجعة',
+  StringKeys.reviewEmptyMessage:
+      'أخطئ في سؤال اختبار وسيعود هنا في الوقت المناسب.',
+  StringKeys.reviewProgress: '{0} من {1}',
+  StringKeys.reviewNext: 'التالي',
+  StringKeys.reviewFinish: 'إنهاء',
+  StringKeys.reviewCorrect: 'صحيح!',
+  StringKeys.reviewIncorrect: 'ليس تمامًا',
+  StringKeys.reviewComplete: 'اكتملت المراجعة',
+  StringKeys.reviewScore: '{0} من {1} صحيحة',
+  StringKeys.reviewRestart: 'راجع مرة أخرى',
 };

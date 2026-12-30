@@ -31,6 +31,7 @@ import '../features/playground/presentation/pages/playground_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
 import '../features/search/presentation/pages/search_page.dart';
+import '../features/review/presentation/pages/review_page.dart';
 import '../features/settings/presentation/pages/change_password_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
 import '../features/settings/presentation/pages/legal_page.dart';
@@ -192,6 +193,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const ConnectedQuizPage(quizId: 'dart-basics'),
       ),
+      GoRoute(path: '/review', builder: (context, state) => const ReviewPage()),
       GoRoute(
         path: '/social',
         builder: (context, state) => const ConnectedSocialPage(),

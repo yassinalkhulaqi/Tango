@@ -209,4 +209,16 @@ const Map<String, String> frenchStrings = {
   StringKeys.searchNoResults: 'Aucun résultat',
   StringKeys.searchNoResultsMessage:
       'Rien ne correspond à « {0} ». Essayez un autre mot.',
+  StringKeys.reviewTitle: 'Révision',
+  StringKeys.reviewEmpty: 'Rien à réviser',
+  StringKeys.reviewEmptyMessage:
+      'Ratez une question de quiz et elle reviendra ici au bon moment.',
+  StringKeys.reviewProgress: '{0} sur {1}',
+  StringKeys.reviewNext: 'Suivant',
+  StringKeys.reviewFinish: 'Terminer',
+  StringKeys.reviewCorrect: 'Correct !',
+  StringKeys.reviewIncorrect: 'Pas tout à fait',
+  StringKeys.reviewComplete: 'Révision terminée',
+  StringKeys.reviewScore: '{0} sur {1} correctes',
+  StringKeys.reviewRestart: 'Réviser encore',
 };

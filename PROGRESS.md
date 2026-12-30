@@ -83,6 +83,11 @@ Status: todo | in-progress | pushed | blocked
   best-effort (8 service tests + 2 quiz integration tests), OpenAPI regenerated. Client UI is the
   follow-up `feat/review-screen`.
 
+- `feat/review-screen` (depends on `feat/adaptive-review`) - Flutter review session at `/review`:
+  typed models/repository, session controller (reveal, grade, advance, summary, restart, failure
+  handling), progress + option feedback + explanation, profile entry, 11 strings x 6 locales,
+  11 tests.
+
 ## Earlier work (already on `main`)
 
 The 32-branch production-readiness roadmap is complete (see `ROADMAP.md`,

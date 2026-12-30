@@ -208,4 +208,16 @@ const Map<String, String> spanishStrings = {
   StringKeys.searchNoResults: 'Sin resultados',
   StringKeys.searchNoResultsMessage:
       'Nada coincide con «{0}». Prueba otra palabra.',
+  StringKeys.reviewTitle: 'Repaso',
+  StringKeys.reviewEmpty: 'Nada que repasar',
+  StringKeys.reviewEmptyMessage:
+      'Falla una pregunta de quiz y volverá aquí en el momento adecuado.',
+  StringKeys.reviewProgress: '{0} de {1}',
+  StringKeys.reviewNext: 'Siguiente',
+  StringKeys.reviewFinish: 'Terminar',
+  StringKeys.reviewCorrect: '¡Correcto!',
+  StringKeys.reviewIncorrect: 'Casi',
+  StringKeys.reviewComplete: 'Repaso completado',
+  StringKeys.reviewScore: '{0} de {1} correctas',
+  StringKeys.reviewRestart: 'Repasar de nuevo',
 };
