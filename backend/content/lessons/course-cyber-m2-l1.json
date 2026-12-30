@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m2-l1",
+  "objective": "Distinguish authentication from authorization and describe secure password, MFA and session handling.",
+  "estimatedMinutes": 10,
+  "sections": [
+    {
+      "id": "authn-authz",
+      "type": "theory",
+      "title": "Authentication vs authorization",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Authentication proves who you are. Authorization decides what you may do. A logged-in user is not automatically allowed to read another user's data; every object access needs an ownership or role check."
+        },
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Broken object-level authorization (IDOR/BOLA) is consistently the top API risk. Never trust an object id supplied by the client without checking that the authenticated user may access it."
+        }
+      ]
+    },
+    {
+      "id": "passwords",
+      "type": "theory",
+      "title": "Passwords and MFA",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Passwords must be hashed with a slow, salted algorithm such as Argon2 or bcrypt. Hashing is one-way; encryption is reversible and is wrong for password storage. Use a cost factor that stays acceptably fast on your hardware."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "code": "# Conceptual bcrypt verification (the app uses bcryptjs):\nstored = bcrypt.hash(password, cost=12)   # at registration\nok     = bcrypt.compare(password, stored) # at login",
+          "caption": "Salted slow hashing"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Enforce password length and check breached-password lists where possible.",
+            "Add MFA, preferably TOTP or hardware keys; SMS is weaker but better than none.",
+            "Rate-limit login and add per-account lockout to slow guessing.",
+            "Issue short-lived access tokens and rotating, hashed refresh tokens."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: review a login flow",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Checklist: HTTPS only, generic errors, bcrypt/Argon2, MFA option, rate limit + lockout, refresh-token rotation and reuse detection, secure cookie/storage, audit events, and logout that revokes the refresh token."
+        },
+        {
+          "type": "paragraph",
+          "text": "If any item is missing, write a failing test for the behavior before implementing the fix."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Authentication identifies; authorization permits; check both on every request.",
+            "Hash passwords with bcrypt/Argon2, never encrypt or store them in plain text.",
+            "MFA, rate limiting, lockout and token rotation reduce account takeover risk."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can review an authentication design against a checklist."
+  ]
+}
