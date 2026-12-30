@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../data/lesson_repository.dart';
+import '../../../progress/data/progress_repository.dart';
 import '../../../../core/ui/app_states.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -35,6 +36,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
   bool _showDiff = false;
   bool _loading = true;
   bool _failed = false;
+  bool _completing = false;
 
   @override
   void initState() {
@@ -106,6 +108,30 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
     if (mounted) setState(() {});
   }
 
+  /// Persists completion to the API (XP/streak/quests are awarded server
+  /// side) and only then plays the local success moment. A failed request
+  /// shows a retry instead of a fake success overlay.
+  Future<void> _completeLesson(LessonController controller) async {
+    if (_completing) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _completing = true);
+    try {
+      await ref
+          .read(progressRepositoryProvider)
+          .completeLesson(widget.lessonId);
+      if (!mounted) return;
+      // Refresh dashboard XP/streak/progress after the server-side award.
+      ref.invalidate(homeDashboardProvider);
+      controller.markLessonComplete();
+    } on Object {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorMessage)));
+    } finally {
+      if (mounted) setState(() => _completing = false);
+    }
+  }
+
   @override
   void dispose() {
     _controller?.removeListener(_onControllerChanged);
@@ -129,6 +155,31 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: AppErrorView(message: l10n.errorMessage, onRetry: _retry),
+        ),
+      );
+    }
+    if (!controller.hasSections) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: l10n.back,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: Text(
+            controller.lesson.title,
+            style: AppTextStyles.titleMedium,
+          ),
+        ),
+        body: SafeArea(
+          child: AppEmptyView(
+            title: l10n.emptyTitle,
+            message: l10n.noQuestions,
+            actionLabel: l10n.back,
+            onAction: () => Navigator.of(context).maybePop(),
+          ),
         ),
       );
     }
@@ -257,13 +308,14 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                       style: AppTextStyles.titleLarge.copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      section.content,
-                      style: AppTextStyles.bodyLarge.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.7,
+                    if (section.content.isNotEmpty && !section.hasBlocks)
+                      Text(
+                        section.content,
+                        style: AppTextStyles.bodyLarge.copyWith(
+                          color: AppColors.textSecondary,
+                          height: 1.7,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -308,6 +360,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
           content: section.content,
           codeExample: section.codeExample,
           explanation: section.explanation,
+          blocks: section.blocks,
         );
       case SectionType.challenge:
         return _buildChallengeSection(controller);
@@ -441,9 +494,9 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
               text: controller.lesson.isCompleted
                   ? AppLocalizations.of(context).reviewLesson
                   : '${AppLocalizations.of(context).completeLesson} · ${AppLocalizations.of(context).xpEarned}',
-              onPressed: controller.markLessonComplete,
+              onPressed: _completing ? null : () => _completeLesson(controller),
               gradient: AppGradients.primary,
-              isLoading: controller.isMarkingComplete,
+              isLoading: _completing || controller.isMarkingComplete,
             ),
           ),
         ],
@@ -571,7 +624,9 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen>
                           ? AppLocalizations.of(context).reviewLesson
                           : AppLocalizations.of(context).completeLesson
                     : AppLocalizations.of(context).nextSection,
-                onPressed: controller.nextSection,
+                onPressed: controller.isLastSection
+                    ? () => _completeLesson(controller)
+                    : controller.nextSection,
                 gradient: AppGradients.primary,
               ),
             ),

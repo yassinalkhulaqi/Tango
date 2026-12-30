@@ -43,8 +43,20 @@ class LessonController extends ChangeNotifier {
         _currentSectionIndex < _lesson.sections.length) {
       return _lesson.sections[_currentSectionIndex];
     }
-    return _lesson.sections.first;
+    // Defensive fallback: an empty/malformed lesson must not crash the
+    // player with a StateError from `.first`; the screen shows an empty state.
+    return const LessonSection(
+      id: 'empty',
+      title: '',
+      content: '',
+      codeExample: '',
+      explanation: '',
+      type: SectionType.theory,
+      order: 0,
+    );
   }
+
+  bool get hasSections => _lesson.sections.isNotEmpty;
 
   LessonQuizQuestion? get currentQuizQuestion {
     if (_currentQuizQuestionIndex >= 0 &&

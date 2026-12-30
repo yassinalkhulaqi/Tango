@@ -231,6 +231,7 @@ class AppLocalizations {
   String get noCoursesMessage => _t(StringKeys.noCoursesMessage);
   String get clearSearch => _t(StringKeys.clearSearch);
   String get copyCode => _t(StringKeys.copyCode);
+  String get codeCopied => _t(StringKeys.codeCopied);
   String get original => _t(StringKeys.original);
   String get modified => _t(StringKeys.modified);
   String get added => _t(StringKeys.added);

@@ -198,6 +198,7 @@ abstract final class StringKeys {
   static const String noCoursesMessage = 'noCoursesMessage';
   static const String clearSearch = 'clearSearch';
   static const String copyCode = 'copyCode';
+  static const String codeCopied = 'codeCopied';
   static const String original = 'original';
   static const String modified = 'modified';
   static const String added = 'added';
@@ -545,6 +546,7 @@ abstract final class StringKeys {
     noCoursesMessage,
     clearSearch,
     copyCode,
+    codeCopied,
     original,
     modified,
     added,

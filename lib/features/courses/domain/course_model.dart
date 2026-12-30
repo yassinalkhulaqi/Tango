@@ -18,6 +18,9 @@ class Lesson {
 
 class Course {
   final String id;
+
+  /// Stable URL slug used by the `/courses/:slug/...` endpoints.
+  final String slug;
   final String title;
   final String subtitle;
   final String category;
@@ -35,11 +38,15 @@ class Course {
     required this.category,
     required this.thumbnail,
     required this.lessonCount,
+    this.slug = '',
     this.progress = 0.0,
     this.isLocked = false,
     this.unlockRequirement = '',
     this.lessons = const [],
   });
+
+  /// Slug for curriculum endpoints, falling back to id for legacy payloads.
+  String get slugOrId => slug.isNotEmpty ? slug : id;
 
   double get completionPercent => progress / lessonCount.clamp(1, lessonCount);
 }

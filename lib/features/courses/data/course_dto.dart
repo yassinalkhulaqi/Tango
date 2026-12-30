@@ -8,6 +8,7 @@ class CourseDto {
     required this.category,
     required this.thumbnail,
     required this.lessonCount,
+    this.slug = '',
     this.progress = 0,
     this.isLocked = false,
     this.unlockRequirement = '',
@@ -15,6 +16,7 @@ class CourseDto {
   });
 
   final String id;
+  final String slug;
   final String title;
   final String subtitle;
   final String category;
@@ -54,6 +56,7 @@ class CourseDto {
 
     return CourseDto(
       id: '${json['id'] ?? json['slug'] ?? ''}',
+      slug: '${json['slug'] ?? ''}',
       title: '${json['title'] ?? 'Untitled course'}',
       subtitle: '${json['subtitle'] ?? json['description'] ?? ''}',
       category: '${json['category'] ?? json['categoryName'] ?? 'General'}',
@@ -68,6 +71,7 @@ class CourseDto {
 
   Course toDomain() => Course(
     id: id,
+    slug: slug,
     title: title,
     subtitle: subtitle,
     category: category,

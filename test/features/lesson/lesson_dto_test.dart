@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/features/lesson_interactive/data/lesson_dto.dart';
+import 'package:tango/features/lesson_interactive/domain/content_block.dart';
 import 'package:tango/features/lesson_interactive/domain/lesson_models.dart';
 
 void main() {
@@ -55,5 +56,66 @@ void main() {
     expect(lesson.xpReward, 50);
     expect(lesson.sections, isEmpty);
     expect(lesson.quizQuestions, isEmpty);
+  });
+
+  test(
+    'parses canonical content.sections blocks and appends a summary step',
+    () {
+      final lesson = LessonDto.fromJson({
+        'id': 'course-flutter-m1-l1',
+        'title': 'Variables and types',
+        'xpReward': 20,
+        'estimatedMinutes': 8,
+        'content': {
+          'schemaVersion': 1,
+          'objective': 'Declare variables.',
+          'sections': [
+            {
+              'id': 's1',
+              'type': 'theory',
+              'title': 'Basics',
+              'blocks': [
+                {'type': 'paragraph', 'text': 'Hello'},
+                {'type': 'code', 'language': 'dart', 'code': 'void main() {}'},
+              ],
+            },
+            {
+              'id': 's2',
+              'type': 'exercise',
+              'title': 'Practice',
+              'blocks': [
+                {'type': 'callout', 'variant': 'tip', 'text': 'Try it'},
+              ],
+            },
+          ],
+        },
+      });
+
+      // Two authored sections plus the auto-appended completion summary.
+      expect(lesson.sections, hasLength(3));
+      expect(lesson.sections.first.blocks, hasLength(2));
+      expect(lesson.sections.first.codeExample, 'void main() {}');
+      // Authored exercises render through the block/theory view.
+      expect(lesson.sections[1].type, SectionType.theory);
+      expect(lesson.sections[1].blocks.single, isA<CalloutBlock>());
+      expect(lesson.sections.last.type, SectionType.summary);
+    },
+  );
+
+  test('parses legacy flat content.blocks into one section plus summary', () {
+    final lesson = LessonDto.fromJson({
+      'id': 'legacy-1',
+      'title': 'Old lesson',
+      'content': {
+        'blocks': [
+          {'type': 'heading', 'text': 'Old heading'},
+          {'type': 'paragraph', 'text': 'Old paragraph'},
+        ],
+      },
+    });
+
+    expect(lesson.sections, hasLength(2));
+    expect(lesson.sections.first.blocks, hasLength(2));
+    expect(lesson.sections.last.type, SectionType.summary);
   });
 }
