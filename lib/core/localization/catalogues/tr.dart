@@ -170,6 +170,13 @@ const Map<String, String> turkishStrings = {
   StringKeys.unlike: 'Beğeniyi kaldır',
   StringKeys.quizTitle: 'Sınav',
   StringKeys.finishQuiz: 'Sınavı bitir',
+  StringKeys.quizSubmitting: 'Gönderiliyor…',
+  StringKeys.quizSubmitFailed:
+      'Cevapların gönderilemedi. Bağlantını kontrol edip tekrar dene.',
+  StringKeys.quizCorrectAnswer: 'Doğru cevap',
+  StringKeys.quizYourAnswer: 'Cevabın',
+  StringKeys.quizExplanation: 'Açıklama',
+  StringKeys.quizNotAnswered: 'Yanıtlanmadı',
   StringKeys.next: 'Sonraki',
   StringKeys.backToCourses: 'Derslere dön',
   StringKeys.running: 'Çalışıyor...',

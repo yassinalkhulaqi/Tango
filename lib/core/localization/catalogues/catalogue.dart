@@ -182,6 +182,13 @@ const Map<String, String> englishStrings = {
   StringKeys.unlike: 'Unlike',
   StringKeys.quizTitle: 'Quiz',
   StringKeys.finishQuiz: 'Finish Quiz',
+  StringKeys.quizSubmitting: 'Submitting…',
+  StringKeys.quizSubmitFailed:
+      'We couldn\'t submit your answers. Check your connection and try again.',
+  StringKeys.quizCorrectAnswer: 'Correct answer',
+  StringKeys.quizYourAnswer: 'Your answer',
+  StringKeys.quizExplanation: 'Explanation',
+  StringKeys.quizNotAnswered: 'Not answered',
   StringKeys.next: 'Next',
   StringKeys.backToCourses: 'Back to Courses',
   StringKeys.running: 'Running...',

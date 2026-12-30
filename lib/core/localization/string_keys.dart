@@ -173,6 +173,12 @@ abstract final class StringKeys {
   static const String unlike = 'unlike';
   static const String quizTitle = 'quizTitle';
   static const String finishQuiz = 'finishQuiz';
+  static const String quizSubmitting = 'quizSubmitting';
+  static const String quizSubmitFailed = 'quizSubmitFailed';
+  static const String quizCorrectAnswer = 'quizCorrectAnswer';
+  static const String quizYourAnswer = 'quizYourAnswer';
+  static const String quizExplanation = 'quizExplanation';
+  static const String quizNotAnswered = 'quizNotAnswered';
   static const String next = 'next';
   static const String backToCourses = 'backToCourses';
   static const String running = 'running';
@@ -514,6 +520,12 @@ abstract final class StringKeys {
     unlike,
     quizTitle,
     finishQuiz,
+    quizSubmitting,
+    quizSubmitFailed,
+    quizCorrectAnswer,
+    quizYourAnswer,
+    quizExplanation,
+    quizNotAnswered,
     next,
     backToCourses,
     running,

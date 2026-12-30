@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/ui/design_system.dart';
+import '../../data/quiz_dto.dart';
 import '../../data/quiz_repository.dart';
+import '../../domain/quiz_model.dart';
 import 'quiz_page.dart';
 
 class ConnectedQuizPage extends ConsumerStatefulWidget {
@@ -17,8 +19,8 @@ class ConnectedQuizPage extends ConsumerStatefulWidget {
 }
 
 class _ConnectedQuizPageState extends ConsumerState<ConnectedQuizPage> {
-  Future<void> _submit(List<int?> answers) async {
-    await ref
+  Future<QuizAttemptResult?> _submit(List<QuizAnswer> answers) {
+    return ref
         .read(quizRepositoryProvider)
         .submitAttempt(quizId: widget.quizId, answers: answers);
   }
@@ -39,7 +41,7 @@ class _ConnectedQuizPageState extends ConsumerState<ConnectedQuizPage> {
         onRetry: () => ref.invalidate(quizFutureProvider(widget.quizId)),
         isEmpty: (quiz) => quiz == null || quiz.questions.isEmpty,
         builder: (quiz) =>
-            QuizPage(questions: quiz!.questions, onFinished: _submit),
+            QuizPage(questions: quiz!.questions, onSubmit: _submit),
       ),
     );
   }

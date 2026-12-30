@@ -169,6 +169,13 @@ const Map<String, String> urduStrings = {
   StringKeys.unlike: 'پسند واپس لیں',
   StringKeys.quizTitle: 'کوئز',
   StringKeys.finishQuiz: 'کوئز ختم کریں',
+  StringKeys.quizSubmitting: 'جمع ہو رہا ہے…',
+  StringKeys.quizSubmitFailed:
+      'آپ کے جوابات جمع نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+  StringKeys.quizCorrectAnswer: 'درست جواب',
+  StringKeys.quizYourAnswer: 'آپ کا جواب',
+  StringKeys.quizExplanation: 'وضاحت',
+  StringKeys.quizNotAnswered: 'جواب نہیں دیا گیا',
   StringKeys.next: 'اگلا',
   StringKeys.backToCourses: 'کورسز پر واپس جائیں',
   StringKeys.running: 'چل رہا ہے...',

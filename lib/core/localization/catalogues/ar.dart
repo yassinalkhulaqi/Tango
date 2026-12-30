@@ -166,6 +166,13 @@ const Map<String, String> arabicStrings = {
   StringKeys.unlike: 'إلغاء الإعجاب',
   StringKeys.quizTitle: 'اختبار',
   StringKeys.finishQuiz: 'إنهاء الاختبار',
+  StringKeys.quizSubmitting: 'جارٍ الإرسال…',
+  StringKeys.quizSubmitFailed:
+      'تعذّر إرسال إجاباتك. تحقق من اتصالك وحاول مرة أخرى.',
+  StringKeys.quizCorrectAnswer: 'الإجابة الصحيحة',
+  StringKeys.quizYourAnswer: 'إجابتك',
+  StringKeys.quizExplanation: 'التفسير',
+  StringKeys.quizNotAnswered: 'لم تتم الإجابة',
   StringKeys.next: 'التالي',
   StringKeys.backToCourses: 'العودة إلى الدورات',
   StringKeys.running: 'جارٍ التشغيل...',

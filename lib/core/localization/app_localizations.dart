@@ -206,6 +206,12 @@ class AppLocalizations {
   String get unlike => _t(StringKeys.unlike);
   String get quizTitle => _t(StringKeys.quizTitle);
   String get finishQuiz => _t(StringKeys.finishQuiz);
+  String get quizSubmitting => _t(StringKeys.quizSubmitting);
+  String get quizSubmitFailed => _t(StringKeys.quizSubmitFailed);
+  String get quizCorrectAnswer => _t(StringKeys.quizCorrectAnswer);
+  String get quizYourAnswer => _t(StringKeys.quizYourAnswer);
+  String get quizExplanation => _t(StringKeys.quizExplanation);
+  String get quizNotAnswered => _t(StringKeys.quizNotAnswered);
   String get next => _t(StringKeys.next);
   String get backToCourses => _t(StringKeys.backToCourses);
   String get running => _t(StringKeys.running);

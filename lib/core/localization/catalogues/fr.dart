@@ -173,6 +173,13 @@ const Map<String, String> frenchStrings = {
   StringKeys.unlike: "Je n'aime plus",
   StringKeys.quizTitle: 'Quiz',
   StringKeys.finishQuiz: 'Terminer le quiz',
+  StringKeys.quizSubmitting: 'Envoi…',
+  StringKeys.quizSubmitFailed:
+      'Impossible d\'envoyer vos réponses. Vérifiez votre connexion puis réessayez.',
+  StringKeys.quizCorrectAnswer: 'Bonne réponse',
+  StringKeys.quizYourAnswer: 'Votre réponse',
+  StringKeys.quizExplanation: 'Explication',
+  StringKeys.quizNotAnswered: 'Sans réponse',
   StringKeys.next: 'Suivant',
   StringKeys.backToCourses: 'Retour aux cours',
   StringKeys.running: 'Exécution...',
