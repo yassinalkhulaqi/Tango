@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { XPReason } from '@prisma/client';
+import { Prisma, XPReason } from '@prisma/client';
 import { ApiError } from '../../common/api-error';
 import { XpService } from './xp.service';
 
@@ -85,10 +85,71 @@ describe('XpService', () => {
       'lesson-1',
     );
 
-    expect(result).toEqual({ xp: 1000, level: 4 });
+    expect(result).toEqual({ xp: 1000, level: 4, awarded: false });
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(prisma.xPTransaction.create).not.toHaveBeenCalled();
     expect(leaderboard.applyXp).not.toHaveBeenCalled();
+  });
+
+  it('reports awarded:true after a successful credit', async () => {
+    const { service } = buildService();
+    const result = await service.award('user-1', 50, XPReason.QUIZ_PASS, 'q-1');
+    expect(result.awarded).toBe(true);
+  });
+
+  it('treats a unique-index violation as a lost idempotency race, not an error', async () => {
+    const { service, prisma, leaderboard } = buildService();
+    prisma.xPTransaction.create.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('duplicate', {
+        code: 'P2002',
+        clientVersion: '5.22.0',
+      }),
+    );
+    prisma.user.findUnique.mockResolvedValue({ xp: 120, level: 2 });
+
+    const result = await service.award(
+      'user-1',
+      50,
+      XPReason.QUIZ_PASS,
+      'quiz-1',
+    );
+
+    expect(result).toEqual({ xp: 120, level: 2, awarded: false });
+    expect(leaderboard.applyXp).not.toHaveBeenCalled();
+  });
+
+  it('retries a serialization failure and then awards once', async () => {
+    const { service, prisma } = buildService();
+    prisma.$transaction
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('conflict', {
+          code: 'P2034',
+          clientVersion: '5.22.0',
+        }),
+      )
+      .mockImplementation(
+        async (callback: (tx: typeof prisma) => Promise<unknown>) =>
+          callback(prisma),
+      );
+
+    const result = await service.award(
+      'user-1',
+      20,
+      XPReason.LESSON_COMPLETE,
+      'lesson-9',
+    );
+
+    expect(result.awarded).toBe(true);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+    expect(prisma.xPTransaction.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('rethrows a non-retryable error', async () => {
+    const { service, prisma } = buildService();
+    prisma.$transaction.mockRejectedValueOnce(new Error('boom'));
+    await expect(
+      service.award('user-1', 10, XPReason.BONUS),
+    ).rejects.toThrow('boom');
   });
 
   it('does not fail the award when the leaderboard cache is unavailable', async () => {

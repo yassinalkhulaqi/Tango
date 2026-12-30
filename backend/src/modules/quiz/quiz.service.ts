@@ -100,10 +100,21 @@ export class QuizService {
 
     let xpAwarded = 0;
     if (passed && !previousPass) {
-      xpAwarded = quiz.xpReward;
-      await this.xp.award(userId, xpAwarded, XPReason.QUIZ_PASS, quiz.id, `Quiz passed: ${quiz.title}`);
-      await this.progress.advanceQuest(userId, QuestKind.QUIZZES, 1);
-      await this.progress.advanceQuest(userId, QuestKind.XP, xpAwarded);
+      // The award is idempotent at the ledger level (unique index on
+      // user/reason/reference). Under concurrent duplicate submits the losing
+      // request gets awarded:false and must not advance quests a second time.
+      const awardResult = await this.xp.award(
+        userId,
+        quiz.xpReward,
+        XPReason.QUIZ_PASS,
+        quiz.id,
+        `Quiz passed: ${quiz.title}`,
+      );
+      if (awardResult.awarded) {
+        xpAwarded = quiz.xpReward;
+        await this.progress.advanceQuest(userId, QuestKind.QUIZZES, 1);
+        await this.progress.advanceQuest(userId, QuestKind.XP, xpAwarded);
+      }
       await this.achievements.evaluate(userId);
     }
 

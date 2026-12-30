@@ -28,7 +28,11 @@ function buildService(userOverrides: Record<string, unknown> = {}) {
     },
     $transaction: jest.fn(async (operations: Array<Promise<unknown>>) => Promise.all(operations)),
   };
-  const xp = { award: jest.fn().mockResolvedValue({ xp: 10, level: 1, leveledUp: false }) };
+  const xp = {
+    award: jest
+      .fn()
+      .mockResolvedValue({ xp: 10, level: 1, awarded: true }),
+  };
   const notifications = { create: jest.fn().mockResolvedValue({}) };
   const service = new StreaksService(prisma as never, xp as never, notifications as never);
   return { service, prisma, xp, notifications };
@@ -55,7 +59,24 @@ describe('StreaksService', () => {
         },
       }),
     );
-    expect(xp.award).toHaveBeenCalledWith('user-1', 10, XPReason.STREAK_CHECK_IN, undefined, 'Daily check-in');
+    expect(xp.award).toHaveBeenCalledWith(
+      'user-1',
+      10,
+      XPReason.STREAK_CHECK_IN,
+      'checkin:2026-05-10',
+      'Daily check-in',
+    );
+  });
+
+  it('does not run quest/milestone side effects when the award was deduplicated', async () => {
+    const { service, xp, prisma, notifications } = buildService();
+    xp.award.mockResolvedValueOnce({ xp: 0, level: 1, awarded: false });
+
+    const result = await service.checkIn('user-1', now);
+
+    expect(result.xpAwarded).toBe(0);
+    expect(prisma.dailyQuest.upsert).not.toHaveBeenCalled();
+    expect(notifications.create).not.toHaveBeenCalled();
   });
 
   it('does not award XP twice on the same day', async () => {
@@ -116,7 +137,7 @@ describe('StreaksService', () => {
       'user-1',
       30,
       XPReason.DAILY_QUEST,
-      'STREAK',
+      'quest:STREAK:2026-05-10',
       'Daily quest complete',
     );
   });

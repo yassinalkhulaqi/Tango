@@ -40,7 +40,11 @@ function buildService() {
       findFirst: jest.fn().mockResolvedValue(null),
     },
   };
-  const xp = { award: jest.fn().mockResolvedValue({ xp: 50, level: 1, leveledUp: false }) };
+  const xp = {
+    award: jest
+      .fn()
+      .mockResolvedValue({ xp: 50, level: 1, awarded: true }),
+  };
   const progress = { advanceQuest: jest.fn().mockResolvedValue(undefined) };
   const achievements = { evaluate: jest.fn().mockResolvedValue({ evaluated: 0, unlocked: [] }) };
   const service = new QuizService(
