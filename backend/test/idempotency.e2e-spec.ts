@@ -150,6 +150,36 @@ describeInfra('XP / streak / quiz write idempotency under concurrency', () => {
     });
     expect(quizXp).toHaveLength(1);
     expect(quizXp[0].amount).toBe(50);
+
+    // Graded detail is returned after submit so the client can review mistakes.
+    const graded = responses[0].body?.data;
+    expect(graded.results).toHaveLength(3);
+    for (const item of graded.results) {
+      expect(item.questionId).toEqual(expect.any(String));
+      expect(item.correctOptionId).toEqual(expect.any(String));
+      expect(item.options).toEqual(expect.any(Array));
+      for (const option of item.options) {
+        expect(option).toHaveProperty('isCorrect');
+      }
+    }
+    // The seeded Flutter quiz carries explanations; they are revealed here.
+    expect(graded.results[0].explanation).toEqual(expect.any(String));
+  });
+
+  it('withholds explanations and correctness from the pre-submit quiz payload', async () => {
+    const response = await http()
+      .get(api(`/quizzes/${QUIZ_ID}`))
+      .set(authed())
+      .expect(200);
+
+    const quiz = response.body.data;
+    expect(quiz.questions).toHaveLength(3);
+    for (const question of quiz.questions) {
+      expect(question).not.toHaveProperty('explanation');
+      for (const option of question.options) {
+        expect(option).not.toHaveProperty('isCorrect');
+      }
+    }
   });
 
   it('pays the STREAK daily quest reward exactly once with a day-scoped key', async () => {

@@ -37,10 +37,13 @@ export class QuizService {
     const { questions, ...meta } = quiz;
     return {
       ...meta,
+      // Explanations and correctness are deliberately omitted here: they are
+      // only revealed after a submission is graded (see submit()). Sending
+      // them with the quiz would hand the answers to anyone reading the
+      // payload.
       questions: questions.map((question) => ({
         id: question.id,
         prompt: question.prompt,
-        explanation: question.explanation,
         order: question.order,
         options: question.options.map((option) => ({
           id: option.id,
@@ -80,6 +83,36 @@ export class QuizService {
 
     const result = scoreQuiz(quiz.questions, answers);
     const passed = result.totalQuestions > 0 && result.score >= quiz.passingScore;
+
+    // Per-question grading returned to the client AFTER submission, including
+    // the explanation that GET /quizzes/:id intentionally withholds.
+    const selectedByQuestion = new Map(
+      answers.map((answer) => [answer.questionId, answer.optionId]),
+    );
+    const gradedQuestions = [...quiz.questions]
+      .sort((a, b) => a.order - b.order)
+      .map((question) => {
+        const correctOption = question.options.find((option) => option.isCorrect);
+        const selectedOptionId = selectedByQuestion.get(question.id) ?? null;
+        return {
+          questionId: question.id,
+          prompt: question.prompt,
+          selectedOptionId,
+          correctOptionId: correctOption?.id ?? null,
+          isCorrect:
+            selectedOptionId !== null &&
+            selectedOptionId === correctOption?.id,
+          explanation: question.explanation ?? null,
+          options: question.options
+            .slice()
+            .sort((a, b) => a.order - b.order)
+            .map((option) => ({
+              id: option.id,
+              label: option.label,
+              isCorrect: option.isCorrect,
+            })),
+        };
+      });
     const previousPass = passed
       ? await this.prisma.quizAttempt.findFirst({
           where: { userId, quizId, passed: true },
@@ -146,6 +179,7 @@ export class QuizService {
       totalQuestions: result.totalQuestions,
       passed,
       xpAwarded,
+      results: gradedQuestions,
     };
   }
 

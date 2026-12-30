@@ -59,15 +59,63 @@ function buildService() {
 }
 
 describe('QuizService', () => {
-  it('hides correct options when returning a quiz', async () => {
+  it('hides correct options and explanations when returning a quiz', async () => {
     const { service } = buildService();
     const result = await service.getQuiz('quiz-1');
     expect(result.questions).toHaveLength(2);
     for (const question of result.questions) {
+      expect(question).not.toHaveProperty('explanation');
       for (const option of question.options) {
         expect(option).not.toHaveProperty('isCorrect');
       }
     }
+  });
+
+  it('returns per-question grading with explanations only after submit', async () => {
+    const { service } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a2' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+
+    expect(result.results).toHaveLength(2);
+    const first = result.results[0];
+    expect(first).toMatchObject({
+      questionId: 'q1',
+      selectedOptionId: 'a2',
+      correctOptionId: 'a2',
+      isCorrect: true,
+      explanation: 'Basic arithmetic',
+    });
+    expect(first.options.find((o) => o.id === 'a2')?.isCorrect).toBe(true);
+    const second = result.results[1];
+    expect(second).toMatchObject({
+      questionId: 'q2',
+      selectedOptionId: 'b1',
+      correctOptionId: 'b1',
+      isCorrect: true,
+      explanation: null,
+    });
+  });
+
+  it('marks a wrong selection and reports the correct option after submit', async () => {
+    const { service } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a1' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+    expect(result.passed).toBe(false);
+    expect(result.results[0]).toMatchObject({
+      selectedOptionId: 'a1',
+      correctOptionId: 'a2',
+      isCorrect: false,
+    });
   });
 
   it('grades a fully correct attempt and awards XP', async () => {
