@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   FriendRequestStatus,
   NotificationType,
+  Prisma,
   ReportStatus,
   ReportTargetType,
 } from '@prisma/client';
@@ -190,13 +191,30 @@ export class SocialService {
     if (pending) {
       throw new ApiError(HttpStatus.CONFLICT, 'REQUEST_PENDING', 'A friend request is already pending');
     }
-    const request = await this.prisma.friendRequest.create({
-      data: {
-        senderId: userId,
-        receiverId: dto.receiverId,
-        ...(dto.message ? { message: dto.message } : {}),
-      },
-    });
+    let request;
+    try {
+      request = await this.prisma.friendRequest.create({
+        data: {
+          senderId: userId,
+          receiverId: dto.receiverId,
+          ...(dto.message ? { message: dto.message } : {}),
+        },
+      });
+    } catch (error) {
+      // Concurrent request for the same unordered pair won the unique
+      // pending-pair index; report the conflict instead of a 500.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ApiError(
+          HttpStatus.CONFLICT,
+          'REQUEST_PENDING',
+          'A friend request is already pending',
+        );
+      }
+      throw error;
+    }
     await this.notifications.create(
       dto.receiverId,
       NotificationType.FRIEND_REQUEST,
