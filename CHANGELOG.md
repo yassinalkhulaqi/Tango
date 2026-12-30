@@ -7,6 +7,30 @@ All notable changes to CodeBro (Tango) are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Versioned lesson content pipeline: `backend/content/lessons/<lessonId>.json` files validated
+  against an explicit block schema (`src/content/content-schema.ts`), a `content:validate` CLI,
+  Jest schema/file tests and a CI step. The seed loads authored content and falls back to the
+  generated placeholder for unauthored lessons. The first Flutter module (variables/types,
+  functions, control flow) is fully authored with verified runnable Dart examples, common
+  mistakes, exercises and summaries. See `backend/content/README.md`.
+- Quiz feedback contract: `POST /quizzes/:id/attempts` returns per-question grading
+  (`selectedOptionId`, `correctOptionId`, `isCorrect`, `explanation`, options); the Flutter quiz
+  screen now submits the real `{questionId, optionId}` contract, shows server score/XP and a
+  mistake review with explanations, and retries instead of showing fake success.
+- Spaced-repetition review queue and screen (SM-2 scheduler, `/review` API, `/review` route),
+  admin console, notification-preferences UI and dead-route fallbacks integrated onto the
+  `auto/*` stack.
+
+### Fixed
+- XP/streak/quiz reward idempotency under concurrency: daily-quest rewards were keyed only by
+  quest kind (so they stopped paying after the first day) and check-in XP had no idempotency key;
+  both are now UTC-day scoped. A partial unique index on `XPTransaction(userId, reason,
+  referenceId)` plus serialization-retry/unique-violation handling makes double credits
+  impossible; lesson completion is serialized with an advisory lock. Adds 5 real-infrastructure
+  concurrency tests.
+- `GET /quizzes/:id` no longer leaks question explanations before submission.
+
+### Added (earlier unreleased)
 - Unified search: `GET /search?q=&types=&limit=` returns courses, lessons and people in one
   request (published content only, public user fields only, limit capped at 20). The Flutter
   client gains a `/search` screen with 300 ms debounce, stale-response cancellation, persisted

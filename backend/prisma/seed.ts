@@ -4,10 +4,12 @@ import {
   CourseLevel,
   FriendRequestStatus,
   LessonType,
+  Prisma,
   PrismaClient,
 } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { levelFromXp } from '../src/common/xp';
+import { loadLessonContent } from '../src/content/content-loader';
 
 const prisma = new PrismaClient();
 
@@ -227,6 +229,30 @@ async function seedCourses(): Promise<void> {
         const lessonId = `${moduleId}-l${lessonIndex + 1}`;
         const title = moduleEntry.lessons[lessonIndex];
         if (!firstLessonId) firstLessonId = lessonId;
+
+        // Prefer versioned, validated content from content/lessons/<id>.json;
+        // fall back to the generated placeholder for lessons not yet authored.
+        const authored = loadLessonContent(lessonId);
+        const placeholderContent = {
+          blocks: [
+            { type: 'heading', text: title },
+            {
+              type: 'paragraph',
+              text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.`,
+            },
+          ],
+        };
+        const content = authored
+          ? {
+              schemaVersion: authored.schemaVersion,
+              objective: authored.objective,
+              sections: authored.sections,
+              ...(authored.summary ? { summary: authored.summary } : {}),
+            }
+          : placeholderContent;
+        const estimatedMinutes =
+          authored?.estimatedMinutes ?? 5 + lessonIndex;
+
         await prisma.lesson.upsert({
           where: { id: lessonId },
           create: {
@@ -236,24 +262,15 @@ async function seedCourses(): Promise<void> {
             title,
             type: LessonType.READING,
             order: lessonIndex + 1,
-            estimatedMinutes: 5 + lessonIndex,
+            estimatedMinutes,
             xpReward: 20,
-            content: {
-              blocks: [
-                { type: 'heading', text: title },
-                { type: 'paragraph', text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.` },
-              ],
-            },
+            content: content as Prisma.InputJsonValue,
           },
           update: {
             title,
             order: lessonIndex + 1,
-            content: {
-              blocks: [
-                { type: 'heading', text: title },
-                { type: 'paragraph', text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.` },
-              ],
-            },
+            estimatedMinutes,
+            content: content as Prisma.InputJsonValue,
           },
         });
       }
