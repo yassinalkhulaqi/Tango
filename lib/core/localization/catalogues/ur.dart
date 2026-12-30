@@ -216,4 +216,18 @@ const Map<String, String> urduStrings = {
   StringKeys.reviewComplete: 'دہرائی مکمل',
   StringKeys.reviewScore: '{0} از {1} درست',
   StringKeys.reviewRestart: 'دوبارہ دہرائیں',
+  StringKeys.notificationPreferences: 'اطلاعات کی ترجیحات',
+  StringKeys.notificationPreferencesSubtitle:
+      'منتخب کریں کہ کیا اور کب آپ تک پہنچے',
+  StringKeys.inAppChannel: 'ایپ میں',
+  StringKeys.pushChannel: 'پش',
+  StringKeys.quietHours: 'خاموش اوقات',
+  StringKeys.quietHoursSubtitle: 'ان اوقات میں پش اطلاعات بند رکھیں',
+  StringKeys.quietHoursStart: 'سے',
+  StringKeys.quietHoursEnd: 'تک',
+  StringKeys.timezoneLabel: 'ٹائم زون',
+  StringKeys.preferencesSaved: 'ترجیحات محفوظ ہو گئیں',
+  StringKeys.preferencesSaveFailed: 'ترجیح محفوظ نہیں ہو سکی',
+  StringKeys.notificationTypes: 'اطلاعات کی اقسام',
+  StringKeys.comments: 'تبصرے',
 };

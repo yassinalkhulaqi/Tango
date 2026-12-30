@@ -220,4 +220,18 @@ const Map<String, String> spanishStrings = {
   StringKeys.reviewComplete: 'Repaso completado',
   StringKeys.reviewScore: '{0} de {1} correctas',
   StringKeys.reviewRestart: 'Repasar de nuevo',
+  StringKeys.notificationPreferences: 'Preferencias de notificaciones',
+  StringKeys.notificationPreferencesSubtitle: 'Elige qué recibes y cuándo',
+  StringKeys.inAppChannel: 'En la app',
+  StringKeys.pushChannel: 'Push',
+  StringKeys.quietHours: 'Horas de silencio',
+  StringKeys.quietHoursSubtitle:
+      'Silencia las notificaciones push durante estas horas',
+  StringKeys.quietHoursStart: 'Desde',
+  StringKeys.quietHoursEnd: 'Hasta',
+  StringKeys.timezoneLabel: 'Zona horaria',
+  StringKeys.preferencesSaved: 'Preferencias guardadas',
+  StringKeys.preferencesSaveFailed: 'No se pudo guardar la preferencia',
+  StringKeys.notificationTypes: 'Tipos de notificación',
+  StringKeys.comments: 'Comentarios',
 };

@@ -221,4 +221,19 @@ const Map<String, String> frenchStrings = {
   StringKeys.reviewComplete: 'Révision terminée',
   StringKeys.reviewScore: '{0} sur {1} correctes',
   StringKeys.reviewRestart: 'Réviser encore',
+  StringKeys.notificationPreferences: 'Préférences de notifications',
+  StringKeys.notificationPreferencesSubtitle:
+      'Choisissez ce que vous recevez et quand',
+  StringKeys.inAppChannel: 'Dans l’app',
+  StringKeys.pushChannel: 'Push',
+  StringKeys.quietHours: 'Heures calmes',
+  StringKeys.quietHoursSubtitle:
+      'Couper les notifications push pendant ces heures',
+  StringKeys.quietHoursStart: 'De',
+  StringKeys.quietHoursEnd: 'À',
+  StringKeys.timezoneLabel: 'Fuseau horaire',
+  StringKeys.preferencesSaved: 'Préférences enregistrées',
+  StringKeys.preferencesSaveFailed: 'Impossible d’enregistrer la préférence',
+  StringKeys.notificationTypes: 'Types de notifications',
+  StringKeys.comments: 'Commentaires',
 };
