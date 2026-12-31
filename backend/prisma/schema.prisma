@@ -176,6 +176,7 @@ model User {
   postComments           PostComment[]
   notifications          Notification[]
   notificationPreferences NotificationPreference[]
+  reviewItems            ReviewItem[]
   dailyQuests            DailyQuest[]
   auditLogs              AuditLog[]
   mfaRecoveryCodes       MfaRecoveryCode[]
@@ -404,6 +405,7 @@ model Quiz {
   course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   questions QuizQuestion[]
   attempts  QuizAttempt[]
+  reviewItems ReviewItem[]
 
   @@index([courseId])
   @@index([lessonId])
@@ -419,6 +421,7 @@ model QuizQuestion {
 
   quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
   options QuizOption[]
+  reviewItems ReviewItem[]
 
   @@unique([quizId, order])
   @@index([quizId])
@@ -658,6 +661,30 @@ model NotificationPreference {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, type])
+}
+
+/// Spaced-repetition entry for one missed quiz question. The scheduler state
+/// lives here so a review survives across quizzes and devices.
+model ReviewItem {
+  id             String    @id @default(cuid())
+  userId         String
+  quizId         String
+  questionId     String
+  dueAt          DateTime  @default(now())
+  intervalDays   Int       @default(0)
+  ease           Float     @default(2.5)
+  repetitions    Int       @default(0)
+  lapses         Int       @default(0)
+  lastReviewedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz     Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, dueAt])
 }
 
 model DailyQuest {

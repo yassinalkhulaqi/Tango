@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-flutter-m1-l2",
+  "objective": "Write functions with positional, optional and named parameters, and return values.",
+  "estimatedMinutes": 9,
+  "sections": [
+    {
+      "id": "defining-functions",
+      "type": "theory",
+      "title": "Defining functions",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Functions are reusable blocks of code. Dart functions can take positional parameters and return a value. A concise arrow syntax => works when the body is a single expression."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "int add(int a, int b) => a + b;\nString greet(String name, [String? title]) {\n  final prefix = title == null ? '' : '$title ';\n  return 'Hello, $prefix$name!';\n}\nvoid main() {\n  print(add(2, 3));\n  print(greet('Sara'));\n  print(greet('Omar', 'Dr.'));\n}",
+          "caption": "functions.dart — runnable",
+          "runnable": true
+        },
+        {
+          "type": "paragraph",
+          "text": "Square brackets mark optional positional parameters ([String? title]); they default to null when omitted."
+        }
+      ]
+    },
+    {
+      "id": "named-parameters",
+      "type": "theory",
+      "title": "Named parameters",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Flutter widgets use named parameters heavily. Wrap parameters in braces {} and mark required ones with required. Optional named parameters can have a default value."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "String describe({required String name, int age = 0}) => '$name is $age years old';\nvoid main() {\n  print(describe(name: 'Lina', age: 22));\n  print(describe(name: 'Yusuf'));\n}",
+          "caption": "named.dart — runnable",
+          "runnable": true
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "text": "In Flutter you will see const Text('Hi', style: ...): both style and the child are named parameters."
+        }
+      ]
+    },
+    {
+      "id": "practice-even",
+      "type": "exercise",
+      "title": "Try it: isEven",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Write a function bool isEven(int n) that returns n % 2 == 0, then test it on a list with a for-in loop."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "// Starter\n// bool isEven(int n) { ... }\nvoid main() {\n  // for (final n in [1, 2, 3, 4]) { ... }\n}\n",
+          "caption": "Starter"
+        },
+        {
+          "type": "paragraph",
+          "text": "One solution:"
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "bool isEven(int n) => n % 2 == 0;\nvoid main() {\n  for (final n in [1, 2, 3, 4]) {\n    print('$n even? ${isEven(n)}');\n  }\n}",
+          "caption": "Solution — runnable",
+          "runnable": true
+        }
+      ]
+    },
+    {
+      "id": "common-mistake-void",
+      "type": "theory",
+      "title": "Common mistake: missing return type",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "A function with no return value should be typed void. Without a return type Dart infers dynamic, which hides mistakes from the analyzer."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "void log(String message) { print('[log] $message'); }\nvoid main() => log('hi');",
+          "caption": "Use void for side-effect-only functions",
+          "runnable": true
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Functions declare parameter types and a return type.",
+            "Optional positional parameters use []; named parameters use {}.",
+            "required named parameters must be passed; others can have defaults.",
+            "Use void for functions that only perform an action."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can write and call functions with the parameter styles used throughout Flutter."
+  ]
+}

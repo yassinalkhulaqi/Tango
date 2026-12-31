@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/providers.dart';
+import '../domain/quiz_model.dart';
 import 'quiz_dto.dart';
 
 class QuizRepository {
@@ -20,14 +21,17 @@ class QuizRepository {
     }
   }
 
+  /// Submits selected options. Returns the server-graded result, or null when
+  /// the request failed (network/validation) so the UI can offer a retry
+  /// instead of navigating to a fake success screen.
   Future<QuizAttemptResult?> submitAttempt({
     required String quizId,
-    required List<int?> answers,
+    required List<QuizAnswer> answers,
   }) async {
     try {
       final body = await _api.post(
         '/quizzes/$quizId/attempts',
-        data: {'answers': answers},
+        data: {'answers': answers.map((answer) => answer.toJson()).toList()},
       );
       return QuizAttemptResult.fromJson(body);
     } on Object {

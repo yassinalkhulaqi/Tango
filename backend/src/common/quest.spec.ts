@@ -40,7 +40,29 @@ describe('advanceDailyQuest', () => {
     expect(await advance(QuestKind.STREAK, 1, now)).toBe(true);
     expect(await advance(QuestKind.STREAK, 1, now)).toBe(false);
     expect(award).toHaveBeenCalledTimes(1);
-    expect(award).toHaveBeenCalledWith(30, XPReason.DAILY_QUEST, 'STREAK');
+    expect(award).toHaveBeenCalledWith(
+      30,
+      XPReason.DAILY_QUEST,
+      'quest:STREAK:2026-05-10',
+    );
+  });
+
+  it('scopes the reward idempotency key to the UTC day so each day can pay', async () => {
+    // A fresh quest row exists each UTC day; simulate two independent stores.
+    const day1 = buildStore();
+    const day2 = buildStore();
+    await day1.advance(QuestKind.LESSONS, 3, new Date('2026-05-10T12:00:00Z'));
+    await day2.advance(QuestKind.LESSONS, 3, new Date('2026-05-11T12:00:00Z'));
+    expect(day1.award).toHaveBeenCalledWith(
+      30,
+      XPReason.DAILY_QUEST,
+      'quest:LESSONS:2026-05-10',
+    );
+    expect(day2.award).toHaveBeenCalledWith(
+      30,
+      XPReason.DAILY_QUEST,
+      'quest:LESSONS:2026-05-11',
+    );
   });
 
   it('accumulates LESSONS progress up to the target', async () => {
@@ -65,7 +87,11 @@ describe('advanceDailyQuest', () => {
       xpReward: 75,
     });
     await advance(QuestKind.STREAK, 1, now);
-    expect(award).toHaveBeenCalledWith(75, XPReason.DAILY_QUEST, 'STREAK');
+    expect(award).toHaveBeenCalledWith(
+      75,
+      XPReason.DAILY_QUEST,
+      'quest:STREAK:2026-05-10',
+    );
   });
 
   it('keys the quest by UTC day', async () => {

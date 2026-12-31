@@ -4,6 +4,7 @@ import {
   BadgeCriteriaType,
   EnrollmentStatus,
   NotificationType,
+  Prisma,
   XPReason,
 } from '@prisma/client';
 import { ApiError } from '../../common/api-error';
@@ -66,9 +67,21 @@ export class AchievementsService {
     for (const badge of locked) {
       if (!this.qualifies(badge, counters, user.xp, user.longestStreak)) continue;
 
-      await this.prisma.userBadge.create({
-        data: { userId, badgeId: badge.id },
-      });
+      try {
+        await this.prisma.userBadge.create({
+          data: { userId, badgeId: badge.id },
+        });
+      } catch (error) {
+        // A concurrent evaluation unlocked the same badge first (unique
+        // user/badge constraint). Skip the duplicate award/notification.
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          continue;
+        }
+        throw error;
+      }
       await this.xp.award(
         userId,
         badge.xpReward,

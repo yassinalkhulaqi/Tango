@@ -1,4 +1,5 @@
 import { Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -13,6 +14,8 @@ export class StreaksController {
 
   @Post('check-in')
   @HttpCode(HttpStatus.OK)
+  // Check-in is once per day; allow generous retries but stop scripted spam.
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
   @ApiOperation({ summary: 'Check in for today and advance the streak' })
   async checkIn(@CurrentUser() user: AuthUser) {
     return { data: await this.streaks.checkIn(user.id) };

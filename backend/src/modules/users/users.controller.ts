@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { Role } from '@prisma/client';
 import {
   ApiBearerAuth,
@@ -52,6 +53,8 @@ export class UsersController {
 
   @Post('me/avatar')
   @HttpCode(HttpStatus.OK)
+  // Uploads are expensive (multipart + image sniffing); cap per account/IP.
+  @Throttle({ default: { limit: 6, ttl: 60_000 } })
   @UseInterceptors(
     // Multer's default storage keeps the file in memory; the size limit is
     // enforced here and re-checked in the service.

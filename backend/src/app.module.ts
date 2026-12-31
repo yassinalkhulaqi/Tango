@@ -22,6 +22,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ProgressModule } from './modules/progress/progress.module';
 import { QuizModule } from './modules/quiz/quiz.module';
 import { SearchModule } from './modules/search/search.module';
+import { ReviewModule } from './modules/review/review.module';
 import { SocialModule } from './modules/social/social.module';
 import { StreaksModule } from './modules/streaks/streaks.module';
 import { UsersModule } from './modules/users/users.module';
@@ -59,6 +60,7 @@ import { XpModule } from './modules/xp/xp.module';
     ProgressModule,
     QuizModule,
     SearchModule,
+    ReviewModule,
     LeaderboardModule,
     MediaModule,
     MetricsModule,

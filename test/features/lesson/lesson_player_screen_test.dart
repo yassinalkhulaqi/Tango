@@ -6,11 +6,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tango/core/localization/app_locale.dart';
 import 'package:tango/core/localization/app_localizations.dart';
+import 'package:tango/core/network/api_client.dart';
 import 'package:tango/features/lesson_interactive/data/lesson_repository.dart';
 import 'package:tango/features/lesson_interactive/domain/lesson_models.dart';
 import 'package:tango/features/lesson_interactive/presentation/screens/lesson_player_screen.dart';
+import 'package:tango/features/progress/data/progress_repository.dart';
 
 const _lessonId = 'lesson-1';
+
+/// Records completion calls without touching the network.
+class FakeProgressRepository extends ProgressRepository {
+  FakeProgressRepository() : super(ApiClient(baseUrl: 'http://localhost'));
+
+  final List<String> completedLessonIds = [];
+  bool shouldFail = false;
+
+  @override
+  Future<bool> completeLesson(String lessonId) async {
+    if (shouldFail) throw StateError('network down');
+    completedLessonIds.add(lessonId);
+    return true;
+  }
+}
 
 LessonSection _section(String id, SectionType type, {String code = ''}) {
   return LessonSection(
@@ -53,9 +70,14 @@ Lesson _lesson() {
   );
 }
 
-Widget _app(List<Override> overrides) {
+Widget _app(List<Override> overrides, {ProgressRepository? progress}) {
   return ProviderScope(
-    overrides: overrides,
+    overrides: [
+      progressRepositoryProvider.overrideWithValue(
+        progress ?? FakeProgressRepository(),
+      ),
+      ...overrides,
+    ],
     child: MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.delegates,
@@ -173,7 +195,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await _pumpWidget(tester, _app([_lessonOverride(() async => _lesson())]));
+    final progress = FakeProgressRepository();
+    await _pumpWidget(
+      tester,
+      _app([_lessonOverride(() async => _lesson())], progress: progress),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Next Section'));
@@ -197,9 +223,12 @@ void main() {
     expect(find.text('Complete Lesson · XP Earned'), findsOneWidget);
 
     await tester.tap(find.text('Complete Lesson · XP Earned'));
+    // Let the async completion call resolve and the overlay appear.
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('+50 XP'), findsNWidgets(2));
+    expect(progress.completedLessonIds, [_lessonId]);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

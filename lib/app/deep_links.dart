@@ -18,10 +18,12 @@ class DeepLinkParser {
     'profile',
     'leaderboard',
     'notifications',
+    'notification-preferences',
     'achievements',
     'social',
     'quiz',
     'search',
+    'review',
     'playground',
   };
 

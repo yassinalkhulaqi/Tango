@@ -7,10 +7,12 @@
 
 ## Run state
 
-- **Current branch:** `feat/search` (complete, pushed)
-- **Next step:** start `feat/admin-console` from `main`
-- **Branches pushed this run:** 1 (`feat/search`)
-- **Commits made this run:** 7 (`git rev-list --count main..feat/search`)
+- **Current line:** the `auto/NN-topic` stacked branch program (see `~/tango-state.md`).
+  Base is `feat/search` @ `4effedb`; `auto/01-xp-idempotency` is pushed and
+  `auto/02-integrate-review` integrates `feat/adaptive-review` + `feat/review-screen`.
+- **Prior parallel run branches (all pushed):** `feat/search`, `feat/admin-console`,
+  `feat/notification-preferences-ui`, `fix/dead-route-fallbacks`, `feat/adaptive-review`,
+  `feat/review-screen`.
 
 ## Master backlog (this run)
 
@@ -19,9 +21,9 @@ Status: todo | in-progress | pushed | blocked
 | # | Branch | Theme | Status |
 |---|---|---|---|
 | 1 | `feat/search` | Unified search API + client search screen (debounce, history, sections) | pushed |
-| 2 | `feat/admin-console` | Client admin surface for reports/suspension APIs | todo |
-| 3 | `feat/notification-preferences-ui` | Client UI for the preferences matrix + quiet hours | todo |
-| 4 | `feat/adaptive-review` | Spaced-repetition review queue for missed quiz questions | todo |
+| 2 | `feat/admin-console` | Client admin surface for reports/suspension APIs | pushed (integration pending) |
+| 3 | `feat/notification-preferences-ui` | Client UI for the preferences matrix + quiet hours | pushed (integration pending) |
+| 4 | `feat/adaptive-review` | Spaced-repetition review queue for missed quiz questions | merged into `auto/02` |
 | 5 | `feat/certificates` | Course-completion certificate with verifiable page | todo |
 | 6 | `feat/ai-assistant` | AI learning assistant (provider abstraction, mock in tests, chat UI) | todo |
 | 7 | `feat/code-sandbox` | Feature-flagged code execution behind a runner abstraction | todo |
@@ -61,6 +63,30 @@ Status: todo | in-progress | pushed | blocked
   300 ms debounce, stale-response cancellation, persisted history chips, sectioned results and
   idle/loading/empty/error states; 7 localized strings × 6 locales; 20 new tests
   (6 backend unit + 1 e2e + 11 client unit + 3 widget).
+
+- `feat/admin-console` - Flutter admin console at `/admin` (role-gated from the profile page):
+  reports queue with resolve/dismiss, account list with suspension filter + suspend/reinstate
+  dialog, audit-trail tab. Client models/repository over the existing admin APIs, `UserProfile`
+  now carries `role`, 18 strings × 6 locales, 9 new tests (5 repository + 4 widget).
+
+- `feat/notification-preferences-ui` - client models/repository/controller over the
+  notification-preference API (optimistic toggles that revert on failure), a screen at
+  `/notification-preferences` with the per-type in-app/push matrix, quiet-hours window and
+  timezone, 13 strings × 6 locales, 8 tests (repository, controller, widget).
+
+- `fix/dead-route-fallbacks` - removed the silent 'flutter-basics'/'dart-basics' route fallbacks;
+  missing ids render a friendly MissingRouteView, `/quiz/:id` added (query form kept), 2 widget
+  tests.
+
+- `feat/adaptive-review` - pure SM-2-style scheduler (6 tests), `ReviewItem` model + migration,
+  `GET /review`, `GET /review/stats`, `POST /review/:id/answer`, quiz submissions feed the queue
+  best-effort (8 service tests + 2 quiz integration tests), OpenAPI regenerated. Client UI is the
+  follow-up `feat/review-screen`.
+
+- `feat/review-screen` (depends on `feat/adaptive-review`) - Flutter review session at `/review`:
+  typed models/repository, session controller (reveal, grade, advance, summary, restart, failure
+  handling), progress + option feedback + explanation, profile entry, 11 strings x 6 locales,
+  11 tests.
 
 ## Earlier work (already on `main`)
 

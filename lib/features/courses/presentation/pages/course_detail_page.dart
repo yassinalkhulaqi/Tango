@@ -1,22 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../data/course_catalog_repository.dart';
 import '../../domain/course_model.dart';
-import '../../../progress/data/progress_repository.dart';
 import '../widgets/lesson_item.dart';
 
-class CourseDetailPage extends StatelessWidget {
+class CourseDetailPage extends ConsumerWidget {
   final Course course;
 
-  const CourseDetailPage({super.key, required this.course});
+  /// Optional navigation override (used by widget tests). When null the page
+  /// navigates to the real `/lesson/:id` route.
+  final void Function(String lessonId)? onOpenLesson;
+
+  const CourseDetailPage({super.key, required this.course, this.onOpenLesson});
+
+  void _openLesson(BuildContext context, String lessonId) {
+    final override = onOpenLesson;
+    if (override != null) {
+      override(lessonId);
+      return;
+    }
+    context.push('/lesson/$lessonId');
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Courses from the list endpoint carry no embedded lessons; load the
+    // ordered curriculum from the course's slug.
+    final hasEmbedded = course.lessons.isNotEmpty;
+    final curriculum = hasEmbedded
+        ? null
+        : ref.watch(courseLessonsProvider(course.slugOrId));
+    final curriculumLessons = curriculum?.value ?? const <Lesson>[];
+    final lessons = hasEmbedded ? course.lessons : curriculumLessons;
+    final effectiveCount = course.lessonCount > 0
+        ? course.lessonCount
+        : lessons.length;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
@@ -24,15 +49,30 @@ class CourseDetailPage extends StatelessWidget {
           _buildAppBar(context),
           SliverPadding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildHeader(context)),
+            sliver: SliverToBoxAdapter(
+              child: _buildHeader(
+                context,
+                effectiveCount,
+                lessons.isEmpty ? null : lessons.first.id,
+              ),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildProgressSection(context)),
+            sliver: SliverToBoxAdapter(
+              child: _buildProgressSection(context, effectiveCount),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            sliver: SliverToBoxAdapter(child: _buildLessonsSection(context)),
+            sliver: SliverToBoxAdapter(
+              child: _buildLessonsSection(
+                context,
+                ref,
+                lessons: lessons,
+                curriculum: curriculum,
+              ),
+            ),
           ),
           const SliverPadding(
             padding: EdgeInsets.only(bottom: AppSpacing.huge),
@@ -111,7 +151,11 @@ class CourseDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(
+    BuildContext context,
+    int effectiveCount,
+    String? firstLessonId,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -124,15 +168,9 @@ class CourseDetailPage extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            _buildStatChip(
-              '${course.lessonCount} lessons',
-              Icons.menu_book_rounded,
-            ),
+            _buildStatChip('$effectiveCount lessons', Icons.menu_book_rounded),
             const SizedBox(width: AppSpacing.sm),
-            _buildStatChip(
-              '+${course.lessonCount * 50} XP',
-              Icons.bolt_rounded,
-            ),
+            _buildStatChip('+${effectiveCount * 20} XP', Icons.bolt_rounded),
             const SizedBox(width: AppSpacing.sm),
             _buildStatChip('Beginner', Icons.school_rounded),
           ],
@@ -172,13 +210,8 @@ class CourseDetailPage extends StatelessWidget {
             width: double.infinity,
             height: 52,
             child: ElevatedButton.icon(
-              onPressed: course.lessons.isNotEmpty
-                  ? () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            LessonPlayerPage(lesson: course.lessons.first),
-                      ),
-                    )
+              onPressed: firstLessonId != null
+                  ? () => _openLesson(context, firstLessonId)
                   : null,
               icon: const Icon(Icons.play_arrow_rounded, size: 20),
               label: const Text(
@@ -230,7 +263,11 @@ class CourseDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressSection(BuildContext context) {
+  Widget _buildProgressSection(BuildContext context, int totalLessons) {
+    final completed = course.progress.round();
+    final ratio = totalLessons <= 0
+        ? 0.0
+        : (course.progress / totalLessons).clamp(0.0, 1.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,9 +279,7 @@ class CourseDetailPage extends StatelessWidget {
         ClipRRect(
           borderRadius: AppRadius.circular(AppRadius.md),
           child: LinearProgressIndicator(
-            value:
-                course.progress /
-                course.lessonCount.clamp(1, course.lessonCount),
+            value: ratio,
             minHeight: 8,
             backgroundColor: AppColors.cardBorder,
             valueColor: const AlwaysStoppedAnimation(AppColors.primaryBlue),
@@ -255,13 +290,13 @@ class CourseDetailPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${course.progress.toInt()} / ${course.lessonCount}',
+              '$completed / $totalLessons',
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
             Text(
-              '${(course.completionPercent * 100).round()}%',
+              '${(ratio * 100).round()}%',
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.primaryBlue,
                 fontWeight: FontWeight.w700,
@@ -273,7 +308,13 @@ class CourseDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildLessonsSection(BuildContext context) {
+  Widget _buildLessonsSection(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<Lesson> lessons,
+    required AsyncValue<List<Lesson>>? curriculum,
+  }) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -281,11 +322,11 @@ class CourseDetailPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Lessons',
+              l10n.lessons,
               style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
             ),
             Text(
-              '${course.lessons.length} lessons',
+              '${lessons.length} ${l10n.lessons.toLowerCase()}',
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -294,39 +335,39 @@ class CourseDetailPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: course.lessons.isNotEmpty ? course.lessons.length : 6,
-          itemBuilder: (context, index) {
-            if (course.lessons.isNotEmpty) {
+        if (lessons.isNotEmpty)
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: lessons.length,
+            itemBuilder: (context, index) {
               return LessonItem(
-                lesson: course.lessons[index],
+                lesson: lessons[index],
                 index: index,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        LessonPlayerPage(lesson: course.lessons[index]),
-                  ),
-                ),
+                onTap: () => _openLesson(context, lessons[index].id),
               );
-            }
-            return LessonItem(
-              lesson: Lesson(
-                id: 'lesson_$index',
-                title: index == 0
-                    ? 'Introduction to ${course.title}'
-                    : 'Lesson ${index + 1}',
-                description:
-                    'Start your ${course.category.toLowerCase()} journey',
-                isLocked: index > 0,
-                xpReward: 50,
+            },
+          )
+        else if (curriculum?.isLoading ?? false)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (curriculum?.hasError ?? false)
+          _CurriculumError(
+            onRetry: () =>
+                ref.invalidate(courseLessonsProvider(course.slugOrId)),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: Text(
+              l10n.noQuestions,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
               ),
-              index: index,
-              onTap: () {},
-            );
-          },
-        ),
+            ),
+          ),
       ],
     );
   }
@@ -351,165 +392,29 @@ class CourseDetailPage extends StatelessWidget {
   }
 }
 
-class LessonPlayerPage extends ConsumerStatefulWidget {
-  final Lesson lesson;
-
-  const LessonPlayerPage({super.key, required this.lesson});
-
-  @override
-  ConsumerState<LessonPlayerPage> createState() => _LessonPlayerPageState();
-}
-
-class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
-  bool _saving = false;
-
-  Future<void> _complete() async {
-    if (_saving) return;
-    setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
-    try {
-      await ref
-          .read(progressRepositoryProvider)
-          .completeLesson(widget.lesson.id);
-      ref.invalidate(homeDashboardProvider);
-      if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.completed)));
-      }
-    } on Object {
-      if (mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.errorMessage)));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
+class _CurriculumError extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _CurriculumError({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final lesson = widget.lesson;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(lesson.title, style: AppTextStyles.titleMedium),
-        centerTitle: false,
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: AppLocalizations.of(context).back,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Column(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    lesson.description,
-                    style: AppTextStyles.bodyLarge.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
-                      borderRadius: AppRadius.circular(AppRadius.xl),
-                      border: Border.all(color: AppColors.cardBorder, width: 1),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.code_rounded,
-                              color: AppColors.primaryYellow,
-                              size: 20,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                l10n.codeExample,
-                                style: AppTextStyles.labelLarge.copyWith(
-                                  color: AppColors.primaryYellow,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'print("Hello, CodeBro!")',
-                          style: const TextStyle(
-                            fontFamily: 'FiraCode',
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
-                            height: 1.6,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    lesson.title,
-                    style: AppTextStyles.titleMedium.copyWith(fontSize: 18),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'In this lesson you will learn the fundamentals of ${lesson.title.toLowerCase()}. '
-                    'Complete the interactive exercises below to earn XP and level up.',
-                    style: AppTextStyles.bodyLarge.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.7,
-                    ),
-                  ),
-                ],
-              ),
+          Text(
+            l10n.errorMessage,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: const Border(
-                top: BorderSide(color: AppColors.cardBorder, width: 1),
-              ),
-              boxShadow: [AppShadows.soft],
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
-                onPressed: _saving ? null : _complete,
-                icon: const Icon(Icons.check_rounded, size: 20),
-                label: Text(
-                  l10n.markComplete,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.green,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.circular(AppRadius.xl),
-                  ),
-                ),
-              ),
-            ),
+          const SizedBox(height: AppSpacing.sm),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: Text(l10n.retry),
           ),
         ],
       ),

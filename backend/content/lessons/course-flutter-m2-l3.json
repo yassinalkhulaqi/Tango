@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-flutter-m2-l3",
+  "objective": "Arrange widgets with Row, Column, Expanded, padding and scrolling lists, and fix overflow errors.",
+  "estimatedMinutes": 11,
+  "sections": [
+    {
+      "id": "axes",
+      "type": "theory",
+      "title": "Row, Column and the two axes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Row arranges children horizontally; Column vertically. mainAxisAlignment controls the main axis, crossAxisAlignment the perpendicular axis. By default a Column stretches children to the maximum width and a Row sizes itself to its children."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "Column(\n  mainAxisAlignment: MainAxisAlignment.center,\n  crossAxisAlignment: CrossAxisAlignment.start,\n  children: const [\n    Text('First'),\n    SizedBox(height: 8),\n    Text('Second'),\n  ],\n)",
+          "caption": "column.dart"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use SizedBox for fixed gaps, Padding for insets, and Expanded/Flexible to share remaining space. Expanded must be a descendant of Row, Column or Flex."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "Row(\n  children: [\n    const Icon(Icons.label),\n    const SizedBox(width: 8),\n    Expanded(child: Text('A long label that can wrap instead of overflowing')),\n    const Icon(Icons.chevron_right),\n  ],\n)",
+          "caption": "Expanded prevents horizontal overflow"
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "type": "theory",
+      "title": "Scrolling lists",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A Column with many children is not scrollable and can overflow. For long or dynamic content use ListView. ListView.builder builds only visible items and is the efficient choice."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "ListView.builder(\n  padding: const EdgeInsets.all(16),\n  itemCount: lessons.length,\n  itemBuilder: (context, i) => ListTile(\n    leading: CircleAvatar(child: Text('${i + 1}')),\n    title: Text(lessons[i].title),\n    trailing: const Icon(Icons.chevron_right),\n  ),\n)",
+          "caption": "list_view_builder.dart"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Putting an unbounded ListView inside a Column causes a layout error. Wrap it in Expanded, or set shrinkWrap: true with NeverScrollableScrollPhysics when it lives inside another scroll view."
+        }
+      ]
+    },
+    {
+      "id": "common-mistake",
+      "type": "theory",
+      "title": "Common mistake: the yellow-black stripe",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "A RenderFlex overflowed message means children need more space than the axis allows. Fix it by wrapping text in Expanded/Flexible, reducing fixed sizes, making the parent scrollable, or using FittedBox for a single line."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "// Problem: long Text inside a Row without Expanded.\nRow(children: [Icon(Icons.info), Text('very long text...')]);\n\n// Fix: let the text take the remaining width and wrap.\nRow(children: [\n  Icon(Icons.info),\n  SizedBox(width: 8),\n  Expanded(child: Text('very long text...')),\n]);",
+          "caption": "Fixing a Row overflow"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: a lesson card",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Build a Card containing a Row: a numbered CircleAvatar, an Expanded Column with a title and a subtitle, and a trailing Icon. Add 12 px padding around the Card."
+        },
+        {
+          "type": "paragraph",
+          "text": "Solution:"
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "Card(\n  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),\n  child: Padding(\n    padding: const EdgeInsets.all(12),\n    child: Row(\n      children: [\n        const CircleAvatar(child: Text('1')),\n        const SizedBox(width: 12),\n        Expanded(\n          child: Column(\n            crossAxisAlignment: CrossAxisAlignment.start,\n            children: const [\n              Text('Variables', style: TextStyle(fontWeight: FontWeight.w700)),\n              SizedBox(height: 2),\n              Text('Types, null safety and final', maxLines: 1, overflow: TextOverflow.ellipsis),\n            ],\n          ),\n        ),\n        const Icon(Icons.chevron_right),\n      ],\n    ),\n  ),\n)",
+          "caption": "lesson_card.dart"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Row/Column layout children along main and cross axes.",
+            "Expanded/Flexible distribute remaining space and prevent overflow.",
+            "ListView.builder lazily builds long lists.",
+            "An overflow stripe means give content less fixed space or make it scroll."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can build responsive, scrollable Flutter layouts."
+  ]
+}

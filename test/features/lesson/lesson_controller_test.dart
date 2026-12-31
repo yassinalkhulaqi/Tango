@@ -116,6 +116,8 @@ void main() {
       expect(controller.currentSectionIndex, 1);
       expect(controller.currentSection.id, 'code');
       expect(controller.currentCode, 'print("b");');
+      // Advancing records the section the learner just read.
+      expect(controller.progress.sectionCompletion['theory'], isTrue);
     });
 
     test('previousSection goes back and stops at the first section', () {

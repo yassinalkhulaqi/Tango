@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m1-l2",
+  "objective": "Describe how traffic moves across a network and apply segmentation and least-exposure principles.",
+  "estimatedMinutes": 9,
+  "sections": [
+    {
+      "id": "models",
+      "type": "theory",
+      "title": "Ports, protocols and name resolution",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A client connects to an IP address and a port. TCP provides reliable, ordered connections; UDP is faster and connectionless. DNS resolves names to addresses; HTTP runs on top of TLS (HTTPS) for encrypted web traffic."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 5432 PostgreSQL, 6379 Redis.",
+            "Ports below 1024 are well-known services; databases and caches should never be public."
+          ]
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "# Read-only inspection on a host you administer:\nss -tulpn          # listening TCP/UDP sockets and processes\nufw status verbose # firewall rules (Ubuntu)",
+          "caption": "Observe listening services"
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "type": "theory",
+      "title": "Segmentation and least exposure",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place public web servers in a DMZ, application servers on a private network, and databases/caches on a restricted subnet reachable only from the application tier. A firewall or security group denies everything except required flows."
+        },
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Network Address Translation (NAT) hides internal addresses but is not a security boundary. Every exposed port and every outbound-capable workload still needs authentication and patching."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "code": "# Example allow-list intent (not a copy-paste rule set):\n# allow 443  -> web tier from anywhere\n# allow 3000 -> API only from the web tier\n# allow 5432 -> PostgreSQL only from the API tier\n# deny  everything else",
+          "caption": "Tiered firewall intent"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: follow one request",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Trace https://app.example.com/courses: the browser asks DNS for the address, opens a TCP connection to port 443, negotiates TLS, sends an HTTP request with a bearer token, the API authorizes it, then queries the database on a private port."
+        },
+        {
+          "type": "paragraph",
+          "text": "At each step ask: who can read this, who can change it, and what happens if this component is compromised?"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Know your ports and protocols; databases are not public services.",
+            "Segment tiers and default to deny.",
+            "Encryption (TLS) protects data in transit; it does not authorize users."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can reason about network exposure and segmentation."
+  ]
+}

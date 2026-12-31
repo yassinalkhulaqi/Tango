@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m2-l2",
+  "objective": "Choose appropriate cryptography for data in transit and at rest and avoid common crypto mistakes.",
+  "estimatedMinutes": 9,
+  "sections": [
+    {
+      "id": "concepts",
+      "type": "theory",
+      "title": "Hashing, symmetric and asymmetric crypto",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Hashing is one-way and fingerprints data (integrity, password storage with salt).",
+            "Symmetric encryption uses one shared key (fast for large data).",
+            "Asymmetric encryption uses a public/private key pair (key exchange, signatures).",
+            "TLS combines both: asymmetric cryptography negotiates a shared symmetric key."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Do not invent or modify cryptographic algorithms. Use well-reviewed libraries and current primitives (for example AES-GCM, TLS 1.2+, bcrypt/Argon2 for passwords)."
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "type": "theory",
+      "title": "In transit and at rest",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Encrypt traffic with TLS and redirect HTTP to HTTPS. Protect secrets with environment variables or a secret manager, not source code. Encrypt sensitive fields at rest and restrict database access."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "code": "# Security response headers (examples):\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nContent-Security-Policy: default-src 'self'",
+          "caption": "Defensive browser headers"
+        },
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Hard-coded API keys, committed .env files and shared database passwords turn one source leak into full compromise. Rotate any secret that was ever committed."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: classify the data",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "For passwords, session tokens, an email address and a public course title, choose: salted hash, encrypted random token at rest, TLS + field-level protection as needed, and no special protection for public content."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Hashing is not encryption; passwords need salted slow hashes.",
+            "Use TLS for transit and protect keys as carefully as data.",
+            "Never roll your own crypto or commit secrets."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can select basic protections for different data types."
+  ]
+}

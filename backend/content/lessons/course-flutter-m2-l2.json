@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-flutter-m2-l2",
+  "objective": "Manage local interaction state with StatefulWidget, setState and the State lifecycle.",
+  "estimatedMinutes": 10,
+  "sections": [
+    {
+      "id": "stateful-basics",
+      "type": "theory",
+      "title": "StatefulWidget and State",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A StatefulWidget pairs a lightweight widget with a long-lived State object. The State holds mutable values and calls setState to tell the framework to run build again."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "class Counter extends StatefulWidget {\n  const Counter({super.key});\n\n  @override\n  State<Counter> createState() => _CounterState();\n}\n\nclass _CounterState extends State<Counter> {\n  int _count = 0;\n\n  void _increment() {\n    setState(() {\n      _count++;\n    });\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Column(\n      mainAxisSize: MainAxisSize.min,\n      children: [\n        Text('$_count', style: Theme.of(context).textTheme.displayMedium),\n        ElevatedButton(onPressed: _increment, child: const Text('Add')),\n      ],\n    );\n  }\n}",
+          "caption": "counter.dart — the canonical setState example"
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "text": "Put mutable fields in the State class, not in the widget. The widget is rebuilt often; the State object survives those rebuilds."
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "type": "theory",
+      "title": "Lifecycle in one minute",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "createState creates the State once.",
+            "initState runs once when the State is inserted; subscribe to streams here.",
+            "build runs on every setState and dependency change.",
+            "dispose runs once when the widget is removed; cancel controllers and subscriptions here."
+          ]
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "class _TimerState extends State<TimerWidget> {\n  late final Stopwatch _watch;\n\n  @override\n  void initState() {\n    super.initState();\n    _watch = Stopwatch()..start();\n  }\n\n  @override\n  void dispose() {\n    _watch.stop(); // release resources\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) => Text('${_watch.elapsedMilliseconds} ms');\n}",
+          "caption": "Release resources in dispose"
+        }
+      ]
+    },
+    {
+      "id": "common-mistake",
+      "type": "theory",
+      "title": "Common mistakes",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Calling setState after the widget was removed throws. Guard async callbacks with if (!mounted) return; before setState."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "Future<void> _load() async {\n  final data = await repository.fetch();\n  if (!mounted) return; // widget may be gone after the await\n  setState(() => _data = data);\n}",
+          "caption": "Always check mounted after an await"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Do not call setState inside build. It schedules another build and can loop forever; update state from event handlers or async callbacks."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: a like button",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Build a StatefulWidget LikeButton with bool _liked = false and int _likes. Tapping toggles _liked and adds or removes one like inside a single setState."
+        },
+        {
+          "type": "paragraph",
+          "text": "Solution sketch:"
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "class LikeButton extends StatefulWidget {\n  const LikeButton({super.key, this.initialLikes = 0});\n  final int initialLikes;\n\n  @override\n  State<LikeButton> createState() => _LikeButtonState();\n}\n\nclass _LikeButtonState extends State<LikeButton> {\n  late int _likes = widget.initialLikes;\n  bool _liked = false;\n\n  void _toggle() => setState(() {\n    _liked = !_liked;\n    _likes += _liked ? 1 : -1;\n  });\n\n  @override\n  Widget build(BuildContext context) {\n    return TextButton.icon(\n      onPressed: _toggle,\n      icon: Icon(_liked ? Icons.favorite : Icons.favorite_border),\n      label: Text('$_likes'),\n    );\n  }\n}",
+          "caption": "like_button.dart"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "StatefulWidget + State hold mutable UI state.",
+            "Wrap mutations in setState so build runs again.",
+            "Initialize and clean up resources in initState/dispose.",
+            "Check mounted after awaits before calling setState."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can build interactive widgets with local state."
+  ]
+}

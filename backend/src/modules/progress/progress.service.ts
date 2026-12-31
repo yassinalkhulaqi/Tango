@@ -53,28 +53,37 @@ export class ProgressService {
       throw new ApiError(HttpStatus.NOT_FOUND, 'LESSON_NOT_FOUND', 'Lesson not found');
     }
 
-    const previous = await this.prisma.lessonProgress.findUnique({
-      where: { userId_lessonId: { userId, lessonId } },
-    });
-    const nowCompleted = !previous?.completed;
+    // Serialize concurrent completion requests for the same user+lesson.
+    // Without the lock, two parallel requests both observe "not completed"
+    // and both advance quests / attempt counters. The XP ledger unique index
+    // is the backstop for XP; the lock keeps progress and quests consistent.
+    const completion = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`lesson-complete:${userId}:${lessonId}`}))`;
+      const previous = await tx.lessonProgress.findUnique({
+        where: { userId_lessonId: { userId, lessonId } },
+      });
+      const nowCompleted = !previous?.completed;
 
-    await this.prisma.lessonProgress.upsert({
-      where: { userId_lessonId: { userId, lessonId } },
-      create: {
-        userId,
-        lessonId,
-        completed: true,
-        attempts: 1,
-        completedAt: new Date(),
-        ...(dto.codeSnapshot ? { codeSnapshot: dto.codeSnapshot } : {}),
-      },
-      update: {
-        completed: true,
-        attempts: { increment: 1 },
-        completedAt: previous?.completedAt ?? new Date(),
-        ...(dto.codeSnapshot ? { codeSnapshot: dto.codeSnapshot } : {}),
-      },
+      await tx.lessonProgress.upsert({
+        where: { userId_lessonId: { userId, lessonId } },
+        create: {
+          userId,
+          lessonId,
+          completed: true,
+          attempts: 1,
+          completedAt: new Date(),
+          ...(dto.codeSnapshot ? { codeSnapshot: dto.codeSnapshot } : {}),
+        },
+        update: {
+          completed: true,
+          attempts: { increment: 1 },
+          completedAt: previous?.completedAt ?? new Date(),
+          ...(dto.codeSnapshot ? { codeSnapshot: dto.codeSnapshot } : {}),
+        },
+      });
+      return { nowCompleted };
     });
+    const nowCompleted = completion.nowCompleted;
 
     let xpAwarded = 0;
     if (nowCompleted) {
