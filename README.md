@@ -13,14 +13,35 @@ badges, leaderboards and a social feed - delivered by a Flutter client and a Nes
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-482%20client%20%C2%B7%20283%20backend%20%C2%B7%2023%20e2e-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-559%20client%20%C2%B7%20326%20backend%20%C2%B7%2030%20e2e-brightgreen)](#testing)
 
-[Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) ·
+[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) ·
 [Testing](#testing) · [Security](#security) · [Docs](#documentation) · [Contributing](#contributing)
 
 </div>
 
 ---
+
+## Screenshots
+
+Real captures from the Flutter **web** build talking to the NestJS API against seeded
+PostgreSQL + Redis (demo account). The same UI ships to Android/iOS.
+
+<p align="center">
+  <img src="docs/screenshots/01-onboarding.png" alt="Onboarding" width="150"/>
+  <img src="docs/screenshots/02-home.png" alt="Home dashboard" width="150"/>
+  <img src="docs/screenshots/03-courses.png" alt="Course catalog" width="150"/>
+  <img src="docs/screenshots/04-course.png" alt="Flutter course" width="150"/>
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-lesson.png" alt="Authored lesson with code block" width="150"/>
+  <img src="docs/screenshots/06-quiz.png" alt="Quiz question" width="150"/>
+  <img src="docs/screenshots/07-leaderboard.png" alt="Leaderboard" width="150"/>
+  <img src="docs/screenshots/08-profile.png" alt="Profile and stats" width="150"/>
+</p>
+
+> Captures are regenerated with a headless browser against the local stack; see
+> `docs/screenshots/README.md`.
 
 ## Why CodeBro?
 
@@ -35,17 +56,20 @@ The repository is named `Tango`; the product is **CodeBro**.
 
 | | |
 |---|---|
-| **Learn by building** | Course catalog → modules → lessons with theory, code blocks, exercises, an interactive editor and a playground |
-| **Gamification that is earned** | Transactional XP ledger with levels, daily streaks with freezes, badges, daily quests, weekly/monthly/all-time/friends leaderboards |
-| **Social** | Friend requests, friends, posts, likes and comments |
-| **Developer-native UI** | Tokenized design system, dark IDE theme, glassmorphism, purposeful motion, Inter + Fira Code typography |
+| **Learn by building** | Course catalog → modules → rich lessons (objectives, code, callouts, exercises, summaries), server-graded quizzes with explanations, and a spaced-repetition review queue |
+| **Real curriculum** | Two fully authored courses — **Flutter Fundamentals** (7 lessons, verified Dart/Flutter examples) and **Cybersecurity Essentials** (7 defensive lessons) — as versioned, schema-validated content files |
+| **Gamification that is earned** | Transactional XP ledger with idempotent awards, levels, daily streaks with freezes, badges, daily quests, weekly/monthly/all-time/friends leaderboards |
+| **Social** | Friend requests, friends, posts, likes and comments, with blocking and reporting |
+| **Developer-native UI** | Tokenized design system, dark IDE theme, purposeful motion, Inter + Fira Code typography |
 | **Global by default** | 6 locales, complete RTL mirroring, locale-aware numbers and dates |
 | **Accessible** | Semantic labels, focus order, 48 dp targets, reduced-motion and font-scaling support |
 | **Secure accounts** | JWT access + rotating refresh tokens, TOTP two-factor auth with recovery codes, login lockout, password reset, session management, data export and account deletion |
 | **Production-shaped API** | Versioned REST API, validation everywhere, rate limiting, audit trail, health probes, OpenAPI contract, Redis-backed leaderboards with PostgreSQL fallback |
 
 > **Scope honesty:** the AI assistant chat and a real code-execution sandbox are planned, not
-> shipped - the playground is an honest preview. Everything else in the table works end to end.
+> shipped — the in-app code area is a reader/preview and never runs user code on the server.
+> The core learning loop (catalog → authored lesson → server-graded quiz → XP/streak → review)
+> works end to end and is verified by automated tests plus a headless-browser smoke test.
 
 ## Tech stack
 
@@ -162,12 +186,16 @@ npm run test:e2e                  # + full-app e2e when DATABASE_URL is set
 npm audit --omit=dev              # must be clean
 ```
 
-Current state, verified in this repository: **482 client tests**, **283 backend unit tests**,
-**23 e2e tests** against real PostgreSQL + Redis, `flutter analyze` and ESLint clean, production
-dependency audit clean, and a **55% line-coverage floor** enforced in CI.
+Current state, verified in this repository: **559 client tests**, **326 backend unit tests**,
+**30 e2e tests** against real PostgreSQL 16 + Redis 7 (including XP/streak/quiz idempotency
+concurrency tests), `flutter analyze` and ESLint clean, production dependency audit clean,
+a **55% line-coverage floor** enforced in CI, and a `content:validate` gate for lesson files.
+The web build is additionally smoke-tested headlessly against the local API (login/session
+restore, catalog, lesson rendering and completion).
 
 E2E setup (migrations, seed, service containers) is documented in
-[`backend/docs/DATABASE.md`](backend/docs/DATABASE.md).
+[`backend/docs/DATABASE.md`](backend/docs/DATABASE.md). Lesson content authoring is documented in
+[`backend/content/README.md`](backend/content/README.md).
 
 ## Security
 

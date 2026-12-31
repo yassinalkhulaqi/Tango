@@ -9,6 +9,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -36,6 +37,8 @@ export class SocialController {
 
   @Post('friend-requests')
   @HttpCode(HttpStatus.OK)
+  // Prevent friend-request spam/abuse from a single account or IP.
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Send a friend request' })
   async sendRequest(@CurrentUser() user: AuthUser, @Body() dto: CreateFriendRequestDto) {
     return { data: await this.social.sendRequest(user.id, dto) };

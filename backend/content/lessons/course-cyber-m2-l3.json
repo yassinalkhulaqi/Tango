@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m2-l3",
+  "objective": "Recognize the OWASP Top 10 risk classes and the concrete defenses used by this API.",
+  "estimatedMinutes": 11,
+  "sections": [
+    {
+      "id": "overview",
+      "type": "theory",
+      "title": "The risks that recur",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Broken access control: missing ownership/role checks (IDOR/BOLA).",
+            "Injection: untrusted input reaching SQL, commands or templates.",
+            "Insecure design and security misconfiguration.",
+            "Vulnerable and outdated components.",
+            "Identification/authentication failures and software/data integrity failures.",
+            "Security logging/monitoring failures and server-side request forgery (SSRF)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "type": "theory",
+      "title": "Defend injection with parameterized queries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "String concatenation of user input into SQL lets an attacker change the query. Parameterized queries keep data separate from SQL syntax. ORMs and Prisma use bound parameters for normal queries."
+        },
+        {
+          "type": "code",
+          "language": "sql",
+          "code": "-- Vulnerable (conceptual):\n-- SELECT * FROM users WHERE email = '\" + input + \"';\n\n-- Safe: parameterized placeholder\nSELECT id, email FROM users WHERE email = $1;\n-- parameters: [input]",
+          "caption": "Never concatenate input into SQL"
+        },
+        {
+          "type": "paragraph",
+          "text": "For web output, encode or escape user content before rendering to prevent cross-site scripting, and validate input with strict DTOs and allow-lists."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "type": "theory",
+      "title": "Access control and abuse limits",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check ownership server-side for every read/update/delete, not only in the UI.",
+            "Use role guards for admin routes and deny by default.",
+            "Rate-limit authentication and expensive endpoints; cap pagination and body size.",
+            "Validate file upload type, size and storage location.",
+            "Keep an audit trail of security events and review dependency advisories."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "The strongest pattern is a regression test: reproduce the missing check with two users, watch it fail, then fix the authorization and keep the test."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: spot the flaw",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "A route GET /api/orders/:id returns an order by id using only the id. What is missing? Answer: verify order.userId === req.user.id (or an admin role) before returning data; add a test with a second authenticated user expecting 403/404."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Access-control and injection flaws remain the most common high-impact issues.",
+            "Parameterize queries, encode output, validate input and enforce ownership.",
+            "Rate limits, secure configuration, patching and logging are part of the defense."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can map common vulnerabilities to their defenses."
+  ]
+}

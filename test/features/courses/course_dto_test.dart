@@ -47,6 +47,19 @@ void main() {
     expect(course.category, 'General');
   });
 
+  test('extracts the name from an embedded category object', () {
+    final course = CourseDto.fromJson({
+      'id': 'course-flutter',
+      'slug': 'flutter',
+      'title': 'Flutter Fundamentals',
+      'category': {'id': 'cat-mobile', 'slug': 'mobile', 'name': 'Mobile'},
+      'lessonCount': 7,
+    }).toDomain();
+
+    expect(course.category, 'Mobile');
+    expect(course.slug, 'flutter');
+  });
+
   test('handles snake_case lesson counts and locked courses', () {
     final course = CourseDto.fromJson({
       'id': 'ai',

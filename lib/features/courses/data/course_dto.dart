@@ -8,6 +8,7 @@ class CourseDto {
     required this.category,
     required this.thumbnail,
     required this.lessonCount,
+    this.slug = '',
     this.progress = 0,
     this.isLocked = false,
     this.unlockRequirement = '',
@@ -15,6 +16,7 @@ class CourseDto {
   });
 
   final String id;
+  final String slug;
   final String title;
   final String subtitle;
   final String category;
@@ -52,11 +54,22 @@ class CourseDto {
                 lessons.length)
             .toString();
 
+    // The API embeds the full category object ({id, slug, name, ...});
+    // older/fixture payloads may send a plain string. Never stringify the
+    // whole map into the header.
+    final rawCategory = json['category'] ?? json['categoryName'];
+    final categoryName = rawCategory is Map
+        ? '${rawCategory['name'] ?? rawCategory['slug'] ?? 'General'}'
+        : (rawCategory is String && rawCategory.isNotEmpty
+              ? rawCategory
+              : 'General');
+
     return CourseDto(
       id: '${json['id'] ?? json['slug'] ?? ''}',
+      slug: '${json['slug'] ?? ''}',
       title: '${json['title'] ?? 'Untitled course'}',
       subtitle: '${json['subtitle'] ?? json['description'] ?? ''}',
-      category: '${json['category'] ?? json['categoryName'] ?? 'General'}',
+      category: categoryName,
       thumbnail: '${json['thumbnail'] ?? json['icon'] ?? 'flutter'}',
       lessonCount: int.tryParse(count) ?? lessons.length,
       progress: (json['progress'] as num?)?.toDouble() ?? 0,
@@ -68,6 +81,7 @@ class CourseDto {
 
   Course toDomain() => Course(
     id: id,
+    slug: slug,
     title: title,
     subtitle: subtitle,
     category: category,

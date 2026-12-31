@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m2-l4",
+  "objective": "Follow a calm, evidence-preserving incident response process and run a blameless post-incident review.",
+  "estimatedMinutes": 9,
+  "sections": [
+    {
+      "id": "phases",
+      "type": "theory",
+      "title": "The incident lifecycle",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Prepare: contacts, runbooks, backups, logging and on-call.",
+            "Identify: detect and scope what happened, using logs and alerts.",
+            "Contain: limit spread without destroying evidence.",
+            "Eradicate: remove the cause (revoke keys, patch, remove malware).",
+            "Recover: restore from trusted backups and verify integrity.",
+            "Lessons learned: blameless postmortem with concrete actions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "theory",
+      "title": "Preserve evidence and communicate",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Before changing a compromised system, capture logs, timestamps and a memory/disk image when feasible. Record a timeline of observations and actions. Coordinate through one channel and give clear status updates."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "# Read-only triage examples on a host you are authorized to investigate:\ndate -u                       # trusted timestamp\njournalctl -u app --since '2 hours ago' | tail -n 200\ngrep 'authentication failed' /var/log/app.log | tail -n 50",
+          "caption": "Observe first, change second"
+        },
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Do not delete logs, reboot repeatedly, or rotate all secrets before recording what was used. Those actions can destroy the timeline. Revoke exposed credentials as a deliberate containment step with notes."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Tabletop: a leaked API key",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Walk through: confirm the leak and scope via logs -> revoke/rotate the key -> block abuse at the gateway -> identify affected data -> patch how the key was committed -> restore if needed -> notify according to policy -> write a postmortem with prevention tasks (secret scanning, pre-commit hooks, short-lived credentials)."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Prepare before an incident; follow identify-contain-eradicate-recover-learn.",
+            "Preserve logs and evidence before remediation.",
+            "Blameless reviews turn incidents into durable improvements."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can outline a safe incident response plan."
+  ]
+}

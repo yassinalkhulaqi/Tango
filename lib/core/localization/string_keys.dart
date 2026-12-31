@@ -173,6 +173,12 @@ abstract final class StringKeys {
   static const String unlike = 'unlike';
   static const String quizTitle = 'quizTitle';
   static const String finishQuiz = 'finishQuiz';
+  static const String quizSubmitting = 'quizSubmitting';
+  static const String quizSubmitFailed = 'quizSubmitFailed';
+  static const String quizCorrectAnswer = 'quizCorrectAnswer';
+  static const String quizYourAnswer = 'quizYourAnswer';
+  static const String quizExplanation = 'quizExplanation';
+  static const String quizNotAnswered = 'quizNotAnswered';
   static const String next = 'next';
   static const String backToCourses = 'backToCourses';
   static const String running = 'running';
@@ -192,6 +198,7 @@ abstract final class StringKeys {
   static const String noCoursesMessage = 'noCoursesMessage';
   static const String clearSearch = 'clearSearch';
   static const String copyCode = 'copyCode';
+  static const String codeCopied = 'codeCopied';
   static const String original = 'original';
   static const String modified = 'modified';
   static const String added = 'added';
@@ -295,6 +302,49 @@ abstract final class StringKeys {
   static const String searchPeople = 'searchPeople';
   static const String searchNoResults = 'searchNoResults';
   static const String searchNoResultsMessage = 'searchNoResultsMessage';
+  static const String reviewTitle = 'reviewTitle';
+  static const String reviewEmpty = 'reviewEmpty';
+  static const String reviewEmptyMessage = 'reviewEmptyMessage';
+  static const String reviewProgress = 'reviewProgress';
+  static const String reviewNext = 'reviewNext';
+  static const String reviewFinish = 'reviewFinish';
+  static const String reviewCorrect = 'reviewCorrect';
+  static const String reviewIncorrect = 'reviewIncorrect';
+  static const String reviewComplete = 'reviewComplete';
+  static const String reviewScore = 'reviewScore';
+  static const String reviewRestart = 'reviewRestart';
+  static const String notificationPreferences = 'notificationPreferences';
+  static const String notificationPreferencesSubtitle =
+      'notificationPreferencesSubtitle';
+  static const String inAppChannel = 'inAppChannel';
+  static const String pushChannel = 'pushChannel';
+  static const String quietHours = 'quietHours';
+  static const String quietHoursSubtitle = 'quietHoursSubtitle';
+  static const String quietHoursStart = 'quietHoursStart';
+  static const String quietHoursEnd = 'quietHoursEnd';
+  static const String timezoneLabel = 'timezoneLabel';
+  static const String preferencesSaved = 'preferencesSaved';
+  static const String preferencesSaveFailed = 'preferencesSaveFailed';
+  static const String notificationTypes = 'notificationTypes';
+  static const String comments = 'comments';
+  static const String adminConsole = 'adminConsole';
+  static const String adminConsoleSubtitle = 'adminConsoleSubtitle';
+  static const String reports = 'reports';
+  static const String users = 'users';
+  static const String auditLog = 'auditLog';
+  static const String suspend = 'suspend';
+  static const String reinstate = 'reinstate';
+  static const String suspendReason = 'suspendReason';
+  static const String suspendDuration = 'suspendDuration';
+  static const String resolve = 'resolve';
+  static const String dismiss = 'dismiss';
+  static const String noReports = 'noReports';
+  static const String noUsers = 'noUsers';
+  static const String noAuditEntries = 'noAuditEntries';
+  static const String suspensionApplied = 'suspensionApplied';
+  static const String suspensionLifted = 'suspensionLifted';
+  static const String reportHandled = 'reportHandled';
+  static const String suspendedAccounts = 'suspendedAccounts';
   static const String changeAvatar = 'changeAvatar';
   static const String avatarUpdated = 'avatarUpdated';
   static const String avatarUploadFailed = 'avatarUploadFailed';
@@ -471,6 +521,12 @@ abstract final class StringKeys {
     unlike,
     quizTitle,
     finishQuiz,
+    quizSubmitting,
+    quizSubmitFailed,
+    quizCorrectAnswer,
+    quizYourAnswer,
+    quizExplanation,
+    quizNotAnswered,
     next,
     backToCourses,
     running,
@@ -490,6 +546,7 @@ abstract final class StringKeys {
     noCoursesMessage,
     clearSearch,
     copyCode,
+    codeCopied,
     original,
     modified,
     added,
@@ -592,6 +649,48 @@ abstract final class StringKeys {
     searchPeople,
     searchNoResults,
     searchNoResultsMessage,
+    reviewTitle,
+    reviewEmpty,
+    reviewEmptyMessage,
+    reviewProgress,
+    reviewNext,
+    reviewFinish,
+    reviewCorrect,
+    reviewIncorrect,
+    reviewComplete,
+    reviewScore,
+    reviewRestart,
+    notificationPreferences,
+    notificationPreferencesSubtitle,
+    inAppChannel,
+    pushChannel,
+    quietHours,
+    quietHoursSubtitle,
+    quietHoursStart,
+    quietHoursEnd,
+    timezoneLabel,
+    preferencesSaved,
+    preferencesSaveFailed,
+    notificationTypes,
+    comments,
+    adminConsole,
+    adminConsoleSubtitle,
+    reports,
+    users,
+    auditLog,
+    suspend,
+    reinstate,
+    suspendReason,
+    suspendDuration,
+    resolve,
+    dismiss,
+    noReports,
+    noUsers,
+    noAuditEntries,
+    suspensionApplied,
+    suspensionLifted,
+    reportHandled,
+    suspendedAccounts,
     changeAvatar,
     avatarUpdated,
     avatarUploadFailed,

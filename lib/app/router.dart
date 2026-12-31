@@ -7,8 +7,10 @@ import 'deep_links.dart';
 import 'shell.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/state/app_providers.dart';
+import '../core/ui/missing_route_view.dart';
 import '../core/theme/app_colors.dart';
 import '../features/achievements/presentation/pages/connected_achievements_page.dart';
+import '../features/admin/presentation/pages/admin_page.dart';
 import '../features/authentication/presentation/controllers/mfa_controller.dart';
 import '../features/authentication/presentation/pages/forgot_password_page.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
@@ -25,12 +27,14 @@ import '../features/courses/presentation/pages/courses_list_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/leaderboard/presentation/pages/connected_leaderboard_page.dart';
 import '../features/lesson_interactive/presentation/screens/lesson_player_screen.dart';
+import '../features/notifications/presentation/pages/notification_preferences_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/playground/presentation/pages/playground_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
 import '../features/search/presentation/pages/search_page.dart';
+import '../features/review/presentation/pages/review_page.dart';
 import '../features/settings/presentation/pages/change_password_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
 import '../features/settings/presentation/pages/legal_page.dart';
@@ -183,20 +187,35 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/lesson/:id',
-        builder: (context, state) => LessonPlayerScreen(
-          lessonId: state.pathParameters['id'] ?? 'flutter-basics',
-        ),
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return LessonPlayerScreen(lessonId: id);
+        },
       ),
       GoRoute(
         path: '/quiz',
-        builder: (context, state) =>
-            const ConnectedQuizPage(quizId: 'dart-basics'),
+        builder: (context, state) {
+          final id = state.uri.queryParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return ConnectedQuizPage(quizId: id);
+        },
       ),
+      GoRoute(
+        path: '/quiz/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          if (id == null || id.isEmpty) return const MissingRouteView();
+          return ConnectedQuizPage(quizId: id);
+        },
+      ),
+      GoRoute(path: '/review', builder: (context, state) => const ReviewPage()),
       GoRoute(
         path: '/social',
         builder: (context, state) => const ConnectedSocialPage(),
       ),
       GoRoute(path: '/search', builder: (context, state) => const SearchPage()),
+      GoRoute(path: '/admin', builder: (context, state) => const AdminPage()),
       GoRoute(
         path: '/achievements',
         builder: (context, state) => const ConnectedAchievementsPage(),
@@ -204,6 +223,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: '/notification-preferences',
+        builder: (context, state) => const NotificationPreferencesPage(),
       ),
       GoRoute(
         path: '/language',

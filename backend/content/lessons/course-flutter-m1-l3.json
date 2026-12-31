@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-flutter-m1-l3",
+  "objective": "Branch with if/else and switch, and repeat work with for, for-in and while loops.",
+  "estimatedMinutes": 10,
+  "sections": [
+    {
+      "id": "conditionals",
+      "type": "theory",
+      "title": "Conditional logic",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Programs make decisions with if / else if / else. Each condition must be a boolean."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "String grade(int score) {\n  if (score >= 90) return 'A';\n  if (score >= 70) return 'C';\n  return 'F';\n}\nvoid main() { print(grade(95)); print(grade(72)); print(grade(40)); }",
+          "caption": "grade.dart — runnable",
+          "runnable": true
+        },
+        {
+          "type": "paragraph",
+          "text": "Dart 3 switch statements can match multiple values with || and patterns, which keeps branching readable."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "String describe(int n) {\n  switch (n) {\n    case 0: return 'zero';\n    case 1 || 2: return 'one or two';\n    default: return 'many';\n  }\n}\nvoid main() { print(describe(0)); print(describe(2)); print(describe(9)); }",
+          "caption": "switch.dart — runnable",
+          "runnable": true
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "type": "theory",
+      "title": "Loops",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Use a classic for loop when you need an index, for-in to iterate a collection directly, and while when the number of iterations is not known up front."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "void main() {\n  for (var i = 1; i <= 3; i++) { print('for $i'); }\n  var n = 3;\n  while (n > 0) { print('countdown $n'); n--; }\n  final fruits = ['apple', 'banana'];\n  for (final fruit in fruits) { print(fruit.toUpperCase()); }\n}",
+          "caption": "loops.dart — runnable",
+          "runnable": true
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Make sure a while loop's condition eventually becomes false; otherwise the loop runs forever and freezes the UI isolate."
+        }
+      ]
+    },
+    {
+      "id": "practice-fizzbuzz",
+      "type": "exercise",
+      "title": "Try it: FizzBuzz",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Loop from 1 to 5. Print FizzBuzz for multiples of 15, Fizz for multiples of 3, Buzz for multiples of 5, otherwise the number. Check 15 first."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "// Starter\nvoid main() {\n  // for (var i = 1; i <= 5; i++) { ... }\n}\n",
+          "caption": "Starter"
+        },
+        {
+          "type": "paragraph",
+          "text": "A correct ordering of the conditions matters:"
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "void main() {\n  for (var i = 1; i <= 5; i++) {\n    if (i % 15 == 0) { print('FizzBuzz'); }\n    else if (i % 3 == 0) { print('Fizz'); }\n    else if (i % 5 == 0) { print('Buzz'); }\n    else { print(i); }\n  }\n}",
+          "caption": "Solution — runnable",
+          "runnable": true
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "if/else and switch choose between branches; switch supports multi-value patterns.",
+            "for counts, for-in iterates collections, while repeats until a condition is false.",
+            "Order overlapping conditions from most specific to least specific."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can now control the flow of a Dart program with branches and loops."
+  ]
+}

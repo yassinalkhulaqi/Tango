@@ -45,53 +45,70 @@ export class StreaksService {
       user.longestStreak,
       now,
     );
+    const day = startOfUtcDay(now);
 
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        lastActiveAt: now,
-        streakCount: snapshot.streakCount,
-        longestStreak: snapshot.longestStreak,
-      },
-    });
-
-    await this.prisma.streakEvent.upsert({
-      where: {
-        userId_type_date: {
+    // Balance update and the day's check-in event commit together. The event
+    // row has a unique (user, type, date) constraint, so retries stay safe.
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          lastActiveAt: now,
+          streakCount: snapshot.streakCount,
+          longestStreak: snapshot.longestStreak,
+        },
+      }),
+      this.prisma.streakEvent.upsert({
+        where: {
+          userId_type_date: {
+            userId,
+            type: StreakEventType.CHECK_IN,
+            date: day,
+          },
+        },
+        create: {
           userId,
           type: StreakEventType.CHECK_IN,
-          date: startOfUtcDay(now),
+          date: day,
+          streak: snapshot.streakCount,
         },
-      },
-      create: {
-        userId,
-        type: StreakEventType.CHECK_IN,
-        date: startOfUtcDay(now),
-        streak: snapshot.streakCount,
-      },
-      update: { streak: snapshot.streakCount },
-    });
+        update: { streak: snapshot.streakCount },
+      }),
+    ]);
 
     let xpAwarded = 0;
     if (!snapshot.sameDay) {
-      xpAwarded = 10;
-      await this.xp.award(userId, xpAwarded, XPReason.STREAK_CHECK_IN, undefined, 'Daily check-in');
-      await advanceDailyQuest(
-        this.prisma.dailyQuest,
-        (value, reason, referenceId) =>
-          this.xp.award(userId, value, reason, referenceId, 'Daily quest complete'),
+      // Day-scoped idempotency key: concurrent/retried check-ins for the same
+      // UTC day must credit the 10 XP exactly once (backed by the XP
+      // ledger's partial unique index). Only the request that actually wins
+      // the award advances the quest and emits the milestone notification,
+      // so concurrent retries cannot duplicate those side effects either.
+      const awardResult = await this.xp.award(
         userId,
-        QuestKind.STREAK,
-        1,
-        now,
+        10,
+        XPReason.STREAK_CHECK_IN,
+        `checkin:${day.toISOString().slice(0, 10)}`,
+        'Daily check-in',
       );
-      if (snapshot.streakCount > 0 && snapshot.streakCount % 7 === 0) {
-        await this.notifications.create(
+      if (awardResult.awarded) {
+        xpAwarded = 10;
+        await advanceDailyQuest(
+          this.prisma.dailyQuest,
+          (value, reason, referenceId) =>
+            this.xp.award(userId, value, reason, referenceId, 'Daily quest complete'),
           userId,
-          NotificationType.STREAK_MILESTONE,
-          `${snapshot.streakCount}-day streak!`,
-          'You reached a streak milestone. Keep learning!',
+          QuestKind.STREAK,
+          1,
+          now,
         );
+        if (snapshot.streakCount > 0 && snapshot.streakCount % 7 === 0) {
+          await this.notifications.create(
+            userId,
+            NotificationType.STREAK_MILESTONE,
+            `${snapshot.streakCount}-day streak!`,
+            'You reached a streak milestone. Keep learning!',
+          );
+        }
       }
     }
 

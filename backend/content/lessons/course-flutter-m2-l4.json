@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-flutter-m2-l4",
+  "objective": "Move between screens with Navigator and go_router, pass arguments, and return results safely.",
+  "estimatedMinutes": 10,
+  "sections": [
+    {
+      "id": "imperative",
+      "type": "theory",
+      "title": "Navigator push and pop",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Flutter keeps a stack of routes. push adds a screen, pop removes the top screen. MaterialPageRoute provides platform-adaptive transitions."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "class LessonListPage extends StatelessWidget {\n  const LessonListPage({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      body: Center(\n        child: ElevatedButton(\n          onPressed: () {\n            Navigator.of(context).push(\n              MaterialPageRoute(builder: (_) => const LessonDetailPage(id: 'l1')),\n            );\n          },\n          child: const Text('Open lesson'),\n        ),\n      ),\n    );\n  }\n}\n\nclass LessonDetailPage extends StatelessWidget {\n  const LessonDetailPage({super.key, required this.id});\n  final String id;\n\n  @override\n  Widget build(BuildContext context) =>\n      Scaffold(appBar: AppBar(title: Text('Lesson $id')));\n}",
+          "caption": "navigator.dart"
+        }
+      ]
+    },
+    {
+      "id": "arguments",
+      "type": "theory",
+      "title": "Passing data and getting a result back",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pass constructor arguments when creating the destination. To return a value, pop with it and await the push future at the call site."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "Future<void> _openPicker(BuildContext context) async {\n  final selected = await Navigator.of(context).push<String>(\n    MaterialPageRoute(builder: (_) => const QuizPickerPage()),\n  );\n  if (!context.mounted) return;\n  if (selected != null) {\n    ScaffoldMessenger.of(context)\n        .showSnackBar(SnackBar(content: Text('Picked $selected')));\n  }\n}\n\n// In the picker:\n// Navigator.of(context).pop('Dart');",
+          "caption": "Returning a result; check context.mounted after await"
+        }
+      ]
+    },
+    {
+      "id": "declarative",
+      "type": "theory",
+      "title": "go_router and deep links",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This app uses go_router for declarative, deep-linkable routes. Navigate with context.go for a stack reset or context.push to stack a page, and read path parameters from state.pathParameters."
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "// Route definition:\nGoRoute(\n  path: '/lesson/:id',\n  builder: (context, state) =>\n      LessonPlayerScreen(lessonId: state.pathParameters['id']!),\n);\n\n// Navigation from anywhere:\ncontext.push('/lesson/course-flutter-m1-l1');",
+          "caption": "go_router.dart"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Prefer go_router paths for shareable links and guards. Use Navigator only for transient flows such as dialogs or a picker that returns a result."
+        }
+      ]
+    },
+    {
+      "id": "common-mistake",
+      "type": "theory",
+      "title": "Common mistakes",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "mistake",
+          "text": "Using context across an async gap without checking context.mounted can throw if the widget was removed. Check mounted before Navigator, ScaffoldMessenger or context.go after an await."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Do not push a new route for every bottom-nav tab. Keep the tabs in an IndexedStack or a StatefulShellRoute so each tab preserves its state."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: a detail screen",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Create a list of lesson titles. Tapping one pushes a LessonDetailPage that receives the lesson id and title and shows them in its AppBar. Add a back button that pops."
+        },
+        {
+          "type": "paragraph",
+          "text": "The key wiring:"
+        },
+        {
+          "type": "code",
+          "language": "dart",
+          "code": "ListView.builder(\n  itemCount: lessons.length,\n  itemBuilder: (context, i) => ListTile(\n    title: Text(lessons[i].title),\n    onTap: () => Navigator.of(context).push(\n      MaterialPageRoute(\n        builder: (_) => LessonDetailPage(\n          id: lessons[i].id,\n          title: lessons[i].title,\n        ),\n      ),\n    ),\n  ),\n);",
+          "caption": "list_to_detail.dart"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Navigator maintains a route stack; push adds, pop removes.",
+            "Pass data via constructors and return values via pop.",
+            "Check context.mounted after awaits before using context.",
+            "go_router gives declarative, guarded, deep-linkable paths."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can navigate between screens and pass data safely."
+  ]
+}

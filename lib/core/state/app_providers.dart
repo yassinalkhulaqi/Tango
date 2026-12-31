@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,7 +88,47 @@ class SecureSessionStore implements SessionStore {
   Future<void> delete(String key) => _storage.delete(key: key);
 }
 
+/// Web session store. `flutter_secure_storage` has no native keychain on the
+/// web and its web implementation is not registered in every build, which
+/// left the app without a usable session store (B-01). Browsers already
+/// sandbox origin storage, so on web we persist tokens in SharedPreferences
+/// (localStorage). Mobile/desktop keep the encrypted secure storage.
+class WebSessionStore implements SessionStore {
+  WebSessionStore({SharedPreferences? prefs}) : _prefsOverride = prefs;
+
+  static const String _prefix = 'codebro.session.';
+  final SharedPreferences? _prefsOverride;
+
+  Future<SharedPreferences> get _prefs async =>
+      _prefsOverride ?? SharedPreferences.getInstance();
+
+  @override
+  Future<Map<String, String>> readAll() async {
+    final prefs = await _prefs;
+    final result = <String, String>{};
+    for (final key in prefs.getKeys()) {
+      if (!key.startsWith(_prefix)) continue;
+      final value = prefs.getString(key);
+      if (value != null) result[key.substring(_prefix.length)] = value;
+    }
+    return result;
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    final prefs = await _prefs;
+    await prefs.setString('$_prefix$key', value);
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    final prefs = await _prefs;
+    await prefs.remove('$_prefix$key');
+  }
+}
+
 final sessionStoreProvider = Provider<SessionStore>((ref) {
+  if (kIsWeb) return WebSessionStore();
   return SecureSessionStore(ref.watch(secureStorageProvider));
 });
 

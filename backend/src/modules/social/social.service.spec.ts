@@ -1,4 +1,8 @@
-import { FriendRequestStatus, NotificationType } from '@prisma/client';
+import {
+  FriendRequestStatus,
+  NotificationType,
+  Prisma,
+} from '@prisma/client';
 import { SocialService } from './social.service';
 
 function buildService() {
@@ -118,6 +122,20 @@ describe('SocialService', () => {
         'Lets connect',
         expect.objectContaining({ senderId: 'user-1' }),
       );
+    });
+
+    it('maps a concurrent pending-pair unique violation to a 409', async () => {
+      const { service, prisma } = buildService();
+      prisma.friendRequest.create.mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('duplicate', {
+          code: 'P2002',
+          clientVersion: '5.22.0',
+        }),
+      );
+
+      await expect(
+        service.sendRequest('user-1', { receiverId: 'user-2' }),
+      ).rejects.toMatchObject({ code: 'REQUEST_PENDING', status: 409 });
     });
 
     it('only lets the receiver accept and syncs both leaderboards', async () => {

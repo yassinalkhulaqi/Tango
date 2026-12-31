@@ -5,21 +5,32 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_gradients.dart';
+import '../../domain/content_block.dart';
+import 'lesson_blocks_view.dart';
 
 class LessonContentWidget extends StatelessWidget {
   final String content;
   final String codeExample;
   final String explanation;
 
+  /// Structured blocks from the versioned content schema. When non-empty
+  /// they fully describe the section and the flat fields are not rendered
+  /// again (avoids showing the same paragraph twice).
+  final List<ContentBlock> blocks;
+
   const LessonContentWidget({
     super.key,
     required this.content,
     required this.codeExample,
     required this.explanation,
+    this.blocks = const [],
   });
 
   @override
   Widget build(BuildContext context) {
+    if (blocks.isNotEmpty) {
+      return LessonBlocksView(blocks: blocks);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

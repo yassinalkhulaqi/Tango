@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser } from '../../common/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -18,6 +19,8 @@ export class QuizController {
   }
 
   @Post(':id/attempts')
+  // Answer submission is the main XP-farming surface: cap retries per user/IP.
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Submit answers, score the attempt and award XP' })
   async submit(
     @CurrentUser() user: AuthUser,

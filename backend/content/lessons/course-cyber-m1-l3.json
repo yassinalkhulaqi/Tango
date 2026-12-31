@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "lessonId": "course-cyber-m1-l3",
+  "objective": "Run a lightweight threat model using assets, trust boundaries and STRIDE.",
+  "estimatedMinutes": 9,
+  "sections": [
+    {
+      "id": "steps",
+      "type": "theory",
+      "title": "Threat modeling in four questions",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "What are we protecting? Assets: user data, tokens, availability, reputation.",
+            "Where are the trust boundaries? Browser -> API -> database/cache -> third parties.",
+            "What can go wrong? Use a checklist such as STRIDE.",
+            "What are we doing about it? Mitigations, tests and monitoring."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "STRIDE stands for Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege."
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "type": "theory",
+      "title": "Worked example: a login form",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Spoofing -> strong password hashing, MFA, account lockout.",
+            "Tampering -> HTTPS, signed tokens, server-side validation.",
+            "Repudiation -> audit logs of login success/failure.",
+            "Information disclosure -> generic login errors, no user enumeration.",
+            "Denial of service -> rate limiting and resource limits.",
+            "Elevation -> least-privilege roles and authorization checks."
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "A short threat model written before coding is more useful than a long document written after an incident. Update it when the architecture changes."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "type": "exercise",
+      "title": "Try it: model a profile upload",
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "For an avatar upload feature, list the assets, draw the browser/API/storage boundary, apply STRIDE, and name one mitigation per threat (for example: validate file type and size, store outside the web root, generate random names, scan content, enforce authz)."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "summary",
+      "title": "Key takeaways",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Threat modeling is structured brainstorming about assets and boundaries.",
+            "STRIDE ensures common threat classes are not missed.",
+            "Every threat should map to a concrete mitigation and test."
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": [
+    "You can apply STRIDE to a small feature."
+  ]
+}

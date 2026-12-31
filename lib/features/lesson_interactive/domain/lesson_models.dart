@@ -1,3 +1,5 @@
+import 'content_block.dart';
+
 class Lesson {
   final String id;
   final String title;
@@ -84,6 +86,10 @@ class LessonSection {
   final int order;
   final Map<String, dynamic> metadata;
 
+  /// Structured content blocks from the versioned lesson schema. When
+  /// non-empty the player renders these instead of the flat [content].
+  final List<ContentBlock> blocks;
+
   const LessonSection({
     required this.id,
     required this.title,
@@ -95,7 +101,10 @@ class LessonSection {
     this.isLocked = false,
     required this.order,
     this.metadata = const {},
+    this.blocks = const [],
   });
+
+  bool get hasBlocks => blocks.isNotEmpty;
 
   LessonSection copyWith({
     String? id,
@@ -108,6 +117,7 @@ class LessonSection {
     bool? isLocked,
     int? order,
     Map<String, dynamic>? metadata,
+    List<ContentBlock>? blocks,
   }) {
     return LessonSection(
       id: id ?? this.id,
@@ -120,6 +130,7 @@ class LessonSection {
       isLocked: isLocked ?? this.isLocked,
       order: order ?? this.order,
       metadata: metadata ?? this.metadata,
+      blocks: blocks ?? this.blocks,
     );
   }
 }

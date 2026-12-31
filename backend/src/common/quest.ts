@@ -79,7 +79,16 @@ export async function advanceDailyQuest(
   });
 
   if (completed) {
-    await award(quest?.xpReward ?? DEFAULT_QUEST_REWARD, XPReason.DAILY_QUEST, kind);
+    // The XP ledger dedupes on (user, reason, referenceId). The key MUST be
+    // scoped to the UTC day (and kind): a bare kind would make the first
+    // quest completion of that kind the only one ever paid, because every
+    // later day's reward would look like the same award.
+    const dayKey = date.toISOString().slice(0, 10);
+    await award(
+      quest?.xpReward ?? DEFAULT_QUEST_REWARD,
+      XPReason.DAILY_QUEST,
+      `quest:${kind}:${dayKey}`,
+    );
   }
   return completed;
 }

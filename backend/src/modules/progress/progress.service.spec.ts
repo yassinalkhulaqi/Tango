@@ -44,8 +44,18 @@ function buildService() {
       upsert: jest.fn().mockResolvedValue({}),
     },
     notification: { create: jest.fn().mockResolvedValue({}) },
+    $executeRaw: jest.fn().mockResolvedValue(1),
   };
-  const xp = { award: jest.fn().mockResolvedValue({ xp: 520, level: 3 }) };
+  // Interactive-transaction mock: run the callback against the same stubs.
+  (prisma as Record<string, unknown>).$transaction = jest.fn(
+    async (callback: (tx: typeof prisma) => Promise<unknown>) =>
+      callback(prisma),
+  );
+  const xp = {
+    award: jest
+      .fn()
+      .mockResolvedValue({ xp: 520, level: 3, awarded: true }),
+  };
   const streaks = { checkIn: jest.fn().mockResolvedValue({ streakCount: 5 }) };
   const achievements = {
     evaluate: jest.fn().mockResolvedValue({ evaluated: 0, unlocked: [] }),

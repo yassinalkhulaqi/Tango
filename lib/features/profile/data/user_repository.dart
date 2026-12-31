@@ -14,6 +14,7 @@ class UserProfile {
     this.level = 1,
     this.streakCount = 0,
     this.longestStreak = 0,
+    this.role = 'USER',
   });
 
   final String id;
@@ -25,6 +26,10 @@ class UserProfile {
   final int level;
   final int streakCount;
   final int longestStreak;
+  final String role;
+
+  bool get canModerate => role == 'ADMIN' || role == 'MODERATOR';
+  bool get isAdmin => role == 'ADMIN';
 
   /// Up to two initials, used when the user has no avatar image.
   String get initials {
@@ -50,6 +55,7 @@ class UserProfile {
       level: asInt(json['level']) == 0 ? 1 : asInt(json['level']),
       streakCount: asInt(json['streakCount']),
       longestStreak: asInt(json['longestStreak']),
+      role: '${json['role'] ?? 'USER'}',
     );
   }
 }

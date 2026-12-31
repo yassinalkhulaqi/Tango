@@ -52,6 +52,38 @@ final courseByIdProvider = FutureProvider.family<Course?, String>((ref, id) {
   return fetchCourseById(ref.watch(apiClientProvider), id);
 });
 
+/// Fetches the ordered lesson list for a course via its slug (or id for
+/// legacy payloads). The course detail endpoint only returns module counts,
+/// so the curriculum is loaded separately.
+Future<List<Lesson>> fetchCourseLessons(ApiClient api, String slugOrId) async {
+  final body = await api.get(
+    '/courses/$slugOrId/lessons',
+    queryParameters: const {'limit': 100},
+  );
+  final raw = body['data'];
+  if (raw is! List) return const <Lesson>[];
+  return raw
+      .whereType<Map>()
+      .map((item) {
+        final row = Map<String, dynamic>.from(item);
+        return Lesson(
+          id: '${row['id'] ?? ''}',
+          title: '${row['title'] ?? ''}',
+          description: '',
+          xpReward: (row['xpReward'] as num?)?.toInt() ?? 20,
+        );
+      })
+      .where((lesson) => lesson.id.isNotEmpty && lesson.title.isNotEmpty)
+      .toList();
+}
+
+final courseLessonsProvider = FutureProvider.family<List<Lesson>, String>((
+  ref,
+  slugOrId,
+) {
+  return fetchCourseLessons(ref.watch(apiClientProvider), slugOrId);
+});
+
 class CourseCategory {
   const CourseCategory({
     required this.id,

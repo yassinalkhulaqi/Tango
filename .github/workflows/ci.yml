@@ -106,6 +106,8 @@ jobs:
         run: npm ci
       - name: Generate Prisma client
         run: npm run prisma:generate
+      - name: Validate lesson content
+        run: npm run content:validate
       - name: Lint
         run: npm run lint
       - name: Build

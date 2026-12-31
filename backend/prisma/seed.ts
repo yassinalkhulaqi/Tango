@@ -4,10 +4,12 @@ import {
   CourseLevel,
   FriendRequestStatus,
   LessonType,
+  Prisma,
   PrismaClient,
 } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { levelFromXp } from '../src/common/xp';
+import { loadLessonContent } from '../src/content/content-loader';
 
 const prisma = new PrismaClient();
 
@@ -77,11 +79,26 @@ const courseData = [
   },
 ];
 
-const quizData: Record<string, { question: string; options: string[]; correct: number }[]> = {
+const quizData: Record<string, { question: string; options: string[]; correct: number; explanation?: string }[]> = {
   flutter: [
-    { question: 'Which language does Flutter use?', options: ['Kotlin', 'Dart', 'Swift', 'Java'], correct: 1 },
-    { question: 'Which widget rebuilds when state changes?', options: ['StatelessWidget', 'Container', 'StatefulWidget', 'Text'], correct: 2 },
-    { question: 'What lays out children vertically?', options: ['Row', 'Column', 'Stack', 'Wrap'], correct: 1 },
+    {
+      question: 'Which language does Flutter use?',
+      options: ['Kotlin', 'Dart', 'Swift', 'Java'],
+      correct: 1,
+      explanation: 'Flutter apps are written in Dart, a language optimized for fast UI and AOT compilation to native code.',
+    },
+    {
+      question: 'Which widget rebuilds when state changes?',
+      options: ['StatelessWidget', 'Container', 'StatefulWidget', 'Text'],
+      correct: 2,
+      explanation: 'A StatefulWidget pairs with a State object; calling setState marks it dirty and triggers a rebuild.',
+    },
+    {
+      question: 'What lays out children vertically?',
+      options: ['Row', 'Column', 'Stack', 'Wrap'],
+      correct: 1,
+      explanation: 'Column arranges children along the vertical axis; Row uses the horizontal axis.',
+    },
   ],
   python: [
     { question: 'Which keyword defines a function?', options: ['func', 'def', 'function', 'lambda x'], correct: 1 },
@@ -212,6 +229,30 @@ async function seedCourses(): Promise<void> {
         const lessonId = `${moduleId}-l${lessonIndex + 1}`;
         const title = moduleEntry.lessons[lessonIndex];
         if (!firstLessonId) firstLessonId = lessonId;
+
+        // Prefer versioned, validated content from content/lessons/<id>.json;
+        // fall back to the generated placeholder for lessons not yet authored.
+        const authored = loadLessonContent(lessonId);
+        const placeholderContent = {
+          blocks: [
+            { type: 'heading', text: title },
+            {
+              type: 'paragraph',
+              text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.`,
+            },
+          ],
+        };
+        const content = authored
+          ? {
+              schemaVersion: authored.schemaVersion,
+              objective: authored.objective,
+              sections: authored.sections,
+              ...(authored.summary ? { summary: authored.summary } : {}),
+            }
+          : placeholderContent;
+        const estimatedMinutes =
+          authored?.estimatedMinutes ?? 5 + lessonIndex;
+
         await prisma.lesson.upsert({
           where: { id: lessonId },
           create: {
@@ -221,24 +262,15 @@ async function seedCourses(): Promise<void> {
             title,
             type: LessonType.READING,
             order: lessonIndex + 1,
-            estimatedMinutes: 5 + lessonIndex,
+            estimatedMinutes,
             xpReward: 20,
-            content: {
-              blocks: [
-                { type: 'heading', text: title },
-                { type: 'paragraph', text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.` },
-              ],
-            },
+            content: content as Prisma.InputJsonValue,
           },
           update: {
             title,
             order: lessonIndex + 1,
-            content: {
-              blocks: [
-                { type: 'heading', text: title },
-                { type: 'paragraph', text: `Learn ${title.toLowerCase()} in this ${course.title} lesson.` },
-              ],
-            },
+            estimatedMinutes,
+            content: content as Prisma.InputJsonValue,
           },
         });
       }
@@ -267,8 +299,18 @@ async function seedCourses(): Promise<void> {
       const questionId = `${quizId}-q${questionIndex + 1}`;
       await prisma.quizQuestion.upsert({
         where: { id: questionId },
-        create: { id: questionId, quizId, prompt: question.question, order: questionIndex + 1 },
-        update: { prompt: question.question, order: questionIndex + 1 },
+        create: {
+          id: questionId,
+          quizId,
+          prompt: question.question,
+          explanation: question.explanation ?? null,
+          order: questionIndex + 1,
+        },
+        update: {
+          prompt: question.question,
+          explanation: question.explanation ?? null,
+          order: questionIndex + 1,
+        },
       });
       for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
         await prisma.quizOption.upsert({

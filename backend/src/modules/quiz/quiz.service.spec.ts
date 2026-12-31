@@ -40,28 +40,82 @@ function buildService() {
       findFirst: jest.fn().mockResolvedValue(null),
     },
   };
-  const xp = { award: jest.fn().mockResolvedValue({ xp: 50, level: 1, leveledUp: false }) };
+  const xp = {
+    award: jest
+      .fn()
+      .mockResolvedValue({ xp: 50, level: 1, awarded: true }),
+  };
   const progress = { advanceQuest: jest.fn().mockResolvedValue(undefined) };
   const achievements = { evaluate: jest.fn().mockResolvedValue({ evaluated: 0, unlocked: [] }) };
+  const review = { recordAnswer: jest.fn().mockResolvedValue(null) };
   const service = new QuizService(
     prisma as never,
     xp as never,
     progress as never,
     achievements as never,
+    review as never,
   );
-  return { service, prisma, xp, progress, achievements };
+  return { service, prisma, xp, progress, achievements, review };
 }
 
 describe('QuizService', () => {
-  it('hides correct options when returning a quiz', async () => {
+  it('hides correct options and explanations when returning a quiz', async () => {
     const { service } = buildService();
     const result = await service.getQuiz('quiz-1');
     expect(result.questions).toHaveLength(2);
     for (const question of result.questions) {
+      expect(question).not.toHaveProperty('explanation');
       for (const option of question.options) {
         expect(option).not.toHaveProperty('isCorrect');
       }
     }
+  });
+
+  it('returns per-question grading with explanations only after submit', async () => {
+    const { service } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a2' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+
+    expect(result.results).toHaveLength(2);
+    const first = result.results[0];
+    expect(first).toMatchObject({
+      questionId: 'q1',
+      selectedOptionId: 'a2',
+      correctOptionId: 'a2',
+      isCorrect: true,
+      explanation: 'Basic arithmetic',
+    });
+    expect(first.options.find((o) => o.id === 'a2')?.isCorrect).toBe(true);
+    const second = result.results[1];
+    expect(second).toMatchObject({
+      questionId: 'q2',
+      selectedOptionId: 'b1',
+      correctOptionId: 'b1',
+      isCorrect: true,
+      explanation: null,
+    });
+  });
+
+  it('marks a wrong selection and reports the correct option after submit', async () => {
+    const { service } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a1' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+    expect(result.passed).toBe(false);
+    expect(result.results[0]).toMatchObject({
+      selectedOptionId: 'a1',
+      correctOptionId: 'a2',
+      isCorrect: false,
+    });
   });
 
   it('grades a fully correct attempt and awards XP', async () => {
@@ -78,6 +132,32 @@ describe('QuizService', () => {
     expect(xp.award).toHaveBeenCalledWith('user-1', 50, XPReason.QUIZ_PASS, 'quiz-1', expect.any(String));
     expect(progress.advanceQuest).toHaveBeenCalledTimes(2);
     expect(achievements.evaluate).toHaveBeenCalledWith('user-1');
+  });
+
+  it('feeds every answer into the spaced-repetition queue', async () => {
+    const { service, review } = buildService();
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a1' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    await service.submit('user-1', 'quiz-1', dto);
+    expect(review.recordAnswer).toHaveBeenCalledWith('user-1', 'quiz-1', 'q1', false);
+    expect(review.recordAnswer).toHaveBeenCalledWith('user-1', 'quiz-1', 'q2', true);
+  });
+
+  it('still completes a submission when review scheduling fails', async () => {
+    const { service, review } = buildService();
+    review.recordAnswer.mockRejectedValueOnce(new Error('review down'));
+    const dto: SubmitQuizDto = {
+      answers: [
+        { questionId: 'q1', optionId: 'a2' },
+        { questionId: 'q2', optionId: 'b1' },
+      ],
+    };
+    const result = await service.submit('user-1', 'quiz-1', dto);
+    expect(result.passed).toBe(true);
   });
 
   it('does not award XP for a failed attempt', async () => {

@@ -61,7 +61,19 @@ class ProfilePage extends ConsumerWidget {
     ),
   ];
 
-  List<_SettingItem> _settings(AppLocalizations l10n, BuildContext context) => [
+  List<_SettingItem> _settings(
+    AppLocalizations l10n,
+    BuildContext context, {
+    String? role,
+  }) => [
+    if (role == 'ADMIN' || role == 'MODERATOR')
+      _SettingItem(
+        Icons.admin_panel_settings_rounded,
+        l10n.adminConsole,
+        l10n.adminConsoleSubtitle,
+        false,
+        onTap: () => GoRouter.of(context).go('/admin'),
+      ),
     _SettingItem(
       Icons.notifications_rounded,
       l10n.notifications,
@@ -84,6 +96,13 @@ class ProfilePage extends ConsumerWidget {
       l10n.securitySubtitle,
       false,
       onTap: () => GoRouter.of(context).go('/security'),
+    ),
+    _SettingItem(
+      Icons.psychology_alt_rounded,
+      AppLocalizations.of(context).reviewTitle,
+      AppLocalizations.of(context).reviewEmptyMessage,
+      false,
+      onTap: () => GoRouter.of(context).go('/review'),
     ),
     _SettingItem(
       Icons.language_rounded,
@@ -182,7 +201,7 @@ class ProfilePage extends ConsumerWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               sliver: SliverToBoxAdapter(
-                child: _buildSettingsSection(l10n, context),
+                child: _buildSettingsSection(l10n, context, role: user?.role),
               ),
             ),
             const SliverPadding(
@@ -361,7 +380,11 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSettingsSection(AppLocalizations l10n, BuildContext context) {
+  Widget _buildSettingsSection(
+    AppLocalizations l10n,
+    BuildContext context, {
+    String? role,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -370,7 +393,11 @@ class ProfilePage extends ConsumerWidget {
           style: AppTextStyles.titleMedium.copyWith(fontSize: 17),
         ),
         const SizedBox(height: AppSpacing.md),
-        ..._settings(l10n, context).map((s) => _SettingRow(setting: s)),
+        ..._settings(
+          l10n,
+          context,
+          role: role,
+        ).map((s) => _SettingRow(setting: s)),
         const SizedBox(height: AppSpacing.lg),
         const _SignOutButton(),
       ],
