@@ -200,4 +200,13 @@ const Map<String, String> frenchStrings = {
   StringKeys.crashReporting: 'Partager les rapports de plantage',
   StringKeys.crashReportingSubtitle:
       'Conserver sur cet appareil des rapports d’erreur anonymes et expurgés pour aider à corriger les bogues',
+  StringKeys.searchEverything:
+      'Rechercher des cours, des leçons et des personnes',
+  StringKeys.searchStartTyping: 'Saisissez au moins 2 caractères',
+  StringKeys.searchRecent: 'Recherches récentes',
+  StringKeys.searchClearHistory: 'Effacer',
+  StringKeys.searchPeople: 'Personnes',
+  StringKeys.searchNoResults: 'Aucun résultat',
+  StringKeys.searchNoResultsMessage:
+      'Rien ne correspond à « {0} ». Essayez un autre mot.',
 };

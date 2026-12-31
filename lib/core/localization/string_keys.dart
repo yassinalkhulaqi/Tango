@@ -288,6 +288,13 @@ abstract final class StringKeys {
   static const String reportSubmitted = 'reportSubmitted';
   static const String userBlocked = 'userBlocked';
   static const String userUnblocked = 'userUnblocked';
+  static const String searchEverything = 'searchEverything';
+  static const String searchStartTyping = 'searchStartTyping';
+  static const String searchRecent = 'searchRecent';
+  static const String searchClearHistory = 'searchClearHistory';
+  static const String searchPeople = 'searchPeople';
+  static const String searchNoResults = 'searchNoResults';
+  static const String searchNoResultsMessage = 'searchNoResultsMessage';
   static const String changeAvatar = 'changeAvatar';
   static const String avatarUpdated = 'avatarUpdated';
   static const String avatarUploadFailed = 'avatarUploadFailed';
@@ -578,6 +585,13 @@ abstract final class StringKeys {
     reportSubmitted,
     userBlocked,
     userUnblocked,
+    searchEverything,
+    searchStartTyping,
+    searchRecent,
+    searchClearHistory,
+    searchPeople,
+    searchNoResults,
+    searchNoResultsMessage,
     changeAvatar,
     avatarUpdated,
     avatarUploadFailed,

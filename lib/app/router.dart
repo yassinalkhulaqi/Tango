@@ -30,6 +30,7 @@ import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../features/playground/presentation/pages/playground_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/quiz/presentation/pages/connected_quiz_page.dart';
+import '../features/search/presentation/pages/search_page.dart';
 import '../features/settings/presentation/pages/change_password_page.dart';
 import '../features/settings/presentation/pages/language_settings_page.dart';
 import '../features/settings/presentation/pages/legal_page.dart';
@@ -195,6 +196,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/social',
         builder: (context, state) => const ConnectedSocialPage(),
       ),
+      GoRoute(path: '/search', builder: (context, state) => const SearchPage()),
       GoRoute(
         path: '/achievements',
         builder: (context, state) => const ConnectedAchievementsPage(),

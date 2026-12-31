@@ -324,6 +324,13 @@ class AppLocalizations {
   String get reportSubmitted => _t(StringKeys.reportSubmitted);
   String get userBlocked => _t(StringKeys.userBlocked);
   String get userUnblocked => _t(StringKeys.userUnblocked);
+  String get searchEverything => _t(StringKeys.searchEverything);
+  String get searchStartTyping => _t(StringKeys.searchStartTyping);
+  String get searchRecent => _t(StringKeys.searchRecent);
+  String get searchClearHistory => _t(StringKeys.searchClearHistory);
+  String get searchPeople => _t(StringKeys.searchPeople);
+  String get searchNoResults => _t(StringKeys.searchNoResults);
+  String get searchNoResultsMessage => _t(StringKeys.searchNoResultsMessage);
   String get changeAvatar => _t(StringKeys.changeAvatar);
   String get avatarUpdated => _t(StringKeys.avatarUpdated);
   String get avatarUploadFailed => _t(StringKeys.avatarUploadFailed);

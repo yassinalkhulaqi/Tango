@@ -193,4 +193,11 @@ const Map<String, String> arabicStrings = {
   StringKeys.crashReporting: 'مشاركة تقارير الأعطال',
   StringKeys.crashReportingSubtitle:
       'احفظ تقارير أخطاء مجهولة ومنقّحة على هذا الجهاز للمساعدة في إصلاح المشكلات',
+  StringKeys.searchEverything: 'ابحث في الدورات والدروس والأشخاص',
+  StringKeys.searchStartTyping: 'اكتب حرفين على الأقل للبحث',
+  StringKeys.searchRecent: 'عمليات البحث الأخيرة',
+  StringKeys.searchClearHistory: 'مسح',
+  StringKeys.searchPeople: 'الأشخاص',
+  StringKeys.searchNoResults: 'لا توجد نتائج',
+  StringKeys.searchNoResultsMessage: 'لا شيء يطابق "{0}". جرّب كلمة أخرى.',
 };
