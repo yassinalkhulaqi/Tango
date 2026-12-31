@@ -13,7 +13,7 @@ badges, leaderboards and a social feed - delivered by a Flutter client and a Nes
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-559%20client%20%C2%B7%20325%20backend%20%C2%B7%2030%20e2e-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-559%20client%20%C2%B7%20326%20backend%20%C2%B7%2030%20e2e-brightgreen)](#testing)
 
 [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) ·
 [Testing](#testing) · [Security](#security) · [Docs](#documentation) · [Contributing](#contributing)
@@ -186,7 +186,7 @@ npm run test:e2e                  # + full-app e2e when DATABASE_URL is set
 npm audit --omit=dev              # must be clean
 ```
 
-Current state, verified in this repository: **559 client tests**, **325 backend unit tests**,
+Current state, verified in this repository: **559 client tests**, **326 backend unit tests**,
 **30 e2e tests** against real PostgreSQL 16 + Redis 7 (including XP/streak/quiz idempotency
 concurrency tests), `flutter analyze` and ESLint clean, production dependency audit clean,
 a **55% line-coverage floor** enforced in CI, and a `content:validate` gate for lesson files.
