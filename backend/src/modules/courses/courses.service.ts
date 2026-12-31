@@ -5,13 +5,21 @@ import { paginate, Paginated } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ListCoursesDto, ListLessonsDto, ListModulesDto } from './dto/courses.dto';
 
+type CourseWithCounts = Prisma.CourseGetPayload<{
+  include: {
+    category: true;
+    _count: { select: { modules: true; enrollments: true } };
+  };
+}>;
+
+/** A course in the list response: the course plus an aggregated lesson count. */
+export type CourseListItem = CourseWithCounts & { lessonCount: number };
+
 @Injectable()
 export class CoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(query: ListCoursesDto): Promise<Paginated<Prisma.CourseGetPayload<{
-    include: { category: true; _count: { select: { modules: true; enrollments: true } } };
-  }>>> {
+  async list(query: ListCoursesDto): Promise<Paginated<CourseListItem>> {
     const limit = query.limit ?? 20;
     const where: Prisma.CourseWhereInput = {
       published: true,
@@ -34,7 +42,35 @@ export class CoursesService {
       orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
       include: { category: true, _count: { select: { modules: true, enrollments: true } } },
     });
-    return paginate(rows, limit);
+
+    // Lesson counts live one relation below Course (Course -> Module -> Lesson).
+    // Aggregate them for the fetched page in a single grouped query instead of
+    // one count query per course (N+1).
+    const courseIds = rows.map((row) => row.id);
+    const modules =
+      courseIds.length > 0
+        ? await this.prisma.module.findMany({
+            where: { courseId: { in: courseIds } },
+            select: {
+              courseId: true,
+              _count: { select: { lessons: true } },
+            },
+          })
+        : [];
+    const lessonCountByCourse = new Map<string, number>();
+    for (const module of modules) {
+      lessonCountByCourse.set(
+        module.courseId,
+        (lessonCountByCourse.get(module.courseId) ?? 0) +
+          module._count.lessons,
+      );
+    }
+    const rowsWithLessonCount = rows.map((row) => ({
+      ...row,
+      lessonCount: lessonCountByCourse.get(row.id) ?? 0,
+    }));
+
+    return paginate(rowsWithLessonCount, limit);
   }
 
   async categories(query: ListModulesDto) {

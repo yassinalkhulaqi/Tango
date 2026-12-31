@@ -38,6 +38,24 @@ describe('CoursesService', () => {
     expect(result.meta.hasMore).toBe(false);
   });
 
+  it('adds an aggregated lessonCount per course without N+1 queries', async () => {
+    const { service, prisma } = buildService();
+    prisma.module.findMany.mockResolvedValueOnce([
+      { courseId: 'course-1', _count: { lessons: 3 } },
+      { courseId: 'course-1', _count: { lessons: 4 } },
+    ]);
+
+    const result = await service.list({ limit: 20 });
+
+    expect(result.data[0].lessonCount).toBe(7);
+    // One grouped module query for the page, not one per course.
+    expect(prisma.module.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.module.findMany.mock.calls[0][0]).toMatchObject({
+      where: { courseId: { in: ['course-1'] } },
+      select: { courseId: true, _count: { select: { lessons: true } } },
+    });
+  });
+
   it('maps category, level, featured and search filters into the query', async () => {
     const { service, prisma } = buildService();
     await service.list({
